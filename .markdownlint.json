@@ -1,0 +1,17 @@
+{
+  "default": true,
+  "MD012": true,
+  "MD013": {
+    "line_length": 160,
+    "heading_line_length": 160,
+    "code_block_line_length": 160,
+    "tables": false,
+    "code_blocks": false,
+    "strict": false,
+    "stern": false
+  },
+  "MD022": true,
+  "MD025": true,
+  "MD041": true,
+  "MD047": true
+}
