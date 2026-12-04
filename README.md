@@ -1,1 +1,14 @@
-# guidelines
+# Guidelines
+
+This repository collects conventions and guidelines that apply to all files across repositories.
+
+## Contents
+
+- [Markdown conventions](markdown.md) — formatting and linting rules for Markdown files
+- [`.markdownlint.json`](.markdownlint.json) — pinned markdownlint rule configuration
+- [`.mdformat.toml`](.mdformat.toml) — deterministic Markdown formatting configuration
+
+## Usage
+
+All guidelines are written in English. Copy the configuration files into new projects and run the
+formatters and linters described in the individual guideline documents via pre-commit or CI.
