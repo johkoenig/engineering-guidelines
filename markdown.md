@@ -28,6 +28,16 @@
 - Use fenced code blocks, never indented code blocks (MD046).
 - Use backticks, not tildes, as the code fence (MD048).
 
+## Tables
+
+- All pipes (`|`) of a table must be vertically aligned.
+- The separator row (the second line) must consist of dashes that reach up to the pipes without
+  spaces, for example `|-------|-----------|`.
+- Tables are never aligned manually by an AI. Use a deterministic formatter instead: `mdformat`
+  for the text, plus a table formatter that emits the compact separator style, for example the
+  Python package `tabulate` with `tablefmt="github"` or `mdtables`. Note that the `mdformat-tables`
+  plugin pads the separator row with spaces and therefore does not produce this style.
+
 ## Links and Text
 
 - Never write bare URLs; use a Markdown link with descriptive text, e.g. `[label](https://example.com)` (MD034).
@@ -48,25 +58,26 @@
 
 ## Pinned Lint Rules
 
-| Rule  | Requirement                                    |
-| ----- | ---------------------------------------------- |
-| MD001 | Heading levels increment by one                |
-| MD003 | ATX-style headings only                        |
-| MD004 | Dash as bullet marker                          |
-| MD007 | Nested list items indented by 2 spaces         |
-| MD009 | No trailing spaces (2 allowed for hard breaks) |
-| MD010 | No hard tabs                                   |
-| MD012 | No multiple consecutive blank lines            |
-| MD013 | Line length 160, tables/code blocks excepted   |
-| MD022 | Blank lines around headings                    |
-| MD025 | Exactly one H1 per file                        |
-| MD026 | No trailing punctuation in headings            |
-| MD033 | No inline HTML unless necessary                |
-| MD034 | No bare URLs                                   |
-| MD036 | No emphasis used as heading                    |
-| MD040 | Fenced code blocks declare a language          |
-| MD041 | First line of the file is an H1                |
-| MD046 | Fenced code blocks only                        |
-| MD047 | Single trailing newline at end of file         |
-| MD048 | Backtick code fences                           |
-| MD051 | Link fragments reference existing headings     |
+| Rule   | Requirement                                    |
+|--------|------------------------------------------------|
+| MD001  | Heading levels increment by one                |
+| MD003  | ATX-style headings only                        |
+| MD004  | Dash as bullet marker                          |
+| MD007  | Nested list items indented by 2 spaces         |
+| MD009  | No trailing spaces (2 allowed for hard breaks) |
+| MD010  | No hard tabs                                   |
+| MD012  | No multiple consecutive blank lines            |
+| MD013  | Line length 160, tables/code blocks excepted   |
+| MD022  | Blank lines around headings                    |
+| MD025  | Exactly one H1 per file                        |
+| MD026  | No trailing punctuation in headings            |
+| MD029  | Ordered lists numbered with 1.                 |
+| MD033  | No inline HTML unless necessary                |
+| MD034  | No bare URLs                                   |
+| MD036  | No emphasis used as heading                    |
+| MD040  | Fenced code blocks declare a language          |
+| MD041  | First line of the file is an H1                |
+| MD046  | Fenced code blocks only                        |
+| MD047  | Single trailing newline at end of file         |
+| MD048  | Backtick code fences                           |
+| MD051  | Link fragments reference existing headings     |
