@@ -8,6 +8,35 @@
 - Lines must not exceed 160 characters.
 - Exceptions to the line-length limit: tables, formula and code blocks, and unbreakable words or
   character strings such as long URLs.
+- Headings use sentence case: only the first word is capitalized.
+
+## Headings
+
+- Heading levels increase by one level at a time, never skip a level (MD001).
+- Use ATX-style headings (`# Heading`) consistently, never underlined headings (MD003).
+- Do not end a heading with punctuation (MD026).
+
+## Lists
+
+- Use a dash (`-`) as the bullet marker (MD004).
+- Indent nested list items by 2 spaces (MD007).
+- Number every item of an ordered list with `1.` (MD029).
+
+## Code Blocks
+
+- Fenced code blocks always declare a language after the opening fence (MD040).
+- Use fenced code blocks, never indented code blocks (MD046).
+- Use backticks, not tildes, as the code fence (MD048).
+
+## Links and Text
+
+- Never write bare URLs; use a Markdown link with descriptive text, e.g. `[label](https://example.com)` (MD034).
+- Link fragments must point to an existing heading (MD051).
+- Do not leave trailing spaces at the end of a line; two trailing spaces are allowed for a hard
+  line break (MD009).
+- Do not use hard tabs (MD010).
+- Avoid inline HTML unless it is really necessary (MD033).
+- Do not use bold or italic text as a replacement for a heading (MD036).
 
 ## Formatting and Linting
 
@@ -19,11 +48,25 @@
 
 ## Pinned Lint Rules
 
-| Rule  | Requirement                                            |
-| ----- | ------------------------------------------------------ |
-| MD041 | The first line of a file is a top-level (H1) heading   |
-| MD025 | A file contains only one top-level (H1) heading        |
-| MD022 | Headings are surrounded by blank lines                 |
-| MD013 | Line length of at most 160 characters, with exceptions |
-| MD012 | No multiple consecutive blank lines                    |
-| MD047 | Files end with a single trailing newline               |
+| Rule  | Requirement                                    |
+| ----- | ---------------------------------------------- |
+| MD001 | Heading levels increment by one                |
+| MD003 | ATX-style headings only                        |
+| MD004 | Dash as bullet marker                          |
+| MD007 | Nested list items indented by 2 spaces         |
+| MD009 | No trailing spaces (2 allowed for hard breaks) |
+| MD010 | No hard tabs                                   |
+| MD012 | No multiple consecutive blank lines            |
+| MD013 | Line length 160, tables/code blocks excepted   |
+| MD022 | Blank lines around headings                    |
+| MD025 | Exactly one H1 per file                        |
+| MD026 | No trailing punctuation in headings            |
+| MD033 | No inline HTML unless necessary                |
+| MD034 | No bare URLs                                   |
+| MD036 | No emphasis used as heading                    |
+| MD040 | Fenced code blocks declare a language          |
+| MD041 | First line of the file is an H1                |
+| MD046 | Fenced code blocks only                        |
+| MD047 | Single trailing newline at end of file         |
+| MD048 | Backtick code fences                           |
+| MD051 | Link fragments reference existing headings     |
