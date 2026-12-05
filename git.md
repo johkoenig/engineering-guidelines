@@ -33,8 +33,10 @@
 - Work branches are named `<initials>/<issue-number>-<short-description>`, for example
   `jk/42-fix-login-timeout`. Without an issue, use `<initials>/<short-description>`.
 - Branch names use lowercase kebab-case.
-- Branches created automatically by pipelines use the prefix `maint/`, for example
-  `maint/release/v1.3.0` and `maint/finalize-release/v1.3.0`. Human work branches never use this prefix.
+- Release branches are named `release/vX.Y.Z` (for example `release/v1.3.0`) and are locked and
+  tagged when the release is finalized.
+- Other branches created automatically by pipelines use the prefix `maint/`, for example
+  `maint/finalize-release/v1.3.0`. Human work branches never use the `maint/` prefix.
 - Delete-on-merge is enabled: when a pull request is merged, its branch is deleted automatically.
 
 ## Protected branches
@@ -43,8 +45,8 @@
 - Rule violations are blocking: CI fails on violations, it never only warns.
 - Auto-merge is enabled for pull requests to `main`; every pull request requires at least one
   human review. This also applies to dependency update pull requests.
-- Maintenance branches (`maint/*`, see below) are reserved and protected once they exist: after a
-  release is finalized, the maintenance branch is locked against direct pushes.
+- Release branches (`release/*`, see below) are reserved and protected once they exist: after a
+  release is finalized, the release branch is locked against direct pushes.
 
 ## Releases and tags
 
@@ -53,19 +55,19 @@
 - `main` never carries a release version. It always holds the next development version (for
   example `1.3.0-SNAPSHOT` or `1.3.0.dev0`).
 - Starting a release is a pipeline run triggered only by a repository administrator. The pipeline
-  automatically creates the maintenance branch `maint/release/vX.Y.Z` from `main` with the version
+  automatically creates the release branch `release/vX.Y.Z` from `main` with the version
   set to the release candidate `X.Y.Z-rc.1`, tags `vX.Y.Z-rc.1` as a pre-release, and bumps `main` to
   the next development version via an automated pull request that auto-merges after green CI. No
   manual steps.
 - Release candidates are tested on the maintenance branch. Fixes during the RC phase are merged
-  into `maint/release/vX.Y.Z` via pull requests and cherry-picked to `main`.
-- Finalizing a release is a pull request, not a manual commit: branch `maint/finalize-release/vX.Y.Z` off
-  `maint/release/vX.Y.Z`, change the version from `X.Y.Z-rc.1` to `X.Y.Z`, and open a pull request
+  into `release/vX.Y.Z` via pull requests and cherry-picked to `main`.
+- Finalizing a release is a pull request, not a manual commit: branch `maint/finalize-release/vX.Y.Z`
+  off `release/vX.Y.Z`, change the version from `X.Y.Z-rc.1` to `X.Y.Z`, and open a pull request
   that requires approval from all responsible reviewers (enforced via CODEOWNERS and required
   reviews). Once approved with green CI, it auto-merges; the merge triggers the tag `vX.Y.Z`, the
-  GitHub release, the automatic lock of the maintenance branch, and the deployment chain.
-- Maintenance branches remain forever and stay locked. Hotfixes are developed on work branches off
-  the maintenance branch and merged back into `main`.
+  GitHub release, the automatic lock of the release branch, and the deployment chain.
+- Release branches remain forever and stay locked. Hotfixes are developed on work branches off the
+  release branch and merged back into `main`.
 - The release pipeline is implemented as a custom, admin-triggered workflow (as in the reference
   projects). Release frameworks such as `release-please` or `semantic-release` are not used: their
   model (release PR into `main`, or automatic release on push) conflicts with this flow. The
