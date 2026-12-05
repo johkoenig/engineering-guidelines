@@ -31,6 +31,12 @@ Decisions that still need to be made before the guidelines are finalized.
   `conventional-changelog`), and is the file name `CHANGELOG.md`?
 - Should changelog links use full URLs or the `#123` shorthand, and which issue tracker is assumed?
 
+## Dependencies
+
+- Which updater is the standard: Dependabot or Renovate?
+- Should dependency update pull requests be grouped (for example by package ecosystem), and is
+  auto-merge allowed for patch-level updates?
+
 ## Adoption
 
 - Do the guidelines apply retroactively to existing repositories or only to new ones?
