@@ -1,0 +1,40 @@
+# Coding Conventions
+
+## AI-assisted coding
+
+- AI-assisted coding (AI coding, vibe coding) is allowed, but all rules in this document apply
+  without exception.
+- Before every change, check whether new code is really needed or whether existing code can be
+  consolidated instead.
+- Keep the big picture in mind: if a change simplifies things, the amount of code should shrink.
+
+## Commits and branches
+
+- One branch solves one problem. One commit makes one step.
+- Steps must be traceable and well documented.
+
+## Documentation
+
+- Every method and class must be documented in the idiomatic form of the programming language:
+  Javadoc for Java, docstrings for Python.
+- Documentation is developer-facing and must contain information that is actually useful to a
+  developer, not filler text. It is written in English (see
+  [Documentation conventions](documentation.md)).
+
+## Static checks
+
+- Code must be checked structurally with the strictest available settings: `mypy --strict` and
+  `pydoclint` for Python, the corresponding tooling for Java.
+
+## Consistency
+
+- Naming must be consistent across the whole codebase: if a variable is called `foo` in one
+  function, it must use the same identifier and the same documentation in every other function.
+
+## Architecture and tests
+
+- Loose coupling is the default: units must be small and isolated so that they can be tested in
+  isolation.
+- The V-model must be implemented cleanly: unit tests, process tests, and integration tests.
+- Each test checks only what it is supposed to check: an integration test verifies that a system
+  runs through completely; it does not re-check correctness that belongs to the unit tests.
