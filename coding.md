@@ -35,6 +35,13 @@
 - Code must be checked structurally with the strictest available settings: `mypy --strict` and
   `pydoclint` for Python, the corresponding tooling for Java.
 
+## Error handling
+
+- Exceptions must never be swallowed: empty `catch` blocks are forbidden. Log with the full stack
+  trace, then rethrow or wrap in a domain-specific exception.
+- This rule is enforced by the linter (for example blind-except rules in `ruff` for Python, Error
+  Prone for Java).
+
 ## Consistency
 
 - Naming must be consistent across the whole codebase: if a variable is called `foo` in one
