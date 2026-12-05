@@ -67,5 +67,4 @@ recommendation based on the current state of the art. The reference projects `Pi
 ## Adoption
 
 - Do the guidelines apply retroactively to existing repositories or only to new ones?
-- What happens on violations: does CI fail or only warn?
 - Should this repository stay private or become public?
