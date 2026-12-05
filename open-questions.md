@@ -54,8 +54,6 @@ recommendation based on the current state of the art. The reference projects `Pi
   Recommendation: yes.
 - How are secrets provided at runtime: repository secrets and environment variables only, with
   `.env.example` committed and `.env` ignored? Recommendation: yes.
-- Is personal data banned from code, logs, and test fixtures (synthetic fixtures only)?
-  Recommendation: yes.
 
 ## Reproducibility
 
