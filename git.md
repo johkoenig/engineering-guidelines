@@ -45,6 +45,19 @@
   `vX.Y.Z` is set on the release commit of that branch, which is then locked.
 - Hotfixes are developed on work branches off the release branch and merged back into `main`.
 
+## Issues and pull requests
+
+- Issues and pull requests use the standard label set:
+
+| Category   | Labels                                                           |
+|------------|------------------------------------------------------------------|
+| Type       | `bug`, `enhancement`, `documentation`, `question`                |
+| Area       | `dependencies`, `ci`, `ui`, `security`, `testing`, `performance` |
+| Status     | `duplicate`, `invalid`, `wontfix`                                |
+
+- Every issue and pull request carries at least one type label and, where applicable, one area
+  label.
+
 ## Development versions by language
 
 The version on `main` is always the next development version, following the standard of the
