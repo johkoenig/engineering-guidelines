@@ -9,3 +9,4 @@
   `.github/PULL_REQUEST_TEMPLATE.md`).
 - Pull requests have no size limit; large refactorings may change many lines.
 - Every pull request to `main` requires at least one human review before merging.
+- Deployment pipelines trigger only on release tags (`vX.Y.Z`), never on pushes to `main`.
