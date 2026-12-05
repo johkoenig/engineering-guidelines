@@ -40,12 +40,6 @@ recommendation based on the current state of the art. The reference projects `Pi
 - Should dependency update pull requests be grouped (for example by package ecosystem), and is
   auto-merge allowed for patch-level updates?
 
-## Coding
-
-- Which Java tooling is the equivalent of `mypy --strict` and `pydoclint` (for example Error Prone,
-  NullAway, Checkstyle)?
-- Should AI-generated commits be marked as well, or is marking AI-generated comments enough?
-
 ## Security
 
 - Where does secret scanning run: `gitleaks` in pre-commit, Semgrep and CodeQL in CI, or both?
@@ -54,35 +48,6 @@ recommendation based on the current state of the art. The reference projects `Pi
   Recommendation: yes.
 - How are secrets provided at runtime: repository secrets and environment variables only, with
   `.env.example` committed and `.env` ignored? Recommendation: yes.
-
-## Reproducibility
-
-- Are lockfiles mandatory for every ecosystem (`uv.lock`, `bun.lock`, Maven/Gradle dependency
-  locks)? Recommendation: yes, and CI must verify they are in sync.
-- Are GitHub Actions pinned to full commit SHAs, kept current via the Dependabot github-actions
-  ecosystem? Recommendation: yes.
-- Are Docker base images pinned and checked against the supported interpreter/JDK version in CI?
-  Recommendation: yes.
-- Are language versions pinned (`.python-version` + `requires-python`, Maven toolchain/JDK)?
-  Recommendation: yes.
-
-## Project structure and tooling
-
-- Python standard: `src` layout, `pyproject.toml` only, `uv` for environments and locking, `ruff`
-  for lint and format — confirm?
-- Java standard: Maven standard layout, committed wrapper, Checkstyle + SpotBugs, ArchUnit
-  architecture tests — confirm?
-- Is an `AGENTS.md` (repo-level contract for humans and AI agents) mandatory in every repository?
-  Recommendation: yes, both reference projects have one.
-- Monorepos: workspace tooling (`uv`/bun workspaces, `nx`) as the standard for multi-package
-  Python repositories?
-
-## Testing
-
-- What coverage floor does CI enforce (for example 80 percent)? Recommendation: a blocking floor,
-  not a warning.
-- Test frameworks: `pytest` for Python, JUnit 5 for Java — confirm?
-- Are architecture tests (ArchUnit in Java) mandatory to enforce the layered architecture?
 
 ## CI/CD and pull requests
 
@@ -99,16 +64,8 @@ recommendation based on the current state of the art. The reference projects `Pi
 - Exceptions must never be swallowed; configuration is validated at startup (fail fast)?
   Recommendation: yes.
 
-## AI workflow
-
-- Never paste secrets, tokens, or personal data into AI prompts or chats — confirm as a hard rule?
-- Never push placeholder content (`TODO-fill-me`, stub bodies); half-done work stays on a local
-  branch — confirm?
-- Are file and branch deletions reserved for the repository owner? Recommendation: yes.
-
 ## Adoption
 
 - Do the guidelines apply retroactively to existing repositories or only to new ones?
 - What happens on violations: does CI fail or only warn?
-- Should this repository be marked as a template repository, and should it stay private or become
-  public?
+- Should this repository stay private or become public?

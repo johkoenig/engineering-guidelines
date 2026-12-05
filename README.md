@@ -10,6 +10,8 @@ This repository collects conventions and guidelines that apply to all files acro
 - [Dependency conventions](dependencies.md) — mandatory automatic dependency updates
 - [Coding conventions](coding.md) — rules for AI-assisted coding, consistency, and tests
 - [Privacy conventions](privacy.md) — no personal data in projects, synthetic data only
+- [Reproducibility conventions](reproducibility.md) — pinned versions, lockfiles, mandatory logging
+- [Project structure conventions](project-structure.md) — Python/Java standards and AGENTS.md
 - [Open questions](open-questions.md) — decisions still to be made
 - [`.markdownlint.json`](.markdownlint.json) — pinned markdownlint rule configuration
 - [`.mdformat.toml`](.mdformat.toml) — deterministic Markdown formatting configuration

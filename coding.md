@@ -9,6 +9,13 @@
 - Keep the big picture in mind: if a change simplifies things, the amount of code should shrink.
 - AI-generated comments must be marked as such and must name the engine or LLM that generated
   them, for example `// AI: mistral-large-4-0` in Java or `# AI: mistral-large-4-0` in Python.
+- AI-generated commits must be marked with the engine or LLM, for example with an `AI: <model>`
+  trailer in the commit message. In the code itself no marking is needed, but the human who
+  operated the AI must always be recorded as the author (for example `@author` in Javadoc).
+- Never push placeholder content (stubs, `TODO-fill-me`). Exception: TODOs that depend on an
+  upcoming release of a software or library and can only be fixed then.
+- Within a branch the AI may delete files when a refactoring makes them obsolete; the git history
+  protects against mistakes.
 
 ## Commits and branches
 
@@ -40,3 +47,5 @@
 - The V-model must be implemented cleanly: unit tests, process tests, and integration tests.
 - Each test checks only what it is supposed to check: an integration test verifies that a system
   runs through completely; it does not re-check correctness that belongs to the unit tests.
+- CI enforces a minimum code coverage of 80 percent; below that the pipeline fails.
+- Test frameworks: `pytest` for Python, JUnit 5 for Java.
