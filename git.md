@@ -52,6 +52,9 @@
   `vX.Y.Z` is set on the release commit of that branch, which is then locked.
 - Hotfixes are developed on work branches off the release branch and merged back into `main`.
 - Releases are semi-automated and may only be triggered by repository administrators.
+- Release tooling is `release-please`: it maintains a release pull request that accumulates the
+  changes since the last release. A release is cut only when a repository administrator merges
+  that pull request — never automatically on every push to `main`.
 
 ## Issues and pull requests
 
