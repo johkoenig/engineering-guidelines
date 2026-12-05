@@ -30,6 +30,7 @@
 - Work branches are named `<initials>/<issue-number>-<short-description>`, for example
   `jk/42-fix-login-timeout`. Without an issue, use `<initials>/<short-description>`.
 - Branch names use lowercase kebab-case.
+- Delete-on-merge is enabled: when a pull request is merged, its branch is deleted automatically.
 
 ## Protected branches
 
