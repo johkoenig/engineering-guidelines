@@ -1,5 +1,21 @@
 # Git conventions
 
+## Project status: playground (pre-1.0)
+
+- A repository that has no release version yet, or is at MAJOR version 0, is a playground
+  per Semantic Versioning: everything may still change without a major bump.
+- In the playground state, direct pushes to `main` by the repository owner are permitted.
+  All other rules of this document (Conventional Commits, branch naming, issue-first
+  changes) apply without exception.
+- With the first release, at the latest with `v1.0.0`, the playground ends: branch
+  protection is activated and every change goes through a pull request as described below.
+
+## Self-application
+
+- This rule set applies to the repository that hosts it in the same way as to every
+  consuming project. The guidelines repository follows its own rules; there is no
+  divergence between the rules and the repository they live in.
+
 ## Commit messages
 
 - Use [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<scope>): <subject>`.
@@ -27,8 +43,9 @@
 
 ## Branching
 
-- `main` is the current development version. It is never committed to directly; every change
-  goes through a pull request.
+- `main` is the current development version. From the first release onwards it is never
+  committed to directly; every change goes through a pull request (see
+  [Project status: playground](#project-status-playground-pre-10)).
 - `main` must never be broken: every pull request must pass CI before it is merged.
 - Work branches are named `<initials>/<issue-number>-<short-description>`, for example
   `jk/42-fix-login-timeout`. Without an issue, use `<initials>/<short-description>`.
@@ -43,6 +60,7 @@
 ## Protected branches
 
 - `main` is protected: no direct pushes, no force pushes, pull requests with passing CI only.
+  This applies from the first release onwards (see [Project status: playground](#project-status-playground-pre-10)).
 - Rule violations are blocking: CI fails on violations, it never only warns.
 - Auto-merge is enabled for pull requests to `main`; every pull request requires at least one
   human review. This also applies to dependency update pull requests.
@@ -77,6 +95,9 @@
 
 ## Issues and pull requests
 
+- No pull request without an issue: every pull request references the issue it resolves, for
+  example `Closes #42`. Exceptions are only trivial fixes that cannot reasonably be discussed
+  first (typos, link repairs); state the reason in the pull request.
 - Issues and pull requests use the standard label set:
 
 | Category   | Labels                                                           |
@@ -89,7 +110,6 @@
   label.
 
 ## Development versions by language
-
 The version on `main` is always the next development version, following the standard of the
 programming language:
 
