@@ -35,6 +35,7 @@
 ## Protected branches
 
 - `main` is protected: no direct pushes, no force pushes, pull requests with passing CI only.
+- Rule violations are blocking: CI fails on violations, it never only warns.
 - Release branches (see below) are reserved and protected once they exist: after a release is
   cut, the release branch is locked against direct pushes.
 
