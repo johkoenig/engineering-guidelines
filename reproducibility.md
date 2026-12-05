@@ -10,3 +10,5 @@
 - Language versions are pinned: `.python-version` and `requires-python` for Python, JDK/toolchain
   for Java.
 - Logging is mandatory: applications write logfiles so that runs are traceable and reproducible.
+- Use the standard logging framework of the language: SLF4J with a backend such as Logback for Java,
+  the standard `logging` module for Python.
