@@ -8,7 +8,8 @@
 - Lines must not exceed 160 characters.
 - Exceptions to the line-length limit: tables, formula and code blocks, and unbreakable words or
   character strings such as long URLs.
-- Headings use sentence case: only the first word is capitalized.
+- Headings use sentence case: capitalize the first word plus all proper nouns, product names,
+  and acronyms (for example Java, Python, GitHub, CI/CD).
 
 ## Headings
 
