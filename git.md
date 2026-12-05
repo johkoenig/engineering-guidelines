@@ -36,7 +36,8 @@
 - Release branches are named `release/vX.Y.Z` (for example `release/v1.3.0`) and are locked and
   tagged when the release is finalized.
 - Other branches created automatically by pipelines use the prefix `maint/`, for example
-  `maint/finalize-release/v1.3.0`. Human work branches never use the `maint/` prefix.
+  `maint/finalize-release/v1.3.0` and `maint/bump-version/v1.4.0` (the version in the name is the
+  next development version). Human work branches never use the `maint/` prefix.
 - Delete-on-merge is enabled: when a pull request is merged, its branch is deleted automatically.
 
 ## Protected branches
@@ -57,8 +58,8 @@
 - Starting a release is a pipeline run triggered only by a repository administrator. The pipeline
   automatically creates the release branch `release/vX.Y.Z` from `main` with the version
   set to the release candidate `X.Y.Z-rc.1`, tags `vX.Y.Z-rc.1` as a pre-release, and bumps `main` to
-  the next development version via an automated pull request that auto-merges after green CI. No
-  manual steps.
+  the next development version via an automated pull request from `maint/bump-version/vX.Y.Z` that
+  auto-merges after green CI. No manual steps.
 - Release candidates are tested on the maintenance branch. Fixes during the RC phase are merged
   into `release/vX.Y.Z` via pull requests and cherry-picked to `main`.
 - Finalizing a release is a pull request, not a manual commit: branch `maint/finalize-release/vX.Y.Z`
