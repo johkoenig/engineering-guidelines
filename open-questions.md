@@ -10,6 +10,5 @@ recommendation based on the current state of the art. The reference projects `Pi
 
 ## Error handling and logging
 
-- Structured logging (JSON) with defined log levels as the standard? Recommendation: yes.
 - Exceptions must never be swallowed; configuration is validated at startup (fail fast)?
   Recommendation: yes.
