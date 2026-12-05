@@ -1,4 +1,4 @@
-# Dependency Conventions
+# Dependency conventions
 
 - Dependencies must be kept up to date at all times.
 - An automatic dependency updater is mandatory: use Dependabot or Renovate.

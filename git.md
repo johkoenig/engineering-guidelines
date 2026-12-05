@@ -1,6 +1,6 @@
-# Git Conventions
+# Git conventions
 
-## Commit Messages
+## Commit messages
 
 - Use [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<scope>): <subject>`.
 - Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`,
@@ -9,7 +9,7 @@
   characters long.
 - Separate the subject from the body with one blank line. Wrap the body at 160 characters.
 
-## Semantic Versioning
+## Semantic versioning
 
 - Version numbers follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 - Release tags are prefixed with `v`, for example `v1.2.3`.

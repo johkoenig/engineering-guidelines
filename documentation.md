@@ -1,4 +1,4 @@
-# Documentation Conventions
+# Documentation conventions
 
 ## Language
 

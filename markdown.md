@@ -1,6 +1,6 @@
-# Markdown Conventions
+# Markdown conventions
 
-## General Rules
+## General rules
 
 - Every Markdown file starts at the very top with exactly one H1 heading (`# ...`).
 - Leave exactly one blank line before and after every heading. If two headings follow each other
@@ -23,7 +23,7 @@
 - Indent nested list items by 2 spaces (MD007).
 - Number every item of an ordered list with `1.` (MD029).
 
-## Code Blocks
+## Code blocks
 
 - Fenced code blocks always declare a language after the opening fence (MD040).
 - Use fenced code blocks, never indented code blocks (MD046).
@@ -39,7 +39,7 @@
   Python package `tabulate` with `tablefmt="github"` or `mdtables`. Note that the `mdformat-tables`
   plugin pads the separator row with spaces and therefore does not produce this style.
 
-## Links and Text
+## Links and text
 
 - Never write bare URLs; use a Markdown link with descriptive text, e.g. `[label](https://example.com)` (MD034).
 - Link fragments must point to an existing heading (MD051).
@@ -49,7 +49,7 @@
 - Avoid inline HTML unless it is really necessary (MD033).
 - Do not use bold or italic text as a replacement for a heading (MD036).
 
-## Formatting and Linting
+## Formatting and linting
 
 - Markdown is never reformatted manually by an AI. Use a deterministic formatter instead, for
   example `mdformat` (Python) with the configuration in [`.mdformat.toml`](.mdformat.toml), run
@@ -57,7 +57,7 @@
 - Lint Markdown files with `markdownlint` (for example `markdownlint-cli2`) using the pinned rule
   configuration in [`.markdownlint.json`](.markdownlint.json).
 
-## Pinned Lint Rules
+## Pinned lint rules
 
 | Rule   | Requirement                                    |
 |--------|------------------------------------------------|

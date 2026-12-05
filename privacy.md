@@ -1,4 +1,4 @@
-# Privacy Conventions
+# Privacy conventions
 
 ## Personal data
 

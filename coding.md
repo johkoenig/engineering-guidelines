@@ -1,4 +1,4 @@
-# Coding Conventions
+# Coding conventions
 
 ## AI-assisted coding
 
