@@ -41,6 +41,8 @@
   trace, then rethrow or wrap in a domain-specific exception.
 - This rule is enforced by the linter (for example blind-except rules in `ruff` for Python, Error
   Prone for Java).
+- Configuration is validated at startup (fail fast): missing or invalid values abort the start with
+  a clear error message instead of failing later at runtime.
 
 ## Consistency
 
