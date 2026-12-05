@@ -4,35 +4,23 @@ Decisions that still need to be made before the guidelines are finalized. Each i
 recommendation based on the current state of the art. The reference projects `PickTheBest`
 (Java, Maven) and `mistralai-workflows` (Python, uv workspaces) show the intended target state.
 
-## Markdown
-
-- Are the pinned rule parameters final: line length 160, ordered list style `one`, 2-space list
-  indent, ATX headings, dash bullet marker?
-
 ## Git and releases
 
-- Is the commit scope optional or mandatory, and is the 72-character subject limit final?
-- Should commit messages be validated with a linter such as `commitlint`, and with which
-  configuration?
-- Are pre-release versions (for example `v1.2.3-alpha.1`, `v1.2.3-rc.1`) allowed, and how are they
-  tagged?
-- Are releases created manually or automated (for example with `release-please` or
-  `semantic-release`), and are tags signed?
+- Which tooling implements the semi-automated release process that only repository administrators
+  can trigger (for example `release-please`, `semantic-release`, or a custom workflow)?
+  Recommendation: `release-please` or a custom GitHub workflow; both reference projects use a
+  custom release workflow.
+- Are release tags signed?
 
 ## Documentation and changelog
 
-- Which documents count as user-facing and therefore need a `.de.md` translation (is the README
-  included)?
-- Is the changelog hand-written or generated from Conventional Commits (for example with
-  `conventional-changelog`), and is the file name `CHANGELOG.md`?
-- Should changelog links use full URLs or the `#123` shorthand, and which issue tracker is assumed?
-- Is a `CONTRIBUTING.md` mandatory, and are architecture decisions recorded as ADRs in `docs/`?
+- Are architecture decisions recorded as ADRs in `docs/`?
 
 ## Dependencies
 
-- Which updater is the standard: Dependabot or Renovate?
-- Should dependency update pull requests be grouped (for example by package ecosystem), and is
-  auto-merge allowed for patch-level updates?
+- Which updater is the standard: Dependabot or Renovate? Recommendation: Dependabot for
+  GitHub-only repositories (native, simple `.github/dependabot.yml`); Renovate when more
+  configuration, grouping control, or non-GitHub platforms are needed.
 
 ## Security
 
