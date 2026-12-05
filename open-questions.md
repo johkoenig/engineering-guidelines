@@ -20,8 +20,6 @@ recommendation based on the current state of the art. The reference projects `Pi
 
 ## Security
 
-- Where does secret scanning run: `gitleaks` in pre-commit, Semgrep and CodeQL in CI, or both?
-  Recommendation: both, with Semgrep and CodeQL as blocking checks on `main`.
 - What is the vulnerability disclosure concept outside GitHub? On GitHub the channel is private
   vulnerability reporting; outside GitHub an own concept has to be defined.
 
