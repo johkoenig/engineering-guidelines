@@ -6,9 +6,6 @@ recommendation based on the current state of the art. The reference projects `Pi
 
 ## Markdown
 
-- Should duplicate headings on the same level be forbidden (MD024)? Example: a README with two
-  `## Installation` sections would be flagged; the fix would be distinct headings such as
-  `## Installation on Linux` and `## Installation on Windows`.
 - Are the pinned rule parameters final: line length 160, ordered list style `one`, 2-space list
   indent, ATX headings, dash bullet marker?
 
