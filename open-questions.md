@@ -37,6 +37,12 @@ Decisions that still need to be made before the guidelines are finalized.
 - Should dependency update pull requests be grouped (for example by package ecosystem), and is
   auto-merge allowed for patch-level updates?
 
+## Coding
+
+- Which Java tooling is the equivalent of `mypy --strict` and `pydoclint` (for example Error Prone,
+  NullAway, Checkstyle)?
+- Should AI-generated commits be marked in a special way?
+
 ## Adoption
 
 - Do the guidelines apply retroactively to existing repositories or only to new ones?
