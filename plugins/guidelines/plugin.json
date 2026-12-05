@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "johkoenig.guidelines",
+  "version": "1.0.0",
+  "description": "Applies the johkoenig/guidelines golden master to a repository: runs the checklist skill and creates one GitHub issue per violation.",
+  "author": "johkoenig",
+  "homepage": "https://github.com/johkoenig/guidelines",
+  "repository": "https://github.com/johkoenig/guidelines",
+  "license": "MIT",
+  "keywords": ["guidelines", "rollout", "lint", "ci", "compliance"]
+}
