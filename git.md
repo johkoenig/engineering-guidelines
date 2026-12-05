@@ -3,6 +3,7 @@
 ## Commit messages
 
 - Use [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<scope>): <subject>`.
+  The scope is mandatory.
 - Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`,
   `chore`, `revert`.
 - Write the subject in English, in imperative mood, without a trailing period, at most 72
@@ -13,6 +14,8 @@
 
 - Version numbers follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
 - Release tags are prefixed with `v`, for example `v1.2.3`.
+- Pre-release versions are allowed (for example `v1.2.3-alpha.1`, `v1.2.3-rc.1`) and are marked as
+  pre-releases on GitHub; only full releases carry release notes.
 - The version bump is derived from the commit types since the last release:
 
 | Conventional commit      | Meaning                                | Version bump   |
@@ -36,6 +39,8 @@
 
 - `main` is protected: no direct pushes, no force pushes, pull requests with passing CI only.
 - Rule violations are blocking: CI fails on violations, it never only warns.
+- Auto-merge is enabled for pull requests to `main`; every pull request requires at least one
+  approval. This also applies to dependency update pull requests.
 - Release branches (see below) are reserved and protected once they exist: after a release is
   cut, the release branch is locked against direct pushes.
 
@@ -46,6 +51,7 @@
 - A release is cut on a dedicated release branch `release/vX.Y.Z` created from `main`. The tag
   `vX.Y.Z` is set on the release commit of that branch, which is then locked.
 - Hotfixes are developed on work branches off the release branch and merged back into `main`.
+- Releases are semi-automated and may only be triggered by repository administrators.
 
 ## Issues and pull requests
 
