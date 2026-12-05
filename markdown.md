@@ -2,7 +2,8 @@
 
 ## General rules
 
-- Every Markdown file starts at the very top with exactly one H1 heading (`# ...`).
+- Every Markdown file starts at the very top with exactly one H1 heading (`# ...`). Exception:
+  skill files (`SKILL.md`) start with YAML frontmatter, followed by the H1.
 - Leave exactly one blank line before and after every heading. If two headings follow each other
   directly, a single blank line between them is sufficient.
 - Lines must not exceed 160 characters.
