@@ -41,7 +41,7 @@ Decisions that still need to be made before the guidelines are finalized.
 
 - Which Java tooling is the equivalent of `mypy --strict` and `pydoclint` (for example Error Prone,
   NullAway, Checkstyle)?
-- Should AI-generated commits be marked in a special way?
+- Should AI-generated commits be marked as well, or is marking AI-generated comments enough?
 
 ## Adoption
 
