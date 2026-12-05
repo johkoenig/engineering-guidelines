@@ -11,6 +11,7 @@ This repository collects conventions and guidelines that apply to all files acro
 - [Coding conventions](coding.md) — rules for AI-assisted coding, consistency, and tests
 - [Privacy conventions](privacy.md) — no personal data in projects, synthetic data only
 - [Security conventions](security.md) — SECURITY.md, disclosure channel, secrets handling
+- [CI/CD conventions](ci.md) — quality gates, least-privilege workflows, human review
 - [Reproducibility conventions](reproducibility.md) — pinned versions, lockfiles, mandatory logging
 - [Project structure conventions](project-structure.md) — Python/Java standards and AGENTS.md
 - [Open questions](open-questions.md) — decisions still to be made

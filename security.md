@@ -5,6 +5,8 @@
 - Every repository has a `SECURITY.md` that describes how vulnerabilities are reported.
 - On GitHub the private channel is private vulnerability reporting (security advisories); the
   `SECURITY.md` links to it.
+- On other platforms the platform's own secure communication channel is used; at minimum the
+  `SECURITY.md` names a security email mailbox that can be written to.
 
 ## Static security scanning
 
