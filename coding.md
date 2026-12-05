@@ -7,6 +7,8 @@
 - Before every change, check whether new code is really needed or whether existing code can be
   consolidated instead.
 - Keep the big picture in mind: if a change simplifies things, the amount of code should shrink.
+- AI-generated comments must be marked as such and must name the engine or LLM that generated
+  them, for example `// AI: mistral-large-4-0` in Java or `# AI: mistral-large-4-0` in Python.
 
 ## Commits and branches
 
