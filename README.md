@@ -5,6 +5,8 @@ This repository collects conventions and guidelines that apply to all files acro
 ## Contents
 
 - [Markdown conventions](markdown.md) — formatting and linting rules for Markdown files
+- [Git conventions](git.md) — Conventional Commits and Semantic Versioning
+- [Documentation conventions](documentation.md) — language rules and changelog rules
 - [`.markdownlint.json`](.markdownlint.json) — pinned markdownlint rule configuration
 - [`.mdformat.toml`](.mdformat.toml) — deterministic Markdown formatting configuration
 
