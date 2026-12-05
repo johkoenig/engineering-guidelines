@@ -4,11 +4,6 @@ Decisions that still need to be made before the guidelines are finalized. Each i
 recommendation based on the current state of the art. The reference projects `PickTheBest`
 (Java, Maven) and `mistralai-workflows` (Python, uv workspaces) show the intended target state.
 
-## Git and releases
-
-- Are release tags signed?
-
 ## Error handling and logging
 
-- Exceptions must never be swallowed; configuration is validated at startup (fail fast)?
-  Recommendation: yes.
+- Configuration is validated at startup (fail fast)? Recommendation: yes.

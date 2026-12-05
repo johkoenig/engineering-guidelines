@@ -52,7 +52,8 @@
 ## Releases and tags
 
 - Releases follow the GitHub standard: each release is a git tag `vX.Y.Z` plus a GitHub release
-  created from that tag.
+  created from that tag. Tags are set automatically by the release pipeline; signing is not
+  required, the pipeline identity is the trust anchor.
 - `main` never carries a release version. It always holds the next development version (for
   example `1.3.0-SNAPSHOT` or `1.3.0.dev0`).
 - Starting a release is a pipeline run triggered only by a repository administrator. The pipeline
