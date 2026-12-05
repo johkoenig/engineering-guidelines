@@ -21,3 +21,36 @@
 | `fix`                    | Backwards-compatible bug fix           | PATCH          |
 | `BREAKING CHANGE` footer | Incompatible change                    | MAJOR          |
 | any other type           | No release triggered by itself         | none           |
+
+## Branching
+
+- `main` is the current development version. It is never committed to directly; every change
+  goes through a pull request.
+- `main` must never be broken: every pull request must pass CI before it is merged.
+- Work branches are named `<initials>/<issue-number>-<short-description>`, for example
+  `jk/42-fix-login-timeout`. Without an issue, use `<initials>/<short-description>`.
+- Branch names use lowercase kebab-case.
+
+## Protected branches
+
+- `main` is protected: no direct pushes, no force pushes, pull requests with passing CI only.
+- Release branches (see below) are reserved and protected once they exist: after a release is
+  cut, the release branch is locked against direct pushes.
+
+## Releases and tags
+
+- Releases follow the GitHub standard: each release is a git tag `vX.Y.Z` plus a GitHub release
+  created from that tag.
+- A release is cut on a dedicated release branch `release/vX.Y.Z` created from `main`. The tag
+  `vX.Y.Z` is set on the release commit of that branch, which is then locked.
+- Hotfixes are developed on work branches off the release branch and merged back into `main`.
+
+## Development versions by language
+
+The version on `main` is always the next development version, following the standard of the
+programming language:
+
+- Java (Maven/Gradle): `main` carries the next release as a SNAPSHOT version, for example
+  `1.3.0-SNAPSHOT`. The release itself is `1.3.0`, tagged `v1.3.0`.
+- Python (PEP 440): `main` carries the next release as a development release, for example
+  `1.3.0.dev0`. The release itself is `1.3.0`, tagged `v1.3.0`.
