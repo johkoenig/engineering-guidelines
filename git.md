@@ -48,13 +48,16 @@
 
 - Releases follow the GitHub standard: each release is a git tag `vX.Y.Z` plus a GitHub release
   created from that tag.
-- A release is cut on a dedicated release branch `release/vX.Y.Z` created from `main`. The tag
-  `vX.Y.Z` is set on the release commit of that branch, which is then locked.
-- Hotfixes are developed on work branches off the release branch and merged back into `main`.
-- Releases are semi-automated and may only be triggered by repository administrators.
-- Release tooling is `release-please`: it maintains a release pull request that accumulates the
-  changes since the last release. A release is cut only when a repository administrator merges
-  that pull request — never automatically on every push to `main`.
+- `main` never carries a release version. It always holds the next development version (for
+  example `1.3.0-SNAPSHOT` or `1.3.0.dev0`).
+- A release is cut only by a repository administrator: branch `release/vX.Y.Z` off `main`, set the
+  release version on that branch (SNAPSHOT suffix or `.dev0` removed), tag `vX.Y.Z` on that
+  commit, create the GitHub release, then lock the branch permanently.
+- Release branches remain forever and stay locked. Hotfixes are developed on work branches off the
+  release branch and merged back into `main`.
+- `release-please` drafts each release (version bump and changelog) as a pull request. The
+  administrator applies it on the release branch instead of merging it into `main`, so a release
+  is never cut automatically on a push to `main`.
 
 ## Issues and pull requests
 
