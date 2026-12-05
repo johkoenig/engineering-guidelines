@@ -78,3 +78,5 @@ programming language:
   `1.3.0-SNAPSHOT`. The release itself is `1.3.0`, tagged `v1.3.0`.
 - Python (PEP 440): `main` carries the next release as a development release, for example
   `1.3.0.dev0`. The release itself is `1.3.0`, tagged `v1.3.0`.
+- After a release, the bump to the next development version (for example `1.3.0` → `1.4.0-SNAPSHOT`)
+  also goes through a pull request, never a direct push to `main`.
