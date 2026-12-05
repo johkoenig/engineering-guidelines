@@ -6,11 +6,9 @@ recommendation based on the current state of the art. The reference projects `Pi
 
 ## Markdown
 
-- Should the remaining markdownlint rules be reviewed and either pinned or explicitly disabled
-  (for example MD031/MD032 blank lines around lists and code blocks, MD042 empty links, MD045
-  image alt text)?
-- Which table formatter is the standard, `tabulate` (`tablefmt="github"`) or `mdtables`, and how
-  is it invoked?
+- Should duplicate headings on the same level be forbidden (MD024)? Example: a README with two
+  `## Installation` sections would be flagged; the fix would be distinct headings such as
+  `## Installation on Linux` and `## Installation on Windows`.
 - Are the pinned rule parameters final: line length 160, ordered list style `one`, 2-space list
   indent, ATX headings, dash bullet marker?
 
