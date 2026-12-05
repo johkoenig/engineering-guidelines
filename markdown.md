@@ -17,6 +17,9 @@
 - Heading levels increase by one level at a time, never skip a level (MD001).
 - Use ATX-style headings (`# Heading`) consistently, never underlined headings (MD003).
 - Do not end a heading with punctuation (MD026).
+- Avoid duplicate headings on the same level; if a topic repeats, use distinct headings, for
+  example `Installation on Linux` and `Installation on Windows`. This is a soft guideline, not a
+  lint rule (MD024 stays disabled).
 
 ## Lists
 
