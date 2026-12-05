@@ -6,10 +6,6 @@ recommendation based on the current state of the art. The reference projects `Pi
 
 ## Git and releases
 
-- Which tooling implements the semi-automated release process that only repository administrators
-  can trigger (for example `release-please`, `semantic-release`, or a custom workflow)?
-  Recommendation: `release-please` or a custom GitHub workflow; both reference projects use a
-  custom release workflow.
 - Are release tags signed?
 
 ## Error handling and logging
