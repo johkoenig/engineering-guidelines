@@ -56,9 +56,11 @@
 - Release candidates are tagged as pre-releases (for example `v1.3.0-rc.1`) and tested on the
   release branch. Fixes during the RC phase are merged into the release branch via pull requests
   and cherry-picked to `main`.
-- When everyone agrees, the last commit on the release branch changes the version from `1.3.0-rc.1`
-  to `1.3.0`. Then the tag `v1.3.0` is set, the GitHub release is created, and the branch is locked
-  automatically.
+- Finalizing a release is a pull request, not a manual commit: branch off `release/vX.Y.Z`, change
+  the version from `1.3.0-rc.1` to `1.3.0`, and open a pull request that requires approval from all
+  responsible reviewers (enforced via CODEOWNERS and required reviews). Once approved with green
+  CI, the pull request auto-merges into `release/vX.Y.Z`; the merge triggers the tag `vX.Y.Z`, the
+  GitHub release, the automatic lock of the release branch, and the deployment chain.
 - Release branches remain forever and stay locked. Hotfixes are developed on work branches off the
   release branch and merged back into `main`.
 - Release automation is a custom, admin-triggered workflow (as in the reference projects). Do not
