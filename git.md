@@ -50,14 +50,19 @@
   created from that tag.
 - `main` never carries a release version. It always holds the next development version (for
   example `1.3.0-SNAPSHOT` or `1.3.0.dev0`).
-- A release is cut only by a repository administrator: branch `release/vX.Y.Z` off `main`, set the
-  release version on that branch (SNAPSHOT suffix or `.dev0` removed), tag `vX.Y.Z` on that
-  commit, create the GitHub release, then lock the branch permanently.
+- Starting a release is done only by a repository administrator: branch `release/vX.Y.Z` off
+  `main` and set the version on that branch to the release candidate, for example `1.3.0-rc.1`.
+  In parallel, `main` is bumped to the next development version via a pull request.
+- Release candidates are tagged as pre-releases (for example `v1.3.0-rc.1`) and tested on the
+  release branch. Fixes during the RC phase are merged into the release branch via pull requests
+  and cherry-picked to `main`.
+- When everyone agrees, the last commit on the release branch changes the version from `1.3.0-rc.1`
+  to `1.3.0`. Then the tag `v1.3.0` is set, the GitHub release is created, and the branch is locked
+  automatically.
 - Release branches remain forever and stay locked. Hotfixes are developed on work branches off the
   release branch and merged back into `main`.
-- `release-please` drafts each release (version bump and changelog) as a pull request. The
-  administrator applies it on the release branch instead of merging it into `main`, so a release
-  is never cut automatically on a push to `main`.
+- Release automation is a custom, admin-triggered workflow (as in the reference projects). Do not
+  bend a release framework into a different model.
 
 ## Issues and pull requests
 
