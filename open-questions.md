@@ -9,7 +9,6 @@ recommendation based on the current state of the art. The reference projects `Pi
 - Should the remaining markdownlint rules be reviewed and either pinned or explicitly disabled
   (for example MD031/MD032 blank lines around lists and code blocks, MD042 empty links, MD045
   image alt text)?
-- How are `mdformat` and `markdownlint` wired into projects: pre-commit hooks, CI, or both?
 - Which table formatter is the standard, `tabulate` (`tablefmt="github"`) or `mdtables`, and how
   is it invoked?
 - Are the pinned rule parameters final: line length 160, ordered list style `one`, 2-space list
