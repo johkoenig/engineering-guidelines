@@ -33,6 +33,8 @@
 - Work branches are named `<initials>/<issue-number>-<short-description>`, for example
   `jk/42-fix-login-timeout`. Without an issue, use `<initials>/<short-description>`.
 - Branch names use lowercase kebab-case.
+- Branches created automatically by pipelines use the prefix `mained/`, for example
+  `mained/release/v1.3.0` and `mained/finalize/v1.3.0`. Human work branches never use this prefix.
 - Delete-on-merge is enabled: when a pull request is merged, its branch is deleted automatically.
 
 ## Protected branches
@@ -41,8 +43,8 @@
 - Rule violations are blocking: CI fails on violations, it never only warns.
 - Auto-merge is enabled for pull requests to `main`; every pull request requires at least one
   human review. This also applies to dependency update pull requests.
-- Release branches (see below) are reserved and protected once they exist: after a release is
-  cut, the release branch is locked against direct pushes.
+- Maintenance branches (`mained/*`, see below) are reserved and protected once they exist: after a
+  release is finalized, the maintenance branch is locked against direct pushes.
 
 ## Releases and tags
 
@@ -50,19 +52,20 @@
   created from that tag.
 - `main` never carries a release version. It always holds the next development version (for
   example `1.3.0-SNAPSHOT` or `1.3.0.dev0`).
-- Starting a release is done only by a repository administrator: branch `release/vX.Y.Z` off
-  `main` and set the version on that branch to the release candidate, for example `1.3.0-rc.1`.
-  In parallel, `main` is bumped to the next development version via a pull request.
-- Release candidates are tagged as pre-releases (for example `v1.3.0-rc.1`) and tested on the
-  release branch. Fixes during the RC phase are merged into the release branch via pull requests
-  and cherry-picked to `main`.
-- Finalizing a release is a pull request, not a manual commit: branch off `release/vX.Y.Z`, change
-  the version from `1.3.0-rc.1` to `1.3.0`, and open a pull request that requires approval from all
-  responsible reviewers (enforced via CODEOWNERS and required reviews). Once approved with green
-  CI, the pull request auto-merges into `release/vX.Y.Z`; the merge triggers the tag `vX.Y.Z`, the
-  GitHub release, the automatic lock of the release branch, and the deployment chain.
-- Release branches remain forever and stay locked. Hotfixes are developed on work branches off the
-  release branch and merged back into `main`.
+- Starting a release is a pipeline run triggered only by a repository administrator. The pipeline
+  automatically creates the maintenance branch `mained/release/vX.Y.Z` from `main` with the version
+  set to the release candidate `X.Y.Z-rc.1`, tags `vX.Y.Z-rc.1` as a pre-release, and bumps `main` to
+  the next development version via an automated pull request that auto-merges after green CI. No
+  manual steps.
+- Release candidates are tested on the maintenance branch. Fixes during the RC phase are merged
+  into `mained/release/vX.Y.Z` via pull requests and cherry-picked to `main`.
+- Finalizing a release is a pull request, not a manual commit: branch `mained/finalize/vX.Y.Z` off
+  `mained/release/vX.Y.Z`, change the version from `X.Y.Z-rc.1` to `X.Y.Z`, and open a pull request
+  that requires approval from all responsible reviewers (enforced via CODEOWNERS and required
+  reviews). Once approved with green CI, it auto-merges; the merge triggers the tag `vX.Y.Z`, the
+  GitHub release, the automatic lock of the maintenance branch, and the deployment chain.
+- Maintenance branches remain forever and stay locked. Hotfixes are developed on work branches off
+  the maintenance branch and merged back into `main`.
 - Release automation is a custom, admin-triggered workflow (as in the reference projects). Do not
   bend a release framework into a different model.
 
@@ -88,5 +91,5 @@ programming language:
   `1.3.0-SNAPSHOT`. The release itself is `1.3.0`, tagged `v1.3.0`.
 - Python (PEP 440): `main` carries the next release as a development release, for example
   `1.3.0.dev0`. The release itself is `1.3.0`, tagged `v1.3.0`.
-- After a release, the bump to the next development version (for example `1.3.0` → `1.4.0-SNAPSHOT`)
-  also goes through a pull request, never a direct push to `main`.
+- The bump to the next development version happens automatically as part of the release start (see
+  Releases and tags), never by a manual direct push to `main`.
