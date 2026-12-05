@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # Add one entry per ecosystem of the project, for example "uv" or "bun" for
+  # Python/JavaScript workspaces and "docker" for Dockerfiles. Weekly schedule,
+  # minor+patch grouped, majors separate, auto rebase.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    rebase-strategy: "auto"
+    groups:
+      minor-patch:
+        update-types: ["minor", "patch"]

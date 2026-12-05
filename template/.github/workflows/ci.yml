@@ -1,0 +1,32 @@
+name: CI
+
+# Single quality gate: runs on every pull request and every push to main.
+# Never merge before this run is green.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: lint, format, tests, coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      # Pin every action to a full commit SHA (version in comment).
+      # Dependabot's github-actions ecosystem keeps the pins current.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af685 # v6.0.1
+        with:
+          persist-credentials: false
+      # TODO Python: setup uv, ruff check, ruff format --check, mypy --strict,
+      # pytest with coverage floor 80 (blocking).
+      # TODO Java: mvnw verify with Checkstyle, SpotBugs, ArchUnit, coverage floor 80.
+      # TODO all: markdownlint-cli2 with .markdownlint.yaml, mdformat --check,
+      # Semgrep and CodeQL as blocking SAST gates.
