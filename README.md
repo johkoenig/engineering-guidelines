@@ -15,6 +15,9 @@ This repository collects conventions and guidelines that apply to all files acro
 - [Reproducibility conventions](reproducibility.md) — pinned versions, lockfiles, mandatory logging
 - [Project structure conventions](project-structure.md) — Python/Java standards and AGENTS.md
 - [Open questions](open-questions.md) — decisions still to be made
+- [Rollout concept](rollout.md) — how the guidelines are applied to new and existing projects
+- `template/` — files copied into every new project generated from this template repository
+- `skills/apply-guidelines/` — skill that checks an existing repository and creates issues
 - [`.markdownlint.yaml`](.markdownlint.yaml) — pinned markdownlint rule configuration
 - [`.mdformat.toml`](.mdformat.toml) — deterministic Markdown formatting configuration
 
