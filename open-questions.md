@@ -1,4 +1,4 @@
-# Open Questions
+# Open questions
 
 Decisions that still need to be made before the guidelines are finalized. Each item includes a
 recommendation based on the current state of the art. The reference projects `PickTheBest`
