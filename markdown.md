@@ -62,7 +62,7 @@
   example `mdformat` (Python) with the configuration in [`.mdformat.toml`](.mdformat.toml), run
   in CI.
 - Lint Markdown files in CI with `markdownlint` (for example `markdownlint-cli2`) using the
-  pinned rule configuration in [`.markdownlint.jsonc`](.markdownlint.jsonc).
+  pinned rule configuration in [`.markdownlint.yaml`](.markdownlint.yaml).
 
 ## Pinned lint rules
 
