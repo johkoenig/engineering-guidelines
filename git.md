@@ -40,7 +40,7 @@
 - `main` is protected: no direct pushes, no force pushes, pull requests with passing CI only.
 - Rule violations are blocking: CI fails on violations, it never only warns.
 - Auto-merge is enabled for pull requests to `main`; every pull request requires at least one
-  approval. This also applies to dependency update pull requests.
+  human review. This also applies to dependency update pull requests.
 - Release branches (see below) are reserved and protected once they exist: after a release is
   cut, the release branch is locked against direct pushes.
 

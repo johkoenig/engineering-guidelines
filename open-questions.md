@@ -12,26 +12,6 @@ recommendation based on the current state of the art. The reference projects `Pi
   custom release workflow.
 - Are release tags signed?
 
-## Dependencies
-
-- Which updater is the standard: Dependabot or Renovate? Recommendation: Dependabot for
-  GitHub-only repositories (native, simple `.github/dependabot.yml`); Renovate when more
-  configuration, grouping control, or non-GitHub platforms are needed.
-
-## Security
-
-- What is the vulnerability disclosure concept outside GitHub? On GitHub the channel is private
-  vulnerability reporting; outside GitHub an own concept has to be defined.
-
-## CI/CD and pull requests
-
-- Is there a single quality-gate workflow that runs on every PR and every push to `main`, and is
-  merging before a green run forbidden? Recommendation: yes.
-- Are least-privilege workflow permissions and `persist-credentials: false` the default?
-  Recommendation: yes.
-- PR rules: description template, size limit (for example 400 changed lines), mandatory review
-  checklist even for AI-written code — which of these become mandatory?
-
 ## Error handling and logging
 
 - Structured logging (JSON) with defined log levels as the standard? Recommendation: yes.
