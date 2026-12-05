@@ -11,6 +11,7 @@
 - In addition, every user-facing document ships a German translation in a sibling file with the
   `.de.md` suffix, for example `usage.md` and `usage.de.md`.
 - A `CONTRIBUTING.md` is mandatory in every repository.
+- Architecture decisions are recorded as ADRs in `docs/`.
 
 ## Changelog
 

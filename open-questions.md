@@ -12,10 +12,6 @@ recommendation based on the current state of the art. The reference projects `Pi
   custom release workflow.
 - Are release tags signed?
 
-## Documentation and changelog
-
-- Are architecture decisions recorded as ADRs in `docs/`?
-
 ## Dependencies
 
 - Which updater is the standard: Dependabot or Renovate? Recommendation: Dependabot for
@@ -26,10 +22,8 @@ recommendation based on the current state of the art. The reference projects `Pi
 
 - Where does secret scanning run: `gitleaks` in pre-commit, Semgrep and CodeQL in CI, or both?
   Recommendation: both, with Semgrep and CodeQL as blocking checks on `main`.
-- Is a `SECURITY.md` with a private disclosure channel mandatory in every repository?
-  Recommendation: yes.
-- How are secrets provided at runtime: repository secrets and environment variables only, with
-  `.env.example` committed and `.env` ignored? Recommendation: yes.
+- What is the vulnerability disclosure concept outside GitHub? On GitHub the channel is private
+  vulnerability reporting; outside GitHub an own concept has to be defined.
 
 ## CI/CD and pull requests
 
@@ -45,8 +39,3 @@ recommendation based on the current state of the art. The reference projects `Pi
 - Structured logging (JSON) with defined log levels as the standard? Recommendation: yes.
 - Exceptions must never be swallowed; configuration is validated at startup (fail fast)?
   Recommendation: yes.
-
-## Adoption
-
-- Do the guidelines apply retroactively to existing repositories or only to new ones?
-- Should this repository stay private or become public?
