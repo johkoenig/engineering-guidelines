@@ -10,6 +10,7 @@
   character strings such as long URLs.
 - Headings use sentence case: capitalize the first word plus all proper nouns, product names,
   and acronyms (for example Java, Python, GitHub, CI/CD).
+- Emphasis and strong text use asterisks (`*`, `**`), never underscores (MD049, MD050).
 
 ## Headings
 
@@ -22,26 +23,29 @@
 - Use a dash (`-`) as the bullet marker (MD004).
 - Indent nested list items by 2 spaces (MD007).
 - Number every item of an ordered list with `1.` (MD029).
+- Leave blank lines around lists (MD032).
 
 ## Code blocks
 
 - Fenced code blocks always declare a language after the opening fence (MD040).
 - Use fenced code blocks, never indented code blocks (MD046).
 - Use backticks, not tildes, as the code fence (MD048).
+- Leave blank lines around fenced code blocks (MD031).
 
 ## Tables
 
 - All pipes (`|`) of a table must be vertically aligned.
 - The separator row (the second line) must consist of dashes that reach up to the pipes without
   spaces, for example `|-------|-----------|`.
-- Tables are never aligned manually by an AI. Use a deterministic formatter instead: `mdformat`
-  for the text, plus a table formatter that emits the compact separator style, for example the
-  Python package `tabulate` with `tablefmt="github"` or `mdtables`. Note that the `mdformat-tables`
-  plugin pads the separator row with spaces and therefore does not produce this style.
+- Tables are never aligned manually by an AI. Use the deterministic formatter `tabulate` with
+  `tablefmt="github"`. Note that the `mdformat-tables` plugin pads the separator row with spaces
+  and therefore does not produce this style.
 
 ## Links and text
 
 - Never write bare URLs; use a Markdown link with descriptive text, e.g. `[label](https://example.com)` (MD034).
+- No empty links (MD042).
+- Images must have alt text (MD045).
 - Link fragments must point to an existing heading (MD051).
 - Do not leave trailing spaces at the end of a line; two trailing spaces are allowed for a hard
   line break (MD009).
@@ -53,9 +57,9 @@
 
 - Markdown is never reformatted manually by an AI. Use a deterministic formatter instead, for
   example `mdformat` (Python) with the configuration in [`.mdformat.toml`](.mdformat.toml), run
-  via pre-commit or CI.
-- Lint Markdown files with `markdownlint` (for example `markdownlint-cli2`) using the pinned rule
-  configuration in [`.markdownlint.json`](.markdownlint.json).
+  in CI.
+- Lint Markdown files in CI with `markdownlint` (for example `markdownlint-cli2`) using the
+  pinned rule configuration in [`.markdownlint.jsonc`](.markdownlint.jsonc).
 
 ## Pinned lint rules
 
@@ -73,12 +77,18 @@
 | MD025  | Exactly one H1 per file                        |
 | MD026  | No trailing punctuation in headings            |
 | MD029  | Ordered lists numbered with 1.                 |
+| MD031  | Blank lines around fenced code blocks          |
+| MD032  | Blank lines around lists                       |
 | MD033  | No inline HTML unless necessary                |
 | MD034  | No bare URLs                                   |
 | MD036  | No emphasis used as heading                    |
 | MD040  | Fenced code blocks declare a language          |
 | MD041  | First line of the file is an H1                |
+| MD042  | No empty links                                 |
+| MD045  | Images must have alt text                      |
 | MD046  | Fenced code blocks only                        |
 | MD047  | Single trailing newline at end of file         |
 | MD048  | Backtick code fences                           |
+| MD049  | Emphasis uses asterisks                        |
+| MD050  | Strong text uses asterisks                     |
 | MD051  | Link fragments reference existing headings     |
