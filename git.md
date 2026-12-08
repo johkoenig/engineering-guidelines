@@ -62,45 +62,30 @@ take the next free number.
   cannot reasonably be discussed first (typos, link repairs); state the reason in the
   pull request. (enforced: review)
 - **EG-GIT-17.** Issues and pull requests use the standard label set: (convention)
-
-| Category   | Labels                                                           |
-|------------|------------------------------------------------------------------|
-| Type       | `bug`, `enhancement`, `documentation`, `question`                |
-| Area       | `dependencies`, `ci`, `ui`, `security`, `testing`, `performance` |
-| Status     | `duplicate`, `invalid`, `wontfix`                                |
+  - Type: `bug`, `enhancement`, `documentation`, `question`
+  - Area: `dependencies`, `ci`, `ui`, `security`, `testing`, `performance`
+  - Status: `duplicate`, `invalid`, `wontfix`
 
 - **EG-GIT-18.** Every issue and pull request carries at least one type label and, where
   applicable, one area label. (convention)
-- **EG-GIT-19.** When a pull request is no longer based on the current head of its base
-  branch, update it manually: merge the base branch into the feature branch or rebase
-  the feature branch onto the base head, per the repository's convention, and push the
-  update. Promptly after the base moves significantly (at the latest before review
-  completion or merge); never rely on automatic branch updates. CI must be green again
-  after the update before the pull request merges. (enforced: review)
-- **EG-GIT-20.** The GitHub API cannot approve your own pull request: plan the required
-  human review as a real human step. CLI-based merging may additionally be blocked by
-  the token scope; verify the token scope before automating merges. (convention)
+- **EG-GIT-19.** Update a pull request manually when its base branch advances: merge
+  or rebase per the repository's convention and push. Never rely on automatic branch
+  updates. CI must be green after the update. (enforced: review)
+- **EG-GIT-20.** Every pull request requires a human review; the author never
+  approves their own change. If merges are automated, verify the tooling's permissions
+  first. (enforced: review)
 
 ## Contributing to foreign repositories
 
-- **EG-GIT-21.** Work branches for fork-based contributions branch from the current
-  upstream `main`, never from a stale fork `main`; synchronize the fork before
-  creating the branch. (convention)
-- **EG-GIT-22.** A pull request against a foreign repository is only opened when the
-  branch, based on the current upstream `main`, is fully implemented and all checks
-  have passed green in the own environment. Preferred: validation directly on the fork
-  branch (fork workflows run on every push). Fallback: a temporary internal pull request
-  against the fork's own `main` triggers the checks and is discarded after validation.
-  The upstream pipeline is never the test run. After the upstream pull request is
-  opened, commits only answer review comments, never pipeline failures; a red upstream
-  pipeline is reproduced and fixed in the own environment. (enforced: review)
-- **EG-GIT-23.** Before rebasing a fork branch, check whether fork `main` and upstream
-  `main` are content-identical (`git diff` empty) but hash-diverged. If so, rebase with
-  `git rebase --onto <upstream-main> <old-fork-main> <branch>`, verify the resulting tree
-  is unchanged (`git diff <old-tip> <branch>` empty), and force-push with
-  `--force-with-lease`. (convention)
-- **EG-GIT-24.** Before re-implementing a closed, unmerged pull request, fetch
-  `refs/pull/<n>/head` from the repository the pull request targeted; GitHub keeps that
-  ref even after the pull request is closed and the source branch is deleted. Verify the
-  recovered base tree against the current `main`; when the trees are identical,
-  cherry-pick the pull request's own commits. (convention)
+- **EG-GIT-21.** Base every contribution on the latest `main` of the target
+  repository; synchronize before branching. (convention)
+- **EG-GIT-22.** Validate locally before publishing anything: the branch is fully
+  implemented and all checks pass green in the own environment before a pull request
+  is opened. The target's pipeline is never the test run; after opening, commits only
+  answer review comments. (enforced: review)
+- **EG-GIT-23.** With content-identical but hash-diverged `main` branches, rebase with
+  `--onto <target> <old-base> <branch>`, verify the tree is unchanged, and force-push
+  with `--force-with-lease`. (convention)
+- **EG-GIT-24.** Closed, unmerged pull requests remain recoverable via
+  `refs/pull/<n>/head` even after the head branch is deleted; fetch, verify the base
+  tree, and cherry-pick instead of re-implementing. (convention)
