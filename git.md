@@ -83,9 +83,3 @@ take the next free number.
   implemented and all checks pass green in the own environment before a pull request
   is opened. The target's pipeline is never the test run; after opening, commits only
   answer review comments. (enforced: review)
-- **EG-GIT-23.** With content-identical but hash-diverged `main` branches, rebase with
-  `--onto <target> <old-base> <branch>`, verify the tree is unchanged, and force-push
-  with `--force-with-lease`. (convention)
-- **EG-GIT-24.** Closed, unmerged pull requests remain recoverable via
-  `refs/pull/<n>/head` even after the head branch is deleted; fetch, verify the base
-  tree, and cherry-pick instead of re-implementing. (convention)
