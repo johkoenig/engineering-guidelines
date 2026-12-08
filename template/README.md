@@ -7,4 +7,4 @@ German mirror).
 
 ## Development
 
-See `AGENTS.md` and [johkoenig/guidelines](https://github.com/johkoenig/guidelines).
+See `AGENTS.md` and [johkoenig/engineering-guidelines](https://github.com/johkoenig/engineering-guidelines).
