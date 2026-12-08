@@ -1,7 +1,7 @@
 ---
 name: apply-guidelines
 description: >-
-  Checks a repository against the golden master johkoenig/guidelines and creates one GitHub
+  Checks a repository against the golden master johkoenig/engineering-guidelines and creates one GitHub
   issue per violation. Run read-only first, then create issues.
 ---
 
@@ -11,7 +11,7 @@ description: >-
 
 1. Determine the pinned guidelines version of the target repository (`.guidelines-version`,
    fallback `main`) and read those rule documents from
-   [johkoenig/guidelines](https://github.com/johkoenig/guidelines).
+   [johkoenig/engineering-guidelines](https://github.com/johkoenig/engineering-guidelines).
 2. Run every check in the checklist below against the target repository. Each check is
    reproducible: it either passes or fails with evidence.
 3. For each failed check, create a GitHub issue with label `guidelines`, the issue title from the

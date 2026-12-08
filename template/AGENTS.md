@@ -2,7 +2,7 @@
 
 > Language: English. User-facing documentation has German mirrors (`.de.md`); code, commits, and
 > these rules are English-only. Full guidelines:
-> [johkoenig/guidelines](https://github.com/johkoenig/guidelines).
+> [johkoenig/engineering-guidelines](https://github.com/johkoenig/engineering-guidelines).
 
 ## Non-negotiables
 

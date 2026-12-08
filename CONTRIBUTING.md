@@ -47,5 +47,5 @@ particular:
 ## License
 
 By contributing, you agree that your contributions are licensed under the
-repository's license (see [#3](https://github.com/johkoenig/guidelines/issues/3)
+repository's license (see [#3](https://github.com/johkoenig/engineering-guidelines/issues/3)
 for the current license decision).
