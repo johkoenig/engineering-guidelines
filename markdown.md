@@ -1,85 +1,37 @@
 # Markdown conventions
 
-Every rule carries a stable ID (`EG-MKD-<NN>`) and an enforcement annotation
-(`enforced: pipeline` | `enforced: linter` | `enforced: pre-commit` |
-`enforced: review` | `convention`); see #2. Rules backed by a markdownlint rule
-reference the MD rule; the enforced rule set is pinned in the repository's
-`.markdownlint.yaml`.
+Every rule carries a stable ID (`EG-MKD-<NN>`) and an enforcement annotation; see #2.
+The binding style catalog is the pinned lint configuration itself, not this document:
+the document states what is enforced, what it covers, and what is convention on top.
 
-## General rules
+## Binding style
 
-- **EG-MKD-01.** Every Markdown file starts at the very top with exactly one H1 heading
-  (`# ...`). Exception: skill files (`SKILL.md`) start with YAML frontmatter, followed
-  by the H1. (enforced: linter, MD041/MD025)
-- **EG-MKD-02.** Leave exactly one blank line before and after every heading. If two
-  headings follow each other directly, a single blank line between them is sufficient.
-  (enforced: linter, MD022)
-- **EG-MKD-03.** Lines must not exceed 160 characters. (enforced: linter, MD013)
-- **EG-MKD-04.** Exceptions to the line-length limit: tables, formula and code blocks,
-  and unbreakable words or character strings such as long URLs. (enforced: linter,
-  MD013 configuration)
-- **EG-MKD-05.** Headings use sentence case: capitalize the first word plus all proper
-  nouns, product names, and acronyms (for example Java, Python, GitHub, CI/CD).
-  (convention)
-- **EG-MKD-06.** Emphasis and strong text use asterisks (`*`, `**`), never underscores.
-  (enforced: linter, MD049/MD050)
+- **EG-MKD-01.** Markdown files are formatted by a deterministic formatter (for example
+  `mdformat`) and linted with `markdownlint` (for example `markdownlint-cli2`), both
+  with a pinned configuration, run in CI. Violations are blocking: they are fixed before
+  the change is merged, never waived. (enforced: pipeline)
+- **EG-MKD-02.** The pinned lint configuration is the binding style catalog. It covers:
+  (enforced: pipeline)
+  - Structure: exactly one H1 at the top (skill files: YAML frontmatter, then the H1);
+    heading levels increment one at a time; ATX-style headings, no trailing punctuation;
+    blank lines around headings, lists, and fenced code blocks; a single trailing newline.
+  - Lists: dash bullet markers, 2-space nesting, ordered lists numbered `1.`.
+  - Code blocks: fenced blocks only, with a declared language, backtick fences.
+  - Links and images: no bare URLs, no empty links, alt text on every image, fragments
+    point to existing headings.
+  - Whitespace: 160-character line limit (tables, code blocks, and unbreakable strings
+    excepted), no trailing spaces (two allowed for a hard line break), no hard tabs, no
+    consecutive blank lines.
+  - Emphasis: asterisks only (`*`, `**`), no emphasis used as a heading.
+- **EG-MKD-03.** Tables are never aligned manually; table style is produced by the
+  deterministic formatter (GitHub table style, pipes aligned, separator dashes reach the
+  pipes without spaces). (enforced: pipeline)
 
-## Headings
+## Conventions
 
-- **EG-MKD-07.** Heading levels increase by one level at a time, never skip a level.
-  (enforced: linter, MD001)
-- **EG-MKD-08.** Use ATX-style headings (`# Heading`) consistently, never underlined
-  headings. (enforced: linter, MD003)
-- **EG-MKD-09.** Do not end a heading with punctuation. (enforced: linter, MD026)
-- **EG-MKD-10.** Avoid duplicate headings on the same level; if a topic repeats, use
+- **EG-MKD-04.** Headings use sentence case: capitalize the first word plus proper nouns,
+  product names, and acronyms (for example Java, Python, GitHub, CI/CD). (convention)
+- **EG-MKD-05.** Avoid duplicate headings on the same level; if a topic repeats, use
   distinct headings, for example `Installation on Linux` and `Installation on
   Windows`. (convention)
-
-## Lists
-
-- **EG-MKD-11.** Use a dash (`-`) as the bullet marker. (enforced: linter, MD004)
-- **EG-MKD-12.** Indent nested list items by 2 spaces. (enforced: linter, MD007)
-- **EG-MKD-13.** Number every item of an ordered list with `1.`. (enforced: linter,
-  MD029)
-- **EG-MKD-14.** Leave blank lines around lists. (enforced: linter, MD032)
-
-## Code blocks
-
-- **EG-MKD-15.** Fenced code blocks always declare a language after the opening fence.
-  (enforced: linter, MD040)
-- **EG-MKD-16.** Use fenced code blocks, never indented code blocks. (enforced: linter,
-  MD046)
-- **EG-MKD-17.** Use backticks, not tildes, as the code fence. (enforced: linter, MD048)
-- **EG-MKD-18.** Leave blank lines around fenced code blocks. (enforced: linter, MD031)
-
-## Tables
-
-- **EG-MKD-19.** All pipes (`|`) of a table must be vertically aligned; the separator
-  row consists of dashes that reach up to the pipes without spaces, for example
-  `|-------|-----------|`. (enforced: pipeline)
-- **EG-MKD-20.** Tables are never aligned manually; use a deterministic formatter with
-  GitHub table style. (enforced: pipeline)
-
-## Links and text
-
-- **EG-MKD-21.** Never write bare URLs; use a Markdown link with descriptive text, for
-  example `[label](https://example.com)`. (enforced: linter, MD034)
-- **EG-MKD-22.** No empty links. (enforced: linter, MD042)
-- **EG-MKD-23.** Images must have alt text. (enforced: linter, MD045)
-- **EG-MKD-24.** Link fragments must point to an existing heading. (enforced: linter,
-  MD051)
-- **EG-MKD-25.** Do not leave trailing spaces at the end of a line; two trailing spaces
-  are allowed for a hard line break. (enforced: linter, MD009)
-- **EG-MKD-26.** Do not use hard tabs. (enforced: linter, MD010)
-- **EG-MKD-27.** Avoid inline HTML unless it is really necessary. (enforced: linter,
-  MD033)
-- **EG-MKD-28.** Do not use bold or italic text as a replacement for a heading.
-  (enforced: linter, MD036)
-
-## Formatting and linting
-
-- **EG-MKD-29.** Markdown is never reformatted manually; use a deterministic formatter
-  (for example `mdformat`) with a pinned configuration, run in CI. (enforced:
-  pipeline)
-- **EG-MKD-30.** Lint Markdown files in CI with `markdownlint` (for example
-  `markdownlint-cli2`) using a pinned rule configuration. (enforced: pipeline)
+- **EG-MKD-06.** Avoid inline HTML unless it is really necessary. (convention)
