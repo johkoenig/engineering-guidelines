@@ -1,0 +1,8 @@
+{
+  "name": "dev-stream",
+  "version": "0.1.0",
+  "description": "Orchestrates the full development stream: spec, issue, implementation, cross-check, merge, security screening.",
+  "skills": [
+    "skills/dev-stream"
+  ]
+}
