@@ -1,0 +1,67 @@
+---
+name: dev-stream
+description: "Orchestrate an end-to-end development stream for a coding project: turn a rough idea into a specification, a GitHub issue, delegate implementation to a code session, run a cross-check with live tests, update issue/PR, merge, and run a security screening. Use when the user wants to drive a feature or bugfix from idea to released state, or mentions DevStream, dev stream, or orchestrating a coding workflow."
+---
+
+# DevStream
+
+End-to-end orchestration of a development stream. The pipeline is deterministic:
+the steps and their order are fixed. The orchestrator's job is to keep the stream
+moving through the states below without waiting for the user to push it forward.
+The user is only needed for decisions, not for sequencing.
+
+## Principles
+
+- **Single source of truth is GitHub.** Issues, PRs, milestones, and comments are
+  the state carriers. Never track pipeline state in chat memory; read it from
+  the repo before acting.
+- **Spec before issue.** An issue is created only once every point is 100%
+  clear. Until then, ask targeted questions.
+- **Standard specification.** Every feature gets the 8-point spec: overview,
+  constraints, functional requirements, non-functional requirements,
+  architecture and data model, tests and QA, GitHub setup, planning.
+- **Language and privacy.** Issues, PRs, and all repo content in English.
+  No personal data, real hostnames, real paths, or anything that allows
+  conclusions about real infrastructure. Always use dummy data.
+- **No confirmation loops.** Once the user has approved the plan, execute the
+  remaining steps without further asking. Report at the end.
+
+## Pipeline
+
+1. **Clarify.** Extract requirements from the user's request. Resolve
+   ambiguities with targeted questions before anything else.
+2. **Specify.** Write the 8-point standard specification.
+3. **Issue.** Create the GitHub issue (English), attach the spec, set milestone
+   and labels. Reference upstream issues when relevant.
+4. **Implement.** Hand the issue to a code session (Vibe Code CLI or similar).
+   The issue text is the complete work order; the code session works from the
+   issue, not from chat context.
+5. **Cross-check.** Independently verify the result:
+   - Read the PR/diff and check it against every acceptance criterion.
+   - Run a live test in a real environment where possible (deploy the branch,
+     exercise the feature, compare results, e.g. checksums for binary data).
+   - Run negative tests (missing/invalid input must fail cleanly).
+   - Record findings as PR comments; blockers go back to the code session with
+   the exact reproduction.
+6. **Update.** Document decisions and test results in the issue and PR.
+7. **Merge.** Merge once the cross-check is green and required reviews are in.
+8. **Security screening.** Before a release, run a full security review of the
+   changed surface. Block the release on findings.
+9. **Close.** Confirm the issue is closed, report the final state to the user.
+
+## Live-test procedure (when a deployment target exists)
+
+- Pin the current production revision **before** deploying anything
+  (get current deployment state and record the revision SHA).
+- Deploy the feature branch/PR head.
+- Wait until the deployment reports the expected revision.
+- Run the test matrix: happy path (byte-exact comparison for binary data),
+  negative tests, regression check of existing functionality.
+- Roll back to the pinned revision, then verify the rollback.
+- Report: what was tested, results, pass/fail per item.
+
+## State handling
+
+At the start of every session, reconstruct state from GitHub: open issues and
+PRs, their reviews and comments, milestones. Continue at the first incomplete
+pipeline stage. Never assume state; read it.
