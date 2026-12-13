@@ -13,6 +13,12 @@
 - Deleting a published artifact does not count as remediation (caches, notifications, scrapers);
   prevention is the only control. Before any write to a public surface, ask: would a stranger
   learn anything about a real person or the private environment from this text?
+- Partially real identifiers are personal data too: real or "anonymized" document numbers, dates,
+  times, file-name patterns and path fragments must not appear in any public artifact, even with
+  placeholders — combined with public context they point back to real persons and documents.
+- Incident records about private-environment data live only in the internal guidelines repository,
+  and only with fully synthetic data (invented names, numbers, dates, paths). When in doubt whether
+  an identifier is identifying, treat it as personal data.
 - The only exception is authorship information: the name and, if applicable, the email address of
   the people who contributed to the project.
 - Operational data must never be committed or uploaded: no real test data, and nothing that
