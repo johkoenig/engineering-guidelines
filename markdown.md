@@ -25,8 +25,12 @@ the document states what is enforced, what it covers, and what is convention on 
     blank lines.
   - Emphasis: asterisks only (`*`, `**`), no emphasis used as a heading.
 - **EG-MKD-03.** Tables are never aligned manually; table style is produced by the
-  deterministic formatter (GitHub table style, pipes aligned, separator dashes reach the
-  pipes without spaces). (enforced: pipeline)
+  deterministic formatter (GitHub table style, pipes aligned, separator row without
+  spaces: `|----|:---|`, never `| ---- |`). Note: stock `mdformat-gfm` always pads the
+  separator row, so enforcing this style requires running `mdformat` with a
+  tight-separator table plugin (a postprocessor that strips the spaces from the rendered
+  separator row) — then `mdformat --check` gates the space-free style directly. (enforced:
+  pipeline)
 
 ## Conventions
 

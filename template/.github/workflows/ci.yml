@@ -28,5 +28,6 @@ jobs:
       # TODO Python: setup uv, ruff check, ruff format --check, mypy --strict,
       # pytest with coverage floor 80 (blocking).
       # TODO Java: mvnw verify with Checkstyle, SpotBugs, ArchUnit, coverage floor 80.
-      # TODO all: markdownlint-cli2 with .markdownlint.yaml, mdformat --check,
+      # TODO all: markdownlint-cli2 with .markdownlint.yaml, mdformat --check (with a
+      # tight-separator table plugin so table separator rows are |----|-style),
       # Semgrep and CodeQL as blocking SAST gates.
