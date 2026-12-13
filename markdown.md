@@ -15,7 +15,8 @@ the document states what is enforced, what it covers, and what is convention on 
   - Structure: exactly one H1 at the top (skill files: YAML frontmatter, then the H1);
     heading levels increment one at a time; ATX-style headings, no trailing punctuation;
     blank lines around headings, lists, and fenced code blocks; a single trailing newline.
-  - Lists: dash bullet markers, 2-space nesting, ordered lists numbered `1.`.
+  - Lists: dash bullet markers, 2-space nesting, ordered lists either all numbered
+    `1.` or numbered sequentially.
   - Code blocks: fenced blocks only, with a declared language, backtick fences.
   - Links and images: no bare URLs, no empty links, alt text on every image, fragments
     point to existing headings.
