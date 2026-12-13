@@ -40,8 +40,6 @@ MD029:
 MD031: true
 # Blank lines around lists
 MD032: true
-# No inline HTML unless necessary
-MD033: true
 # No bare URLs, use link syntax with descriptive text
 MD034: true
 # No emphasis used as a heading replacement
