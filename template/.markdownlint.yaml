@@ -33,9 +33,9 @@ MD022: true
 MD025: true
 # No trailing punctuation in headings
 MD026: true
-# Ordered lists use 1. for every item
+# Ordered lists either use 1. for every item or are numbered sequentially
 MD029:
-  style: one
+  style: one_or_ordered
 # Blank lines around fenced code blocks
 MD031: true
 # Blank lines around lists
