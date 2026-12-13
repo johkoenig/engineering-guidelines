@@ -32,7 +32,4 @@ the document states what is enforced, what it covers, and what is convention on 
 
 - **EG-MKD-04.** Headings use sentence case: capitalize the first word plus proper nouns,
   product names, and acronyms (for example Java, Python, GitHub, CI/CD). (convention)
-- **EG-MKD-05.** Avoid duplicate headings on the same level; if a topic repeats, use
-  distinct headings, for example `Installation on Linux` and `Installation on
-  Windows`. (convention)
-- **EG-MKD-06.** Avoid inline HTML unless it is really necessary. (convention)
+- **EG-MKD-05.** Avoid inline HTML unless it is really necessary. (convention)
