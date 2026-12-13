@@ -20,9 +20,9 @@ the document states what is enforced, what it covers, and what is convention on 
   - Code blocks: fenced blocks only, with a declared language, backtick fences.
   - Links and images: no bare URLs, no empty links, alt text on every image, fragments
     point to existing headings.
-  - Whitespace: 160-character line limit (tables, code blocks, and unbreakable strings
-    excepted), no trailing spaces (two allowed for a hard line break), no hard tabs, no
-    consecutive blank lines.
+  - Whitespace: 160-character line limit (tables, code blocks, and long links excepted),
+    no trailing spaces (two allowed for a hard line break), no hard tabs, no consecutive
+    blank lines.
   - Emphasis: asterisks only (`*`, `**`), no emphasis used as a heading.
 - **EG-MKD-03.** Tables are never aligned manually; table style is produced by the
   deterministic formatter (GitHub table style, pipes aligned, separator dashes reach the
