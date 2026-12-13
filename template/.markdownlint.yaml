@@ -18,7 +18,7 @@ MD009:
 MD010: true
 # No multiple consecutive blank lines
 MD012: true
-# Line length 160; tables, code blocks, and long unbreakable strings excepted
+# Line length 160; tables, code blocks, and long links excepted
 MD013:
   line_length: 160
   heading_line_length: 160
