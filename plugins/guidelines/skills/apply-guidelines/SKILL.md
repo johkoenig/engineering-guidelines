@@ -36,6 +36,7 @@ description: >-
 | sast                | EG-SEC-04, EG-SEC-05 (security.md)                          | blocking  | Semgrep and CodeQL run in CI as blocking checks               | Add blocking Semgrep and CodeQL gates |
 | templates           | EG-CI-04 (ci.md)                                            | backlog   | `ISSUE_TEMPLATE/` and `PULL_REQUEST_TEMPLATE.md` exist        | Add issue and PR templates            |
 | codeowners          | EG-GIT-23 (git.md)                                          | backlog   | `.github/CODEOWNERS` exists                                   | Add CODEOWNERS                        |
+| spdx-headers        | EG-LIC-05 (license.md)                                     | backlog   | Every comment-capable file carries an SPDX-License-Identifier header | Add SPDX license identifiers   |
 | python-tooling      | EG-STR-01, EG-STR-02 (project-structure.md), EG-COD-08 (coding.md) | backlog | src layout, `pyproject.toml`, `uv`, `ruff`, `mypy --strict` | Adopt Python project standard |
 | java-tooling        | EG-STR-04, EG-STR-05 (project-structure.md)                  | backlog   | Maven wrapper, Checkstyle, SpotBugs, ArchUnit tests           | Adopt Java project standard           |
 | coverage-floor      | EG-COD-15 (coding.md)                                       | backlog   | CI enforces a minimum coverage of 80 percent, blocking        | Enforce 80 percent coverage floor     |
