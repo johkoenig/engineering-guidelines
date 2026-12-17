@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # License conventions
 
 Every rule carries a stable ID (`EG-LIC-<NN>`) and an enforcement annotation
@@ -15,3 +17,10 @@ take the next free number.
 - **EG-LIC-04.** This repository (johkoenig/engineering-guidelines) is licensed under
   the MIT License, including its configuration files, template, and plugin code.
   (convention)
+- **EG-LIC-05.** Every file whose format supports comments carries an
+  `SPDX-License-Identifier: <license>` header naming the repository's license.
+  Markdown files use an HTML comment before the first heading, YAML and TOML files a
+  comment on the first line. Exempt are formats without comment syntax (for example
+  JSON manifests) and the `LICENSE` file itself, which stays verbatim license text.
+  The pinned markdownlint configuration allows the header comment before the H1
+  (`MD041: allow_preamble: true`). (convention)
