@@ -17,6 +17,7 @@ This repository collects conventions and guidelines that apply to all files acro
 - [CI/CD conventions](ci.md) — quality gates, least-privilege workflows, human review
 - [Reproducibility conventions](reproducibility.md) — pinned versions, lockfiles, mandatory logging
 - [Project structure conventions](project-structure.md) — Python/Java standards and AGENTS.md
+- [License conventions](license.md) — LICENSE file and SPDX-License-Identifier headers
 - [Open questions](open-questions.md) — decisions still to be made
 - [Rollout concept](rollout.md) — how the guidelines are applied to new and existing projects
 - `template/` — files copied into every new project generated from this template repository
