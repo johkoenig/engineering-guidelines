@@ -48,6 +48,5 @@ particular:
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the
-repository's license (see [#3](https://github.com/johkoenig/engineering-guidelines/issues/3)
-for the current license decision).
+This repository is licensed under the MIT License; see [LICENSE](LICENSE). By
+contributing, you agree that your contributions are licensed under the MIT License.
