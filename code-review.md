@@ -1,0 +1,43 @@
+# Code review conventions
+
+Every rule carries a stable ID (`EG-REV-<NN>`) and an enforcement annotation
+(`enforced: pipeline` | `enforced: linter` | `enforced: pre-commit` |
+`enforced: review` | `convention`); see #2. IDs are never renumbered; new rules
+take the next free number.
+
+## Scope
+
+- **EG-REV-01.** Every pull request receives at least one human review before merge
+  (EG-CI-06, EG-GIT-20). This document defines what that review checks.
+  (enforced: review)
+- **EG-REV-02.** The review is anchored in the linked issue: the change must fulfill the
+  issue's acceptance criteria, nothing more, nothing less (EG-GIT-16).
+  (enforced: review)
+- **EG-REV-03.** The review checks the change, not the person: comments are factual,
+  actionable, and about the code. (convention)
+
+## Checklist
+
+- **EG-REV-04.** Correctness: the reviewer checks the logic and its edge cases and the
+  error handling (EG-COD-09, EG-COD-10). (enforced: review)
+- **EG-REV-05.** Tests: the change ships the tests its behavior demands, at the pyramid
+  level the behavior belongs to (EG-COD-13, EG-COD-14); the coverage floor holds
+  (EG-COD-15). (enforced: review)
+- **EG-REV-06.** No secrets and no personal data anywhere in the change
+  (EG-PRV-01, EG-SEC-07). (enforced: review)
+- **EG-REV-07.** No placeholder content (EG-COD-04). (enforced: review)
+- **EG-REV-08.** Documentation follows the change: where behavior changes, the
+  developer-facing documentation and the changelog change with it
+  (EG-COD-07, EG-DOC-07). (enforced: review)
+- **EG-REV-09.** Consolidation: the reviewer challenges additions that existing code
+  could cover (EG-COD-05). (convention)
+
+## Findings
+
+- **EG-REV-10.** Every finding states what is wrong, why, and a concrete suggested fix.
+  (convention)
+- **EG-REV-11.** Findings are classified as blocking or non-blocking. Blocking findings
+  are resolved before merge; non-blocking findings become issues on the backlog.
+  (convention)
+- **EG-REV-12.** The author responds to every review comment before merge: implements it
+  or resolves it with a stated reason. (enforced: review)
