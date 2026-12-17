@@ -1,0 +1,17 @@
+# License conventions
+
+Every rule carries a stable ID (`EG-LIC-<NN>`) and an enforcement annotation
+(`enforced: pipeline` | `enforced: linter` | `enforced: pre-commit` |
+`enforced: review` | `convention`); see #2. IDs are never renumbered; new rules
+take the next free number.
+
+- **EG-LIC-01.** Every repository carries a `LICENSE` file at its root that states
+  the project's license in full. (convention)
+- **EG-LIC-02.** There is no default license for new projects: choosing the license is
+  a deliberate per-project decision, made when the project is created and recorded in
+  the project specification and README. (convention)
+- **EG-LIC-03.** The licenses of all dependencies are recorded in the project
+  specification (dependencies including their licenses). (enforced: review)
+- **EG-LIC-04.** This repository (johkoenig/engineering-guidelines) is licensed under
+  the MIT License, including its configuration files, template, and plugin code.
+  (convention)
