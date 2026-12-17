@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # Code of Conduct
 
 ## Our pledge
@@ -44,13 +46,13 @@ or harmful.
 
 Community leaders have the right and responsibility to remove, edit, or reject
 comments, commits, code, wiki edits, issues, and other contributions that are
-not aligned to this Code of Conduct, and will communicate reasons for moderation
+not aligned with this Code of Conduct, and will communicate reasons for moderation
 decisions when appropriate.
 
 ## Scope
 
-This Code of Conduct applies within all community spaces and also applies when
-an individual is officially representing the community in public spaces.
+This Code of Conduct applies within all community spaces and also applies when an
+individual is officially representing the community in public spaces.
 Representation of a community may be further defined and clarified by community
 leaders.
 

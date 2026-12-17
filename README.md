@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # Guidelines
 
 This repository collects conventions and guidelines that apply to all files across repositories.

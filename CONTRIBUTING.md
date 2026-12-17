@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # Contributing
 
 Thanks for your interest in improving these guidelines.
@@ -13,8 +15,8 @@ requests only.
 
 - **No pull request without an issue.** Every pull request references the issue it
   resolves (for example `Closes #42`). The only exceptions are trivial fixes that
-  cannot reasonably be discussed first (typos, link repairs) — state the reason in
-  the pull request.
+  cannot reasonably be discussed first (typos, link repairs) — state the reason in the
+  pull request.
 - **One branch solves one problem. One commit makes one step.**
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/) with a
   mandatory scope, for example `docs(git): clarify branch naming`. Subjects are in
