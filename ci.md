@@ -19,6 +19,7 @@ take the next free number.
 - **EG-CI-05.** Pull requests have no size limit; large refactorings may change many
   lines. (convention)
 - **EG-CI-06.** Every pull request to `main` requires at least one human review
-  before merging. (enforced: review)
+  before merging; what the review checks is defined in
+  [Code review conventions](code-review.md). (enforced: review)
 - **EG-CI-07.** Deployment pipelines trigger only on release tags (`vX.Y.Z`), never
   on pushes to `main`. (enforced: pipeline)
