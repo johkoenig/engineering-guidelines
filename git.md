@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # Git conventions
 
 Every rule carries a stable ID (`EG-GIT-<NN>`) and an enforcement annotation

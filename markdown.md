@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # Markdown conventions
 
 Every rule carries a stable ID (`EG-MKD-<NN>`) and an enforcement annotation; see #2.

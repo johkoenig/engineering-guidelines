@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # Privacy conventions
 
 Every rule carries a stable ID (`EG-PRV-<NN>`) and an enforcement annotation

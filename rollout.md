@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # Rollout concept
 
 This repository is the golden master for software development guidelines. It is consumed in two
