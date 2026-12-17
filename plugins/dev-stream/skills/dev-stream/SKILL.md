@@ -3,6 +3,8 @@ name: dev-stream
 description: "Orchestrate an end-to-end development stream for a coding project: turn a rough idea into a specification, a GitHub issue, delegate implementation to a code session, run a cross-check with live tests, update issue/PR, merge, and run a security screening. Use when the user wants to drive a feature or bugfix from idea to released state, or mentions DevStream, dev stream, or orchestrating a coding workflow."
 ---
 
+<!-- SPDX-License-Identifier: MIT -->
+
 # DevStream
 
 End-to-end orchestration of a development stream. The pipeline is deterministic:
@@ -42,7 +44,7 @@ The user is only needed for decisions, not for sequencing.
      exercise the feature, compare results, e.g. checksums for binary data).
    - Run negative tests (missing/invalid input must fail cleanly).
    - Record findings as PR comments; blockers go back to the code session with
-   the exact reproduction.
+     the exact reproduction.
 6. **Update.** Document decisions and test results in the issue and PR.
 7. **Merge.** Merge once the cross-check is green and required reviews are in.
 8. **Security screening.** Before a release, run a full security review of the

@@ -5,6 +5,8 @@ description: >-
   issue per violation. Run read-only first, then create issues.
 ---
 
+<!-- SPDX-License-Identifier: MIT -->
+
 # Apply guidelines skill
 
 ## Procedure
