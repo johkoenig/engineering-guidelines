@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # Open questions
 
 Topics that are deliberately no guidelines yet, plus decisions that are deliberately

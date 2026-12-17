@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # Dependency conventions
 
 Every rule carries a stable ID (`EG-DEP-<NN>`) and an enforcement annotation

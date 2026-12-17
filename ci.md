@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # CI/CD conventions
 
 Every rule carries a stable ID (`EG-CI-<NN>`) and an enforcement annotation

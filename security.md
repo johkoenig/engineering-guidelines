@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # Security conventions
 
 Every rule carries a stable ID (`EG-SEC-<NN>`) and an enforcement annotation

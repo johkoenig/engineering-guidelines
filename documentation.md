@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # Documentation conventions
 
 Every rule carries a stable ID (`EG-DOC-<NN>`) and an enforcement annotation

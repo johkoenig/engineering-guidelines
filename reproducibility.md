@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # Reproducibility conventions
 
 Every rule carries a stable ID (`EG-RPD-<NN>`) and an enforcement annotation

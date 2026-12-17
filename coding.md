@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # Coding conventions
 
 Every rule carries a stable ID (`EG-COD-<NN>`) and an enforcement annotation; see #2.
@@ -32,7 +34,7 @@ top.
 - **EG-COD-07.** Every method and class is documented in the idiomatic form of the
   programming language (Javadoc for Java, docstrings for Python). Documentation is
   developer-facing, written in English, and contains information that is actually
-  useful to a developer, not filler text. (enforced: linter)
+  useful to a developer, not filler text. (Enforced: linter)
 
 ## Static checks
 

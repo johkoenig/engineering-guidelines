@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # Project structure conventions
 
 Every rule carries a stable ID (`EG-STR-<NN>`) and an enforcement annotation

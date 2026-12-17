@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # Code review conventions
 
 Every rule carries a stable ID (`EG-REV-<NN>`) and an enforcement annotation
