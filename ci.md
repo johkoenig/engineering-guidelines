@@ -1,12 +1,24 @@
 # CI/CD conventions
 
-- There is a single quality-gate workflow that runs on every pull request and every push to
-  `main`. Merging before a green run is forbidden.
-- All quality gates run in the pipeline: tests, coverage floor, lint, type checks, Semgrep and
-  CodeQL (see [Security conventions](security.md)).
-- Workflow permissions are least-privilege, and `persist-credentials: false` is the default.
-- Issue and pull request templates are provided (`.github/ISSUE_TEMPLATE/`,
-  `.github/PULL_REQUEST_TEMPLATE.md`).
-- Pull requests have no size limit; large refactorings may change many lines.
-- Every pull request to `main` requires at least one human review before merging.
-- Deployment pipelines trigger only on release tags (`vX.Y.Z`), never on pushes to `main`.
+Every rule carries a stable ID (`EG-CI-<NN>`) and an enforcement annotation
+(`enforced: pipeline` | `enforced: linter` | `enforced: pre-commit` |
+`enforced: review` | `convention`); see #2. IDs are never renumbered; new rules
+take the next free number.
+
+- **EG-CI-01.** There is a single quality-gate workflow that runs on every pull request
+  and every push to `main`. Merging before a green run is forbidden.
+  (enforced: pipeline)
+- **EG-CI-02.** All quality gates run in the pipeline: tests, coverage floor, lint,
+  type checks, Semgrep and CodeQL (see [Security conventions](security.md)).
+  (enforced: pipeline)
+- **EG-CI-03.** Workflow permissions are least-privilege, and
+  `persist-credentials: false` is the default. (enforced: review)
+- **EG-CI-04.** Issue and pull request templates are provided
+  (`.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`).
+  (convention)
+- **EG-CI-05.** Pull requests have no size limit; large refactorings may change many
+  lines. (convention)
+- **EG-CI-06.** Every pull request to `main` requires at least one human review
+  before merging. (enforced: review)
+- **EG-CI-07.** Deployment pipelines trigger only on release tags (`vX.Y.Z`), never
+  on pushes to `main`. (enforced: pipeline)
