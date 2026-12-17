@@ -74,6 +74,8 @@ take the next free number.
 - **EG-GIT-20.** Every pull request requires a human review; the author never
   approves their own change. If merges are automated, verify the tooling's permissions
   first. (enforced: review)
+- **EG-GIT-23.** Every repository has a `.github/CODEOWNERS` file that assigns review
+  ownership for the repository's areas. (convention)
 
 ## Contributing to foreign repositories
 
