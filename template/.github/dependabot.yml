@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 version: 2
 updates:
   # Add one entry per ecosystem of the project, for example "uv" or "bun" for

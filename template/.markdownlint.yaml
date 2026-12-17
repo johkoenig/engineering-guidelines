@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Pinned markdownlint rules, enforced in CI via markdownlint-cli2.
 default: false
 # Heading levels must increment by one, never skip a level
@@ -46,8 +47,9 @@ MD034: true
 MD036: true
 # Fenced code blocks must declare a language
 MD040: true
-# The first line of a file must be an H1 heading
-MD041: true
+# The first line of a file must be an H1 heading; SPDX header comments may precede it
+MD041:
+  allow_preamble: true
 # No empty links
 MD042: true
 # Images must have alt text

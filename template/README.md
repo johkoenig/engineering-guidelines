@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # Project name
 
 Short description of what this project does (user-facing, English; add `README.de.md` for the

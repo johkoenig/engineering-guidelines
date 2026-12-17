@@ -4,6 +4,8 @@ description: Suggest a feature
 labels: [enhancement]
 ---
 
+<!-- SPDX-License-Identifier: MIT -->
+
 ## Problem
 
 ## Proposed solution

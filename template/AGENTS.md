@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # AGENTS.md — working rules for this repository
 
 > Language: English. User-facing documentation has German mirrors (`.de.md`); code, commits, and

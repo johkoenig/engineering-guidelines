@@ -4,6 +4,8 @@ description: Report a bug
 labels: [bug]
 ---
 
+<!-- SPDX-License-Identifier: MIT -->
+
 ## What happened
 
 ## Steps to reproduce

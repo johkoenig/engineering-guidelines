@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MIT -->
+
 # Security policy
 
 ## Reporting a vulnerability
