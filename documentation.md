@@ -1,24 +1,35 @@
 # Documentation conventions
 
+Every rule carries a stable ID (`EG-DOC-<NN>`) and an enforcement annotation
+(`enforced: pipeline` | `enforced: linter` | `enforced: pre-commit` |
+`enforced: review` | `convention`); see #2. IDs are never renumbered; new rules
+take the next free number.
+
 ## Language
 
-- Everything developer-facing (code comments, commit messages, developer documentation, internal
-  notes) is written in English.
-- User-facing documents are all documents read by a user of the software: someone who applies the
-  program, not someone who improves or changes it. The README is user-facing and is limited to
-  user-specific content.
-- Everything user-facing is written in English by default.
-- In addition, every user-facing document ships a German translation in a sibling file with the
-  `.de.md` suffix, for example `usage.md` and `usage.de.md`.
-- A `CONTRIBUTING.md` is mandatory in every repository.
-- Architecture decisions are recorded as ADRs in `docs/`.
+- **EG-DOC-01.** Everything developer-facing (code comments, commit messages, developer
+  documentation, internal notes) is written in English. (enforced: review)
+- **EG-DOC-02.** User-facing documents are all documents read by a user of the software:
+  someone who applies the program, not someone who improves or changes it. The README is
+  user-facing and is limited to user-specific content. (convention)
+- **EG-DOC-03.** Everything user-facing is written in English by default. (convention)
+- **EG-DOC-04.** In addition, every user-facing document ships a German translation in a
+  sibling file with the `.de.md` suffix, for example `usage.md` and `usage.de.md`.
+  (convention)
+- **EG-DOC-05.** A `CONTRIBUTING.md` is mandatory in every repository. (convention)
+- **EG-DOC-06.** Architecture decisions are recorded as ADRs in `docs/`. (convention)
 
 ## Changelog
 
-- Keep the changelog short: one line per change, only changes relevant to users.
-- Entries describe what changed in terms of content; they are not just commit messages. Entries
-  are single-line, but the 72-character commit-message limit does not apply here.
-- Group entries by release, newest release first, headed by the release's version tag.
-- Use the categories Added, Changed, Deprecated, Removed, Fixed, and Security.
-- Every entry ends with the issue or commit ID in parentheses plus a link to the corresponding
-  GitHub page, for example `([#42](https://github.com/owner/repo/issues/42))`.
+- **EG-DOC-07.** Keep the changelog short: one line per change, only changes relevant to
+  users. (convention)
+- **EG-DOC-08.** Entries describe what changed in terms of content; they are not just
+  commit messages. Entries are single-line, but the 72-character commit-message limit
+  does not apply here. (convention)
+- **EG-DOC-09.** Group entries by release, newest release first, headed by the release's
+  version tag. (convention)
+- **EG-DOC-10.** Use the categories Added, Changed, Deprecated, Removed, Fixed, and
+  Security. (convention)
+- **EG-DOC-11.** Every entry ends with the issue or commit ID in parentheses plus a link
+  to the corresponding GitHub page, for example
+  `([#42](https://github.com/owner/repo/issues/42))`. (convention)
