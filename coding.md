@@ -70,3 +70,13 @@ top.
   pipeline fails. (enforced: pipeline)
 - **EG-COD-16.** Test frameworks: `pytest` for Python, JUnit 5 for Java.
   (convention)
+
+## Feature completeness and verification
+
+- **EG-COD-17.** A published tool with side effects ships complete in one change:
+  definition and schema, goldens, characterization fixture, registration and l10n
+  entries, and its own effect transcript with a runner test. Transcripts are generated
+  only via the project's explicit golden-update mechanism, and the diff is reviewed
+  deliberately: it must show only the intended new entry. A caller of a native method
+  whose name matches a version-gated API of another module is registered in that
+  gate's name-clash map with a one-line reason. (enforced: review)
