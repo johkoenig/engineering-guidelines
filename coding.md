@@ -85,3 +85,9 @@ top.
   text (subjects, messages, links) goes through the full escaping helper; code-span
   helpers are reserved for exact-repeat technical values that contain no link or
   HTML syntax. (enforced: review)
+- **EG-COD-19.** Non-ASCII characters in source code are written as real UTF-8
+  bytes, never as `\uXXXX` escapes (in PHP only `\u{XXXX}` is valid; a plain
+  `\uXXXX` stays a literal backslash sequence and can corrupt translation keys).
+  Without a local interpreter, batched static pre-push checks (grep for literal
+  backslash-u sequences, byte-size arithmetic for multibyte payloads) replace CI
+  round-trips. (convention)
