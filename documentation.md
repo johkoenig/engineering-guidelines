@@ -44,3 +44,14 @@ take the next free number.
   derived per-locale files. Key-parity tests between catalogues and used strings are
   the safety net; when they fail, regenerate the derived files instead of hand-patching
   one side. (enforced: pipeline)
+
+## Single source of truth
+
+- **EG-DOC-13.** Every fact has exactly one authoritative location per language;
+  secondary documents link to it instead of restating it. Recurring references
+  (paths, names, commands) use one canonical notation everywhere. New information is
+  documented in exactly one authoritative place, and a change touching a duplicated
+  fact resolves the duplication (move to the authoritative location, leave a link)
+  instead of editing all copies in parallel. Intentional mirror pairs (for example
+  the English/German translation pairs per EG-DOC-04) are the exception; the rule
+  applies within each language. (enforced: review)
