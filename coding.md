@@ -91,3 +91,10 @@ top.
   Without a local interpreter, batched static pre-push checks (grep for literal
   backslash-u sequences, byte-size arithmetic for multibyte payloads) replace CI
   round-trips. (convention)
+- **EG-COD-20.** Across serialization boundaries (workflow/activity, queue, cache),
+  only JSON-safe types travel: strings, numbers, dicts, lists. Binary payloads are
+  base64 strings and are decoded inside the receiving unit immediately before use,
+  with input validation (mutual exclusion, strict base64, size caps) inside that
+  unit so rejection happens before any I/O. Binary paths are regression-tested
+  through the real engine, not only through direct function calls.
+  (enforced: review)
