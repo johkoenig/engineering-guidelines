@@ -80,3 +80,8 @@ top.
   deliberately: it must show only the intended new entry. A caller of a native method
   whose name matches a version-gated API of another module is registered in that
   gate's name-clash map with a one-line reason. (enforced: review)
+- **EG-COD-18.** Reflection-based guards are verified by running them against the
+  real or stub signatures, never by reading API fixtures alone. Free third-party
+  text (subjects, messages, links) goes through the full escaping helper; code-span
+  helpers are reserved for exact-repeat technical values that contain no link or
+  HTML syntax. (enforced: review)
