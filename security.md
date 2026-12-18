@@ -30,3 +30,12 @@ take the next free number.
   example GitHub repository or organization secrets) and are only provided to the
   pipeline at runtime. (enforced: pipeline)
 - **EG-SEC-07.** Secrets are never stored in the repository. (enforced: pipeline)
+
+## Server-side services and trust boundaries
+
+- **EG-SEC-08.** Server-side requests to caller-supplied URLs are guarded against SSRF:
+  reject non-public IP literals outright, resolve DNS names per request inside the I/O
+  layer and reject when any resolved address is not globally routable (loopback,
+  private, link-local, multicast, reserved, unspecified), follow redirects manually with
+  a bounded hop count and re-validate every hop. An optional host allowlist may narrow
+  egress further. (enforced: review)
