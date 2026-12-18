@@ -16,3 +16,8 @@ take the next free number.
   blocked by proxy policy or self-approval rules while a GraphQL mutation or the
   UI works. Each project records the merge path that works in its environment
   instead of assuming the CLI merge works from a sandboxed session. (convention)
+- **EG-AGT-03.** Secret bindings are owner-managed: an agent session changes them in
+  the owner console or leaves them untouched. A deploy from a session keeps existing
+  bindings by omitting the secrets parameter; re-sending the full secret list is not
+  attempted, and a 403 from the secrets API is surfaced as a blocker, not retried.
+  (convention)
