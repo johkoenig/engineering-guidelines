@@ -15,3 +15,9 @@ take the next free number.
   image or stage that ships the binary. Faking stays at the I/O boundaries
   (connector calls, HTTP), never at the functionality under test: a skipped test is
   acceptable, a silently faked "functional" test is not. (enforced: review)
+- **EG-TST-02.** Functional tests of external converters (OCR and similar) derive
+  their input deterministically from a licensed text fixture: render a page to an
+  image with an existing renderer dependency, wrap it as an image-only document,
+  assert the input has no text layer, then run the real binary with the force flag
+  and assert the output gains one. Vendored corpus files whose pages can be skipped
+  silently (unsupported codecs) are never test inputs. (convention)
