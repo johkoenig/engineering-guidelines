@@ -30,3 +30,9 @@ take the next free number.
   setup or run commands with workspace-wide scope (`uv run --all-packages`).
   A member-scoped invocation (`uv run --directory <member>`) misses
   workspace-root dependencies. (enforced: pipeline)
+- **EG-CI-09.** A push to an open pull request branch does not guarantee that a workflow
+  run was created. After every push, verify that check-runs exist for the new head SHA
+  (commits check-runs API, or actions runs filtered by `head_sha`); if none appear
+  within a short window, retrigger explicitly (local rebase plus `--force-with-lease`
+  push, or an empty commit). CI is never reported green based on runs of a previous
+  head SHA. (convention)
