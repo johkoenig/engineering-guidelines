@@ -5,7 +5,7 @@
 Every rule carries a stable ID (`EG-DOC-<NN>`) and an enforcement annotation
 (`enforced: pipeline` | `enforced: linter` | `enforced: pre-commit` |
 `enforced: review` | `convention`); see #2. IDs are never renumbered; new rules
-take the next free number.
+take the next free number. Deleted and migrated IDs are never reused.
 
 ## Language
 
@@ -18,7 +18,8 @@ take the next free number.
 - **EG-DOC-04.** In addition, every user-facing document ships a German translation in a
   sibling file with the `.de.md` suffix, for example `usage.md` and `usage.de.md`.
   (convention)
-- **EG-DOC-05.** A `CONTRIBUTING.md` is mandatory in every repository. (convention)
+- **EG-DOC-05.** A `CONTRIBUTING.md` is mandatory in every repository. Enforced by
+  the repo-contract check. (enforced: pipeline)
 - **EG-DOC-06.** Architecture decisions are recorded as ADRs in `docs/`. (convention)
 
 ## Changelog
