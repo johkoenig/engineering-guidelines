@@ -32,3 +32,63 @@ jobs:
       # TODO all: markdownlint-cli2 with .markdownlint.yaml, mdformat --check (with a
       # tight-separator table plugin so table separator rows are |----|-style),
       # Semgrep and CodeQL as blocking SAST gates.
+
+  # Repository contract: file existence, dependabot configuration, Python
+  # structure and SPDX headers. Blocking, same rules as the quality job.
+  repo-contract:
+    name: repository contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Pin every action to a full commit SHA (version in comment).
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af685 # v6.0.1
+        with:
+          persist-credentials: false
+      # Existence checks: LICENSE (EG-LIC-01), CONTRIBUTING.md (EG-DOC-05),
+      # AGENTS.md (EG-STR-06), CODEOWNERS (EG-GIT-23), issue and pull request
+      # templates (EG-CI-04), dependabot (EG-DEP-02).
+      - name: Check required files
+        run: |
+          set -eu
+          status=0
+          for f in LICENSE CONTRIBUTING.md AGENTS.md .github/CODEOWNERS .github/PULL_REQUEST_TEMPLATE.md .github/ISSUE_TEMPLATE .github/dependabot.yml; do
+            if [ ! -e "$f" ]; then
+              echo "missing required file: $f"
+              status=1
+            fi
+          done
+          exit "$status"
+      # Weekly update schedule (EG-DEP-03) and update grouping (EG-DEP-04).
+      - name: Check dependabot configuration
+        run: |
+          set -eu
+          grep -q 'interval: weekly' .github/dependabot.yml
+          grep -q 'groups:' .github/dependabot.yml
+      # src layout (EG-STR-01) and py.typed marker (EG-STR-03) for Python projects.
+      - name: Check Python project structure
+        run: |
+          set -eu
+          if [ -f pyproject.toml ]; then
+            [ -d src ] || { echo 'missing: src/ layout'; exit 1; }
+            find src -name py.typed -print -quit | grep -q . || {
+              echo 'missing: py.typed marker in src/'
+              exit 1
+            }
+          fi
+      # SPDX-License-Identifier header in every comment-capable file (EG-LIC-05).
+      # Files with YAML frontmatter carry the header after the frontmatter, so the
+      # first 10 lines are checked. Vendored trees (EG-MKD-06) need repo-specific
+      # exclusions added here.
+      - name: Check SPDX headers
+        run: |
+          set -eu
+          status=0
+          git ls-files '*.md' '*.yaml' '*.yml' '*.toml' > spdx-files.txt
+          while IFS= read -r f; do
+            head -n 10 "$f" | grep -q 'SPDX-License-Identifier:' || {
+              echo "missing SPDX header: $f"
+              status=1
+            }
+          done < spdx-files.txt
+          rm -f spdx-files.txt
+          exit "$status"
