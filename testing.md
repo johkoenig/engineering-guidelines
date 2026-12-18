@@ -5,7 +5,9 @@
 Every rule carries a stable ID (`EG-TST-<NN>`) and an enforcement annotation
 (`enforced: pipeline` | `enforced: linter` | `enforced: pre-commit` |
 `enforced: review` | `convention`); see #2. IDs are never renumbered; new rules
-take the next free number.
+take the next free number. Deleted and migrated IDs are never reused. EG-TST-11..14
+were migrated one-time from coding.md (EG-COD-13..16) before the first public
+release.
 
 ## Functional tests
 
@@ -65,3 +67,15 @@ take the next free number.
   back with byte-identity checked via checksums on both sides, plus negative cases
   that refuse before dispatch. CI alone does not exercise the serialization and
   storage behavior of the real engine. (convention)
+
+## Test architecture
+
+- **EG-TST-11.** The test pyramid is implemented cleanly: unit tests, process tests,
+  and integration tests all exist. (convention)
+- **EG-TST-12.** Each test checks only what it is supposed to check: an integration
+  test verifies that a system runs through completely; it does not re-check
+  correctness that belongs to the unit tests. (convention)
+- **EG-TST-13.** CI enforces a minimum code coverage of 80 percent; below that the
+  pipeline fails. (enforced: pipeline)
+- **EG-TST-14.** Test frameworks: `pytest` for Python, JUnit 5 for Java.
+  (convention)
