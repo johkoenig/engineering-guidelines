@@ -51,3 +51,8 @@ take the next free number.
   and zizmor conflict on the self-repository syntax, the actionlint pin wins: keep
   `./...` and suppress the zizmor hint inline (`# zizmor: ignore[self-repository]`)
   with a comment naming the reason. (enforced: pipeline)
+- **EG-CI-13.** A change that renames or splits CI checks updates the branch rulesets
+  requiring them in the same change window; the pull request body carries the exact new
+  check-name list as a manual owner step (rulesets are repository settings and are
+  typically not mutable by agent sessions). The canonical list of required check names
+  lives in the repository documentation. (convention)
