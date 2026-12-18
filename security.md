@@ -51,3 +51,15 @@ take the next free number.
   match the single parsed and normalized address against the allowlist, and use the
   validated list for both header and envelope, never the raw input string.
   (enforced: review)
+- **EG-SEC-11.** URLs that leave a module (logs, error messages, results, returned
+  fields) are sanitized: query string and fragment are stripped so signed URLs and
+  tokens never leak. (enforced: review)
+- **EG-SEC-12.** Resource caps are enforced before the expensive operation: size
+  limits apply to the encoded or compressed input before decoding or allocation,
+  never only after it. (enforced: review)
+
+## Post-merge screening
+
+- **EG-SEC-13.** After merging a feature, run a source-first security screening of the
+  changed surface (trust boundaries, credential flow, logging, resource caps) in
+  addition to the CI gates. (convention)
