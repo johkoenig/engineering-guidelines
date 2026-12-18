@@ -5,7 +5,7 @@
 Every rule carries a stable ID (`EG-AGT-<NN>`) and an enforcement annotation
 (`enforced: pipeline` | `enforced: linter` | `enforced: pre-commit` |
 `enforced: review` | `convention`); see #2. IDs are never renumbered; new rules
-take the next free number.
+take the next free number. Deleted and migrated IDs are never reused.
 
 - **EG-AGT-01.** In agent sandboxes, `/tmp` is per-call ephemeral: any file that
   must survive across tool calls (title and body files, patches, logs) is written

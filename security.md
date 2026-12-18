@@ -5,7 +5,7 @@
 Every rule carries a stable ID (`EG-SEC-<NN>`) and an enforcement annotation
 (`enforced: pipeline` | `enforced: linter` | `enforced: pre-commit` |
 `enforced: review` | `convention`); see #2. IDs are never renumbered; new rules
-take the next free number.
+take the next free number. Deleted and migrated IDs are never reused.
 
 ## Vulnerability disclosure
 
