@@ -42,3 +42,8 @@ take the next free number.
   fixtures, and committed build artifacts, and update every pin (goldens, bundles,
   compatibility contracts, exact-array tests) in the same change, or the order
   change is not display-only. (enforced: pipeline)
+- **EG-TST-07.** Compatibility contracts that deliberately reject reorderings stay
+  strict: a new order is approved on the expectation side only, with positive
+  fixtures derived through the same projection. Normalizing both sides is forbidden
+  because it silently accepts every permutation and turns the reversed-order negative
+  control into a false pass. (enforced: pipeline)
