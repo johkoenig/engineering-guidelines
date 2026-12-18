@@ -5,7 +5,7 @@
 Every rule carries a stable ID (`EG-GIT-<NN>`) and an enforcement annotation
 (`enforced: pipeline` | `enforced: linter` | `enforced: pre-commit` |
 `enforced: review` | `convention`); see #2. IDs are never renumbered; new rules
-take the next free number.
+take the next free number. Deleted and migrated IDs are never reused.
 
 ## Commit messages
 
@@ -52,8 +52,10 @@ take the next free number.
   is merged. (enforced: pipeline)
 - **EG-GIT-13.** Work branches are named `<initials>/<issue-number>-<short-description>`,
   for example `jk/42-fix-login-timeout`. Without an issue, use
-  `<initials>/<short-description>`. (convention)
-- **EG-GIT-14.** Branch names use lowercase kebab-case. (convention)
+  `<initials>/<short-description>`. Enforced by a branch-name ruleset.
+  (enforced: pipeline)
+- **EG-GIT-14.** Branch names use lowercase kebab-case, enforced by the same ruleset
+  as EG-GIT-13. (enforced: pipeline)
 - **EG-GIT-15.** Delete-on-merge is enabled: when a pull request is merged, its branch
   is deleted automatically. (convention)
 
@@ -62,22 +64,24 @@ take the next free number.
 - **EG-GIT-16.** No pull request without an issue: every pull request references the
   issue it resolves, for example `Closes #42`. Exceptions are only trivial fixes that
   cannot reasonably be discussed first (typos, link repairs); state the reason in the
-  pull request. (enforced: review)
-- **EG-GIT-17.** Issues and pull requests use the standard label set: (convention)
+  pull request. Enforced by a pull-request body check in CI. (enforced: pipeline)
+- **EG-GIT-17.** Issues and pull requests use the standard label set; every issue and
+  pull request carries at least one type label and, where applicable, one area label:
+  (convention)
   - Type: `bug`, `enhancement`, `documentation`, `question`
   - Area: `dependencies`, `ci`, `ui`, `security`, `testing`, `performance`
   - Status: `duplicate`, `invalid`, `wontfix`
 
-- **EG-GIT-18.** Every issue and pull request carries at least one type label and, where
-  applicable, one area label. (convention)
 - **EG-GIT-19.** Update a pull request manually when its base branch advances: merge
   or rebase per the repository's convention and push. Never rely on automatic branch
-  updates. CI must be green after the update. (enforced: review)
+  updates. CI must be green after the update. Enforced by the ruleset setting that
+  requires branches to be up to date before merging. (enforced: pipeline)
 - **EG-GIT-20.** Every pull request requires a human review; the author never
   approves their own change. If merges are automated, verify the tooling's permissions
-  first. (enforced: review)
+  first. Enforced by the required-approvals ruleset. (enforced: pipeline)
 - **EG-GIT-23.** Every repository has a `.github/CODEOWNERS` file that assigns review
-  ownership for the repository's areas. (convention)
+  ownership for the repository's areas. Enforced by the repo-contract check.
+  (enforced: pipeline)
 
 ## Contributing to foreign repositories
 
