@@ -12,6 +12,7 @@ This repository collects conventions and guidelines that apply to all files acro
 - [Dependency conventions](dependencies.md) — mandatory automatic dependency updates
 - [Coding conventions](coding.md) — rules for AI-assisted coding, consistency, and tests
 - [Testing conventions](testing.md) — functional tests, generated fixtures, and golden files
+- [Agent session environment](agent-environment.md) — sandbox persistence, merge paths, secret bindings
 - [Code review conventions](code-review.md) — what a reviewer checks in every pull request
 - [Privacy conventions](privacy.md) — no personal data in projects, synthetic data only
 - [Security conventions](security.md) — SECURITY.md, disclosure channel, secrets handling
