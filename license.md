@@ -5,10 +5,11 @@
 Every rule carries a stable ID (`EG-LIC-<NN>`) and an enforcement annotation
 (`enforced: pipeline` | `enforced: linter` | `enforced: pre-commit` |
 `enforced: review` | `convention`); see #2. IDs are never renumbered; new rules
-take the next free number.
+take the next free number. Deleted and migrated IDs are never reused.
 
 - **EG-LIC-01.** Every repository carries a `LICENSE` file at its root that states
-  the project's license in full. (convention)
+  the project's license in full. Enforced by the repo-contract check.
+  (enforced: pipeline)
 - **EG-LIC-02.** There is no default license for new projects: choosing the license is
   a deliberate per-project decision, made when the project is created and recorded in
   the project specification and README. (convention)
@@ -23,7 +24,8 @@ take the next free number.
   comment on the first line. Exempt are formats without comment syntax (for example
   JSON manifests) and the `LICENSE` file itself, which stays verbatim license text.
   The pinned markdownlint configuration allows the header comment before the H1
-  (`MD041: allow_preamble: true`). (convention)
+  (`MD041: allow_preamble: true`). Checked by a header script that runs as a
+  pre-commit hook and as a CI step. (enforced: pre-commit)
 - **EG-LIC-06.** Vendored third-party test fixtures (sample documents, templates,
   media) may only be committed when their license is verifiably compatible with the
   repository license, verified via upstream metadata (for example a CC0 category in
