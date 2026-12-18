@@ -47,3 +47,10 @@ take the next free number.
   fixtures derived through the same projection. Normalizing both sides is forbidden
   because it silently accepts every permutation and turns the reversed-order negative
   control into a false pass. (enforced: pipeline)
+- **EG-TST-08.** Golden transcripts are byte-exact artifacts: hand-authored values
+  derive from execution semantics (sizes in UTF-8 bytes, not characters; volatile
+  values outside normalized argument fields stay literal; state carried across
+  steps). Regeneration goes through the project's explicit golden-update mechanism,
+  and the diff is reviewed deliberately: it must show only the intended entry. In
+  CI line diffs, the committed golden is the minus side, the actual output the plus
+  side. (convention)
