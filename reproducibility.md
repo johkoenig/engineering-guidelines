@@ -5,7 +5,7 @@
 Every rule carries a stable ID (`EG-RPD-<NN>`) and an enforcement annotation
 (`enforced: pipeline` | `enforced: linter` | `enforced: pre-commit` |
 `enforced: review` | `convention`); see #2. IDs are never renumbered; new rules
-take the next free number.
+take the next free number. Deleted and migrated IDs are never reused.
 
 - **EG-RPD-01.** Lockfiles are mandatory for every ecosystem (`uv.lock`, `bun.lock`,
   Maven/Gradle dependency locks). CI verifies that they are in sync with the manifests.
@@ -18,10 +18,10 @@ take the next free number.
   language version. (enforced: pipeline)
 - **EG-RPD-05.** Language versions are pinned: `.python-version` and `requires-python` for
   Python, JDK/toolchain for Java. (enforced: pipeline)
-- **EG-RPD-06.** Logging is mandatory: applications write logfiles so that runs are
-  traceable and reproducible. (convention)
-- **EG-RPD-07.** Use the standard logging framework of the language: SLF4J with a backend
-  such as Logback for Java, the standard `logging` module for Python. (convention)
+- **EG-RPD-07.** Logging is mandatory: applications write logfiles so that runs are
+  traceable and reproducible, using the standard logging framework of the language:
+  SLF4J with a backend such as Logback for Java, the standard `logging` module for
+  Python. (convention)
 - **EG-RPD-08.** Runtime version ranges depend on the artifact type: libraries declare the
   broadest practical range of runtime versions (a `requires-python` spanning all supported
   Python releases in Python, the lowest viable bytecode `--release` target in Java) so that
