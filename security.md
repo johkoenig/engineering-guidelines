@@ -39,3 +39,9 @@ take the next free number.
   private, link-local, multicast, reserved, unspecified), follow redirects manually with
   a bounded hop count and re-validate every hop. An optional host allowlist may narrow
   egress further. (enforced: review)
+- **EG-SEC-09.** Host-side credentials are bound to the request origin: a credential
+  alias applies only when scheme, host and effective port of the request URL match the
+  configured origin (parsed comparison, never a raw string prefix), otherwise the
+  request fails closed without credentials. On redirects, credential-bearing headers
+  and auth are stripped on the first cross-origin hop. Error messages never contain
+  credential values or cookies. (enforced: review)
