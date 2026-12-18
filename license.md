@@ -24,3 +24,10 @@ take the next free number.
   JSON manifests) and the `LICENSE` file itself, which stays verbatim license text.
   The pinned markdownlint configuration allows the header comment before the H1
   (`MD041: allow_preamble: true`). (convention)
+- **EG-LIC-06.** Vendored third-party test fixtures (sample documents, templates,
+  media) may only be committed when their license is verifiably compatible with the
+  repository license, verified via upstream metadata (for example a CC0 category in
+  the upstream wiki API or a CC0 statement in the corpus README), never via a search
+  snippet or a license-less download site. Per-file provenance (source URL, upstream
+  file, license) is recorded in a README next to the fixtures and in the
+  third-party-licenses inventory. (enforced: review)
