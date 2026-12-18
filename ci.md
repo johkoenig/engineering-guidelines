@@ -36,3 +36,7 @@ take the next free number.
   within a short window, retrigger explicitly (local rebase plus `--force-with-lease`
   push, or an empty commit). CI is never reported green based on runs of a previous
   head SHA. (convention)
+- **EG-CI-10.** Before choosing a validation path, read the workflow's `on:` block:
+  when `push` is restricted to `main`, pushing a feature branch triggers zero runs
+  and the temporary internal pull request against the fork's `main` is the primary
+  validation path, not a fallback. (convention)
