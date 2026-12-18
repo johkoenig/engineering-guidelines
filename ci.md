@@ -40,3 +40,14 @@ take the next free number.
   when `push` is restricted to `main`, pushing a feature branch triggers zero runs
   and the temporary internal pull request against the fork's `main` is the primary
   validation path, not a fallback. (convention)
+- **EG-CI-11.** A red CI cell is never ignored by assumption. A failure that looks
+  unrelated is confirmed against a completed run of the base branch (same workflow,
+  identical cell) before it is excluded from the green criterion, and the confirming
+  run is cited. Confirmed pre-existing failures are kept in a written per-project
+  list. (convention)
+- **EG-CI-12.** A local composite action (`uses: ./...`) must not contain the checkout:
+  GitHub resolves it from the workspace before any of its steps run, so every job
+  using it runs the pinned `actions/checkout` as its own first step. When actionlint
+  and zizmor conflict on the self-repository syntax, the actionlint pin wins: keep
+  `./...` and suppress the zizmor hint inline (`# zizmor: ignore[self-repository]`)
+  with a comment naming the reason. (enforced: pipeline)
