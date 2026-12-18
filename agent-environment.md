@@ -21,3 +21,10 @@ take the next free number.
   bindings by omitting the secrets parameter; re-sending the full secret list is not
   attempted, and a 403 from the secrets API is surfaced as a blocker, not retried.
   (convention)
+- **EG-AGT-04.** In restricted sandboxes, `git remote add` can be blocked; upstream
+  is fetched by URL into a local ref instead, for example
+  `git fetch https://github.com/<upstream>.git main:refs/remotes/upstream/main`,
+  and the blocked remote-add is not treated as a blocker. When the integration
+  token lacks write access to the upstream repository, the fork branch plus a
+  one-click compare link (EG-GIT-24) is the delivery path, stated in the report
+  instead of retried. (convention)
