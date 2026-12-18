@@ -25,3 +25,8 @@ take the next free number.
   [Code review conventions](code-review.md). (enforced: review)
 - **EG-CI-07.** Deployment pipelines trigger only on release tags (`vX.Y.Z`), never
   on pushes to `main`. (enforced: pipeline)
+- **EG-CI-08.** A CI job split out of a monolithic job must rebuild the full
+  environment: sync the whole workspace (`uv sync --all-packages --frozen`) as
+  setup or run commands with workspace-wide scope (`uv run --all-packages`).
+  A member-scoped invocation (`uv run --directory <member>`) misses
+  workspace-root dependencies. (enforced: pipeline)
