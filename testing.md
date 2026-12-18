@@ -27,3 +27,8 @@ take the next free number.
   and let CI verify it. Many unrelated-looking failures usually have one root cause
   in a shared fixture, that is the first hypothesis, not a regression storm.
   (convention)
+- **EG-TST-04.** Generated files come in serialization families: before editing one
+  by script, detect the family with a round-trip test on the untouched file. Files
+  that do not round-trip with the standard serializer (for example Nextcloud-style
+  l10n files) are edited textually in their exact byte format, never re-serialized
+  with a generic pretty-printer. (convention)
