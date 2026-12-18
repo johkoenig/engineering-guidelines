@@ -87,3 +87,9 @@ take the next free number.
   implemented and all checks pass green in the own environment before a pull request
   is opened. The target's pipeline is never the test run; after opening, commits only
   answer review comments. (enforced: review)
+- **EG-GIT-24.** An upstream pull request from a fork branch is delivered as a
+  one-click compare link:
+  `https://github.com/<upstream-owner>/<repo>/compare/<base>...<fork-owner>:<branch>?expand=1`
+  plus percent-encoded `title` and `body` (including the `Closes #<issue>` line).
+  The pull request is never created in the upstream repository via the API on the
+  user's behalf. (convention)
