@@ -40,3 +40,8 @@ the document states what is enforced, what it covers, and what is convention on 
 - **EG-MKD-04.** Headings use sentence case: capitalize the first word plus proper nouns,
   product names, and acronyms (for example Java, Python, GitHub, CI/CD). (convention)
 - **EG-MKD-05.** Avoid inline HTML unless it is really necessary. (convention)
+- **EG-MKD-06.** Markdown vendored from third parties and pinned byte-identical by a
+  drift or provenance gate is excluded from the markdown lint/format gate via
+  documented configuration (glob exclusion for markdownlint-cli2, git pathspec exclude
+  for mdformat): never edited in place, never waived per line, pinned configuration
+  untouched, and the gate stays strict on all first-party files. (convention)

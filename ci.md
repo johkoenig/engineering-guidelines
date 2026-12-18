@@ -56,3 +56,6 @@ take the next free number.
   check-name list as a manual owner step (rulesets are repository settings and are
   typically not mutable by agent sessions). The canonical list of required check names
   lives in the repository documentation. (convention)
+- **EG-CI-14.** File lists in workflow `run:` steps avoid unquoted `$(...)` command
+  substitutions (actionlint shellcheck SC2046 fails the workflow-lints gate); pipe
+  through `xargs` with git pathspec excludes instead. (enforced: pipeline)
