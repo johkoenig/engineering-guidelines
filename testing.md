@@ -21,3 +21,9 @@ take the next free number.
   assert the input has no text layer, then run the real binary with the force flag
   and assert the output gains one. Vendored corpus files whose pages can be skipped
   silently (unsupported codecs) are never test inputs. (convention)
+- **EG-TST-03.** Edits to a generated fixture stay inside the generated structure,
+  never after its closing bracket. After editing, run the owning syntax check (for
+  example `php -l`); without a local runtime, declare the change locally unverifiable
+  and let CI verify it. Many unrelated-looking failures usually have one root cause
+  in a shared fixture, that is the first hypothesis, not a regression storm.
+  (convention)
