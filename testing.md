@@ -60,3 +60,8 @@ take the next free number.
   both sides: an item reworded or moved upstream keeps the upstream version. After
   the merge, a set-difference check per list field drops stale items carried over
   from the old base. (convention)
+- **EG-TST-10.** For data-path features (uploads, conversions, transfers), one live
+  round trip runs against the deployed revision before the merge: write and read
+  back with byte-identity checked via checksums on both sides, plus negative cases
+  that refuse before dispatch. CI alone does not exercise the serialization and
+  storage behavior of the real engine. (convention)

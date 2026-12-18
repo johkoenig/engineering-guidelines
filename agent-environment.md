@@ -12,3 +12,7 @@ take the next free number.
   under the workspace. When a command reports success but a follow-up call cannot
   find the file it created, suspect per-call `/tmp` isolation before assuming the
   command lied. (convention)
+- **EG-AGT-02.** Merge paths are environment-specific: REST or CLI merges can be
+  blocked by proxy policy or self-approval rules while a GraphQL mutation or the
+  UI works. Each project records the merge path that works in its environment
+  instead of assuming the CLI merge works from a sandboxed session. (convention)
