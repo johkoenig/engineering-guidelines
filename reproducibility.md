@@ -22,3 +22,8 @@ take the next free number.
   traceable and reproducible. (convention)
 - **EG-RPD-07.** Use the standard logging framework of the language: SLF4J with a backend
   such as Logback for Java, the standard `logging` module for Python. (convention)
+- **EG-RPD-08.** Runtime version ranges depend on the artifact type: libraries declare the
+  broadest practical range of runtime versions (a `requires-python` spanning all supported
+  Python releases in Python, the lowest viable bytecode `--release` target in Java) so that
+  any consumer environment can rely on them; applications may target current versions and
+  pin their environment per EG-RPD-05. (convention)
