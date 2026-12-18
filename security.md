@@ -45,3 +45,9 @@ take the next free number.
   request fails closed without credentials. On redirects, credential-bearing headers
   and auth are stripped on the first cross-origin hop. Error messages never contain
   credential values or cookies. (enforced: review)
+- **EG-SEC-10.** Caller-supplied addresses (mail recipients, notification targets) are
+  validated as one bare address at a time: reject any input containing separators or
+  control characters (comma, semicolon, whitespace, CR/LF) before the allowlist check,
+  match the single parsed and normalized address against the allowlist, and use the
+  validated list for both header and envelope, never the raw input string.
+  (enforced: review)
