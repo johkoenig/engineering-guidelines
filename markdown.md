@@ -5,6 +5,8 @@
 Every rule carries a stable ID (`EG-MKD-<NN>`) and an enforcement annotation; see #2.
 The binding style catalog is the pinned lint configuration itself, not this document:
 the document states what is enforced, what it covers, and what is convention on top.
+IDs are never renumbered; new rules take the next free number. Deleted and migrated
+IDs are never reused.
 
 ## Binding style
 
@@ -39,7 +41,8 @@ the document states what is enforced, what it covers, and what is convention on 
 
 - **EG-MKD-04.** Headings use sentence case: capitalize the first word plus proper nouns,
   product names, and acronyms (for example Java, Python, GitHub, CI/CD). (convention)
-- **EG-MKD-05.** Avoid inline HTML unless it is really necessary. (convention)
+- **EG-MKD-05.** Avoid inline HTML unless it is really necessary (MD033 in the pinned
+  configuration). (enforced: linter)
 - **EG-MKD-06.** Markdown vendored from third parties and pinned byte-identical by a
   drift or provenance gate is excluded from the markdown lint/format gate via
   documented configuration (glob exclusion for markdownlint-cli2, git pathspec exclude
