@@ -5,7 +5,7 @@
 Every rule carries a stable ID (`EG-CI-<NN>`) and an enforcement annotation
 (`enforced: pipeline` | `enforced: linter` | `enforced: pre-commit` |
 `enforced: review` | `convention`); see #2. IDs are never renumbered; new rules
-take the next free number.
+take the next free number. Deleted and migrated IDs are never reused.
 
 - **EG-CI-01.** There is a single quality-gate workflow that runs on every pull request
   and every push to `main`. Merging before a green run is forbidden.
@@ -16,13 +16,12 @@ take the next free number.
 - **EG-CI-03.** Workflow permissions are least-privilege, and
   `persist-credentials: false` is the default. (enforced: review)
 - **EG-CI-04.** Issue and pull request templates are provided
-  (`.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`).
-  (convention)
-- **EG-CI-05.** Pull requests have no size limit; large refactorings may change many
-  lines. (convention)
+  (`.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`). Enforced by the
+  repo-contract check. (enforced: pipeline)
 - **EG-CI-06.** Every pull request to `main` requires at least one human review
   before merging; what the review checks is defined in
-  [Code review conventions](code-review.md). (enforced: review)
+  [Code review conventions](code-review.md). Enforced by the required-approvals
+  ruleset. (enforced: pipeline)
 - **EG-CI-07.** Deployment pipelines trigger only on release tags (`vX.Y.Z`), never
   on pushes to `main`. (enforced: pipeline)
 - **EG-CI-08.** A CI job split out of a monolithic job must rebuild the full
