@@ -27,3 +27,8 @@ take the next free number.
   Python releases in Python, the lowest viable bytecode `--release` target in Java) so that
   any consumer environment can rely on them; applications may target current versions and
   pin their environment per EG-RPD-05. (convention)
+- **EG-RPD-09.** Lock-affecting tooling is pinned to the exact version CI uses
+  (e.g. `uv` via the `setup-uv` version input), and lock commands (`uv lock`,
+  `uv lock --check`, `uv sync`) run only with that pinned binary. A lock-staleness
+  report from a different tool version is noise until reproduced with the pinned
+  binary; never re-lock with a drifted binary. (convention)
