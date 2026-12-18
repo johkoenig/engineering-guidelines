@@ -37,3 +37,8 @@ take the next free number.
   grep the whole test tree for the identifier and for distinctive fragments, and
   update goldens and characterization fixtures alike. Prefer name-keyed replacement
   from the regenerated golden over hand-editing. (enforced: review)
+- **EG-TST-06.** Serialization order of a central catalog is part of the contract:
+  before changing the order, search for the old sequence as a literal across tests,
+  fixtures, and committed build artifacts, and update every pin (goldens, bundles,
+  compatibility contracts, exact-array tests) in the same change, or the order
+  change is not display-only. (enforced: pipeline)
