@@ -32,3 +32,9 @@ take the next free number.
   `uv lock --check`, `uv sync`) run only with that pinned binary. A lock-staleness
   report from a different tool version is noise until reproduced with the pinned
   binary; never re-lock with a drifted binary. (convention)
+- **EG-RPD-10.** Environment and secret bindings follow a documented,
+  machine-checkable name convention: exact names per key, copy-pasteable, anchored
+  pattern. After every deploy that adds or changes a binding, registration is
+  verified in the target (workflow list, startup logs): a fail-closed system
+  surfaces a wrong name as absence, not as an error. Startup logs name incomplete
+  profiles and their missing keys. (enforced: review)
