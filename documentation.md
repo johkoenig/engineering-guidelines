@@ -35,3 +35,12 @@ take the next free number.
 - **EG-DOC-11.** Every entry ends with the issue or commit ID in parentheses plus a link
   to the corresponding GitHub page, for example
   `([#42](https://github.com/owner/repo/issues/42))`. (convention)
+
+## Translatable strings
+
+- **EG-DOC-12.** Translatable strings flow from the source to the built assets to the
+  per-locale catalogues, and all of these are regenerated together: a string change
+  updates the source, the built bundle (via the repository's asset builder) and the
+  derived per-locale files. Key-parity tests between catalogues and used strings are
+  the safety net; when they fail, regenerate the derived files instead of hand-patching
+  one side. (enforced: pipeline)
