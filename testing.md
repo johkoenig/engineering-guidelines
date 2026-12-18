@@ -54,3 +54,9 @@ take the next free number.
   and the diff is reviewed deliberately: it must show only the intended entry. In
   CI line diffs, the committed golden is the minus side, the actual output the plus
   side. (convention)
+- **EG-TST-09.** Rebase conflicts in generated goldens and fixtures take the new
+  upstream version as the base and re-apply only the branch's own additions
+  (identified by diffing the branch against its old base), never a union merge of
+  both sides: an item reworded or moved upstream keeps the upstream version. After
+  the merge, a set-difference check per list field drops stale items carried over
+  from the old base. (convention)
