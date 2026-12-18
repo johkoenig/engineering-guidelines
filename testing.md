@@ -32,3 +32,8 @@ take the next free number.
   that do not round-trip with the standard serializer (for example Nextcloud-style
   l10n files) are edited textually in their exact byte format, never re-serialized
   with a generic pretty-printer. (convention)
+- **EG-TST-05.** A change to a published definition (name, description, schema,
+  annotations, metadata) updates every artifact that embeds it in the same commit:
+  grep the whole test tree for the identifier and for distinctive fragments, and
+  update goldens and characterization fixtures alike. Prefer name-keyed replacement
+  from the regenerated golden over hand-editing. (enforced: review)
