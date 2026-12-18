@@ -5,12 +5,12 @@
 Every rule carries a stable ID (`EG-COD-<NN>`) and an enforcement annotation; see #2.
 Where a tool enforces the catalog, its pinned configuration is the single source of
 truth (tool rule, #2); this document states what is enforced and the conventions on
-top.
+top. IDs are never renumbered; new rules take the next free number. Deleted and
+migrated IDs are never reused. AI-assisted changes are allowed and follow the same
+rules as any other change.
 
 ## AI-assisted coding
 
-- **EG-COD-01.** AI-assisted coding is allowed; all rules in this document apply to
-  AI-assisted changes without exception. (convention)
 - **EG-COD-02.** AI-generated code comments are marked as such and name the engine or
   LLM that generated them, for example `// AI: <model>` in Java or `# AI: <model>` in
   Python. (enforced: review)
@@ -22,7 +22,7 @@ top.
   only be fixed then. (enforced: review)
 - **EG-COD-05.** Before every change, check whether existing code can be consolidated
   instead of adding new code; a change that simplifies must shrink the codebase.
-  (convention)
+  (enforced: review)
 
 ## Changes and commits
 
@@ -57,19 +57,10 @@ top.
 - **EG-COD-11.** Naming is consistent across the whole codebase: the same concept uses
   the same identifier and the same documentation everywhere. (convention)
 
-## Architecture and tests
+## Architecture
 
 - **EG-COD-12.** Loose coupling is the default: units are small and isolated so that
   they can be tested in isolation. (convention)
-- **EG-COD-13.** The test pyramid is implemented cleanly: unit tests, process tests,
-  and integration tests all exist. (convention)
-- **EG-COD-14.** Each test checks only what it is supposed to check: an integration
-  test verifies that a system runs through completely; it does not re-check
-  correctness that belongs to the unit tests. (convention)
-- **EG-COD-15.** CI enforces a minimum code coverage of 80 percent; below that the
-  pipeline fails. (enforced: pipeline)
-- **EG-COD-16.** Test frameworks: `pytest` for Python, JUnit 5 for Java.
-  (convention)
 
 ## Feature completeness and verification
 
