@@ -5,7 +5,7 @@
 Every rule carries a stable ID (`EG-REV-<NN>`) and an enforcement annotation
 (`enforced: pipeline` | `enforced: linter` | `enforced: pre-commit` |
 `enforced: review` | `convention`); see #2. IDs are never renumbered; new rules
-take the next free number.
+take the next free number. Deleted and migrated IDs are never reused.
 
 ## Scope
 
@@ -23,8 +23,8 @@ take the next free number.
 - **EG-REV-04.** Correctness: the reviewer checks the logic and its edge cases and the
   error handling (EG-COD-09, EG-COD-10). (enforced: review)
 - **EG-REV-05.** Tests: the change ships the tests its behavior demands, at the pyramid
-  level the behavior belongs to (EG-COD-13, EG-COD-14); the coverage floor holds
-  (EG-COD-15). (enforced: review)
+  level the behavior belongs to (EG-TST-11, EG-TST-12); the coverage floor holds
+  (EG-TST-13). (enforced: review)
 - **EG-REV-06.** No secrets and no personal data anywhere in the change
   (EG-PRV-01, EG-SEC-07). (enforced: review)
 - **EG-REV-07.** No placeholder content (EG-COD-04). (enforced: review)
