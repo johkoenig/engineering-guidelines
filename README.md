@@ -15,6 +15,8 @@ number, and deleted IDs are never reused.
 
 ## Contents
 
+### Conventions
+
 - 📝 [Markdown conventions](markdown.md) — formatting and linting rules for Markdown files
 - 🌿 [Git conventions](git.md) — Conventional Commits, Semantic Versioning, branching, tagging
 - 📖 [Documentation conventions](documentation.md) — language rules and changelog rules
@@ -28,14 +30,18 @@ number, and deleted IDs are never reused.
 - ⚖️ [License conventions](license.md) — LICENSE file, SPDX headers, third-party inventory
 - 🔁 [Reproducibility conventions](reproducibility.md) — pinned versions, lockfiles, logging
 - 🏗️ [Project structure conventions](project-structure.md) — Python/Java standards, AGENTS.md
-- ❓ [Open questions](open-questions.md) — decisions still to be made
+
+### Repository tooling and meta
+
 - 🚀 [Rollout concept](rollout.md) — how the guidelines reach new and existing projects
+- ❓ [Open questions](open-questions.md) — decisions still to be made
+- 🙋 [Authors](AUTHORS.md) — named contributors (git history and GitHub contributors page are authoritative)
 - 🧰 `template/` — files copied into every new project generated from this template repository
 - 🤖 `plugins/` — agent-plugins.org plugins (`guidelines` with the `apply-guidelines` skill,
   `dev-stream`)
-- 🙋 [Authors](AUTHORS.md) — named contributors (git history and GitHub contributors page are authoritative)
 - 📋 [`.markdownlint.yaml`](.markdownlint.yaml) — pinned markdownlint rule configuration
 - 🎨 [`.mdformat.toml`](.mdformat.toml) — deterministic Markdown formatting configuration
+- 🧹 [`.editorconfig`](.editorconfig) — cross-IDE base settings (charset, LF, final newline, indentation)
 
 ## Usage
 
