@@ -8,6 +8,8 @@ labels: [enhancement]
 
 <!-- SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors -->
 
+# Feature request
+
 ## Problem
 
 ## Proposed solution

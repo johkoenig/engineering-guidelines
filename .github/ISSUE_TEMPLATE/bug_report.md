@@ -8,6 +8,8 @@ labels: [bug]
 
 <!-- SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors -->
 
+# Bug report
+
 ## What happened
 
 ## Steps to reproduce
