@@ -1,6 +1,8 @@
-______________________________________________________________________
-
-## name: Bug report description: Report a bug labels: [bug]
+---
+name: Bug report
+description: Report a bug
+labels: [bug]
+---
 
 <!-- SPDX-License-Identifier: MIT -->
 

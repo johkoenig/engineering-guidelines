@@ -1,6 +1,12 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 # Pinned markdownlint rules, enforced in CI via markdownlint-cli2.
+# cli2-specific: files with YAML frontmatter or no H1 by design (GitHub templates,
+# SKILL.md) are excluded from linting.
+ignores:
+  - ".github/**"
+  - "template/.github/**"
+  - "plugins/**/SKILL.md"
 default: false
 # Heading levels must increment by one, never skip a level
 MD001: true

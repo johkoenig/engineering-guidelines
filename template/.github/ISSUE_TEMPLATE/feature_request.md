@@ -1,6 +1,8 @@
-______________________________________________________________________
-
-## name: Feature request description: Suggest a feature labels: [enhancement]
+---
+name: Feature request
+description: Suggest a feature
+labels: [enhancement]
+---
 
 <!-- SPDX-License-Identifier: MIT -->
 

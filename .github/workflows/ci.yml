@@ -37,9 +37,11 @@ jobs:
       - name: markdownlint
         run: npx --yes markdownlint-cli2 --config .markdownlint.yaml "**/*.md"
       - name: mdformat + tight table separators, then fail on diff
+        # SKILL.md frontmatter and .github templates are not mdformat-managed
         run: |
-          mdformat --wrap 160 $(git ls-files '*.md')
-          python3 tools/tighten_table_separators.py $(git ls-files '*.md')
+          FILES=$(git ls-files '*.md' | grep -v -e '/\.github/' -e '^\.github/' -e 'SKILL\.md')
+          mdformat --wrap 160 $FILES
+          python3 tools/tighten_table_separators.py $FILES
           git diff --exit-code
       - name: SPDX headers
         run: |

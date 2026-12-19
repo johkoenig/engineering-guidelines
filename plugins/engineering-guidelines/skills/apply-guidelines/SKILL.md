@@ -1,6 +1,9 @@
-______________________________________________________________________
-
-## name: apply-guidelines description: >- Checks a repository against the golden master johkoenig/engineering-guidelines and creates one GitHub issue per violation. Run read-only first, then create issues.
+---
+name: apply-guidelines
+description: >-
+  Checks a repository against the golden master johkoenig/engineering-guidelines and creates
+  one GitHub issue per violation. Run read-only first, then create issues.
+---
 
 <!-- SPDX-License-Identifier: MIT -->
 
