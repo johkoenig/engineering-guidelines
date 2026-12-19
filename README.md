@@ -34,7 +34,6 @@ number, and deleted IDs are never reused.
 ### Repository tooling and meta
 
 - 🚀 [Rollout concept](rollout.md) — how the guidelines reach new and existing projects
-- ❓ [Open questions](open-questions.md) — decisions still to be made
 - 🙋 [Authors](AUTHORS.md) — named contributors (git history and GitHub contributors page are authoritative)
 - 🧰 `template/` — files copied into every new project generated from this template repository
 - 🤖 `plugins/` — agent-plugins.org plugins (`guidelines` with the `apply-guidelines` skill,
