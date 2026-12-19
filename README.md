@@ -43,13 +43,12 @@ issues for every deviation. Formatters and linters run in CI with the pinned con
 
 ## Inspired by
 
-- [C++ Core Guidelines](https://github.com/isocpp/CppCoreGuidelines) — the rule-ID and
-  enforcement-annotation pattern (custom license; pattern only, no text copied)
-- [18F development guide](https://github.com/18F/development-guide) — public-sector engineering
-  practices (CC0-1.0)
-- [JetBrains Go modern guidelines](https://github.com/JetBrains/go-modern-guidelines) — modern
-  style reference (Apache-2.0)
+Others have put real energy into these problems before us, and that deserves recognition:
+we adopted some of their structure for ourselves — nothing more.
+
+- [C++ Core Guidelines](https://github.com/isocpp/CppCoreGuidelines)
+- [18F development guide](https://github.com/18F/development-guide)
+- [JetBrains Go modern guidelines](https://github.com/JetBrains/go-modern-guidelines)
 - [Contributor Covenant v2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct.html)
-  — our code of conduct (CC BY 4.0)
 
 Full license inventory: [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
