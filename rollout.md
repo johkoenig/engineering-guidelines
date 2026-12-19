@@ -19,6 +19,20 @@ ways: as a template for new projects and as a checklist skill for existing proje
 Both tracks always reference the pinned version of this repository, so there are never two versions
 of the rules.
 
+## Versioning
+
+- This repository is versioned with SemVer git tags (`vX.Y.Z`) per the release flow in
+  [Git conventions](git.md); the first public release is `v1.0.0`.
+- Plugins carry their own SemVer in `plugin.json` (`version` field), bumped when the plugin
+  changes: `guidelines` is aligned with the repository release (`1.0.0`), `dev-stream` is
+  experimental (`0.1.0`).
+- Skills carry no own version: a skill inherits the version of the plugin and repository it
+  ships in. The `SKILL.md` frontmatter therefore contains only `name` and `description`.
+- Consuming projects pin the guidelines version they apply (`.guidelines-version` file, or a note
+  in `AGENTS.md`); bumping it is a normal pull request. The skills reference the pinned
+  repository version and never embed rule text — the Markdown documents are the single source
+  of truth.
+
 ## Re-applying rule changes
 
 When the rules change, this repository gets a new release tag. Each project pins a guidelines

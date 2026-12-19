@@ -15,6 +15,8 @@ description: >-
 1. Determine the pinned guidelines version of the target repository (`.guidelines-version`,
    fallback `main`) and read those rule documents from
    [johkoenig/engineering-guidelines](https://github.com/johkoenig/engineering-guidelines).
+   This skill never embeds rule text; it always works against the pinned repository version,
+   which is the single source of truth.
 2. Run every check in the checklist below against the target repository. Each check is
    reproducible: it either passes or fails with evidence.
 3. For each failed check, create a GitHub issue with label `guidelines`, the issue title from
