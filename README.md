@@ -45,7 +45,7 @@ issues for every deviation. Formatters and linters run in CI with the pinned con
 
 Others have already put significant energy into these problems before us, and their efforts
 should not remain untold. While all rules in this repository were set up by myself, some
-structural guidance and general ideas were taken over from the following guide-lively posts.
+structural guidance and general ideas were taken over from the following guideline repos.
 
 - [C++ Core Guidelines](https://github.com/isocpp/CppCoreGuidelines)
 - [18F development guide](https://github.com/18F/development-guide)
