@@ -64,7 +64,6 @@
   - Type: `bug`, `enhancement`, `documentation`, `question`
   - Area: `dependencies`, `ci`, `ui`, `security`, `testing`, `performance`
   - Status: `duplicate`, `invalid`, `wontfix`
-
 - **EG-GIT-19.** Update a pull request manually when its base branch advances: merge
   or rebase per the repository's convention and push. Never rely on automatic branch
   updates. CI must be green after the update. Enforced by the ruleset setting that
