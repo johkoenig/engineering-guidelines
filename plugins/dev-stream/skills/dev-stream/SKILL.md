@@ -4,7 +4,7 @@ description: "Orchestrate an end-to-end development stream for a coding project:
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
-<!-- SPDX-FileCopyrightText: 2026 Johannes König -->
+<!-- SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors -->
 
 # DevStream
 

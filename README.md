@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
-<!-- SPDX-FileCopyrightText: 2026 Johannes König -->
+<!-- SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors -->
 
 # Engineering guidelines 💻
 
@@ -33,6 +33,7 @@ number, and deleted IDs are never reused.
 - 🧰 `template/` — files copied into every new project generated from this template repository
 - 🤖 `plugins/` — agent-plugins.org plugins (`guidelines` with the `apply-guidelines` skill,
   `dev-stream`)
+- 🙋 [Authors](AUTHORS.md) — named contributors (git history and GitHub contributors page are authoritative)
 - 📋 [`.markdownlint.yaml`](.markdownlint.yaml) — pinned markdownlint rule configuration
 - 🎨 [`.mdformat.toml`](.mdformat.toml) — deterministic Markdown formatting configuration
 

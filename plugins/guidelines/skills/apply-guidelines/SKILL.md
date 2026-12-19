@@ -6,7 +6,7 @@ description: >-
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
-<!-- SPDX-FileCopyrightText: 2026 Johannes König -->
+<!-- SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors -->
 
 # Apply guidelines skill
 
