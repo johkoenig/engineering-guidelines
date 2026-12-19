@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: MIT -->
 
-# Engineering guidelines 👋
+# Engineering guidelines 💻
 
 The golden master for how I build software: conventions and guidelines that apply across all my
 repositories — written so that humans *and* AI agents can work with them.
