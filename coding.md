@@ -2,12 +2,9 @@
 
 # Coding conventions
 
-Every rule carries a stable ID (`EG-COD-<NN>`) and an enforcement annotation; see #2.
 Where a tool enforces the catalog, its pinned configuration is the single source of
-truth (tool rule, #2); this document states what is enforced and the conventions on
-top. IDs are never renumbered; new rules take the next free number. Deleted and
-migrated IDs are never reused. AI-assisted changes are allowed and follow the same
-rules as any other change.
+truth; this document states what is enforced and the conventions on top.
+AI-assisted changes are allowed and follow the same rules as any other change.
 
 ## AI-assisted coding
 
@@ -34,7 +31,7 @@ rules as any other change.
 - **EG-COD-07.** Every method and class is documented in the idiomatic form of the
   programming language (Javadoc for Java, docstrings for Python). Documentation is
   developer-facing, written in English, and contains information that is actually
-  useful to a developer, not filler text. (Enforced: linter)
+  useful to a developer, not filler text. (enforced: linter)
 
 ## Static checks
 
@@ -61,31 +58,3 @@ rules as any other change.
 
 - **EG-COD-12.** Loose coupling is the default: units are small and isolated so that
   they can be tested in isolation. (convention)
-
-## Feature completeness and verification
-
-- **EG-COD-17.** A published tool with side effects ships complete in one change:
-  definition and schema, goldens, characterization fixture, registration and l10n
-  entries, and its own effect transcript with a runner test. Transcripts are generated
-  only via the project's explicit golden-update mechanism, and the diff is reviewed
-  deliberately: it must show only the intended new entry. A caller of a native method
-  whose name matches a version-gated API of another module is registered in that
-  gate's name-clash map with a one-line reason. (enforced: review)
-- **EG-COD-18.** Reflection-based guards are verified by running them against the
-  real or stub signatures, never by reading API fixtures alone. Free third-party
-  text (subjects, messages, links) goes through the full escaping helper; code-span
-  helpers are reserved for exact-repeat technical values that contain no link or
-  HTML syntax. (enforced: review)
-- **EG-COD-19.** Non-ASCII characters in source code are written as real UTF-8
-  bytes, never as `\uXXXX` escapes (in PHP only `\u{XXXX}` is valid; a plain
-  `\uXXXX` stays a literal backslash sequence and can corrupt translation keys).
-  Without a local interpreter, batched static pre-push checks (grep for literal
-  backslash-u sequences, byte-size arithmetic for multibyte payloads) replace CI
-  round-trips. (convention)
-- **EG-COD-20.** Across serialization boundaries (workflow/activity, queue, cache),
-  only JSON-safe types travel: strings, numbers, dicts, lists. Binary payloads are
-  base64 strings and are decoded inside the receiving unit immediately before use,
-  with input validation (mutual exclusion, strict base64, size caps) inside that
-  unit so rejection happens before any I/O. Binary paths are regression-tested
-  through the real engine, not only through direct function calls.
-  (enforced: review)

@@ -2,11 +2,8 @@
 
 # Markdown conventions
 
-Every rule carries a stable ID (`EG-MKD-<NN>`) and an enforcement annotation; see #2.
-The binding style catalog is the pinned lint configuration itself, not this document:
-the document states what is enforced, what it covers, and what is convention on top.
-IDs are never renumbered; new rules take the next free number. Deleted and migrated
-IDs are never reused.
+The binding style catalog is the pinned lint configuration itself, not this document: the
+document states what is enforced, what it covers, and what is convention on top.
 
 ## Binding style
 
@@ -29,13 +26,11 @@ IDs are never reused.
     no trailing spaces (two allowed for a hard line break), no hard tabs, no consecutive
     blank lines.
   - Emphasis: asterisks only (`*`, `**`), no emphasis used as a heading.
-- **EG-MKD-03.** Tables are never aligned manually; table style is produced by the
-  deterministic formatter (GitHub table style, pipes aligned, separator row without
-  spaces: `|----|:---|`, never `| ---- |`). Note: stock `mdformat-gfm` always pads the
-  separator row, so enforcing this style requires running `mdformat` with a
-  tight-separator table plugin (a postprocessor that strips the spaces from the rendered
-  separator row) — then `mdformat --check` gates the space-free style directly. (enforced:
-  pipeline)
+- **EG-MKD-03.** Tables are produced by the deterministic formatter, never aligned manually.
+  Equal column spacing is not required — compact tables are fine, so a new long entry only
+  changes its own row. The separator row must contain no spaces (`|---|:---|`, never
+  `| --- |`), because some renderers and formatters choke on padded separators.
+  (enforced: pipeline)
 
 ## Conventions
 
@@ -43,8 +38,3 @@ IDs are never reused.
   product names, and acronyms (for example Java, Python, GitHub, CI/CD). (convention)
 - **EG-MKD-05.** Avoid inline HTML unless it is really necessary (MD033 in the pinned
   configuration). (enforced: linter)
-- **EG-MKD-06.** Markdown vendored from third parties and pinned byte-identical by a
-  drift or provenance gate is excluded from the markdown lint/format gate via
-  documented configuration (glob exclusion for markdownlint-cli2, git pathspec exclude
-  for mdformat): never edited in place, never waived per line, pinned configuration
-  untouched, and the gate stays strict on all first-party files. (convention)

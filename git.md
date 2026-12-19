@@ -2,21 +2,15 @@
 
 # Git conventions
 
-Every rule carries a stable ID (`EG-GIT-<NN>`) and an enforcement annotation
-(`enforced: pipeline` | `enforced: linter` | `enforced: pre-commit` |
-`enforced: review` | `convention`); see #2. IDs are never renumbered; new rules
-take the next free number. Deleted and migrated IDs are never reused.
-
 ## Commit messages
 
 - **EG-GIT-01.** Use [Conventional Commits](https://www.conventionalcommits.org/):
   `<type>(<scope>): <subject>`. The scope is mandatory. (enforced: pipeline)
 - **EG-GIT-02.** Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`,
   `test`, `build`, `ci`, `chore`, `revert`. (enforced: pipeline)
-- **EG-GIT-03.** Write the subject in English, in imperative mood, without a trailing
-  period, at most 72 characters long. (enforced: pipeline)
-- **EG-GIT-04.** Separate the subject from the body with one blank line. Wrap the body
-  at 160 characters. (enforced: pipeline)
+- **EG-GIT-03.** The subject is written in English, imperative mood, without a trailing
+  period, at most 72 characters; the body is separated by one blank line and wrapped at
+  160 characters. (enforced: pipeline)
 
 ## Semantic versioning
 
@@ -30,12 +24,12 @@ take the next free number. Deleted and migrated IDs are never reused.
 - **EG-GIT-08.** The version bump is derived from the commit types since the last
   release: (enforced: pipeline)
 
-| Conventional commit      | Meaning                                | Version bump   |
-|--------------------------|----------------------------------------|----------------|
-| `feat`                   | New backwards-compatible functionality | MINOR          |
-| `fix`                    | Backwards-compatible bug fix           | PATCH          |
-| `BREAKING CHANGE` footer | Incompatible change                    | MAJOR          |
-| any other type           | No release triggered by itself         | none           |
+| Conventional commit | Meaning | Version bump |
+|---|---|---|
+| `feat` | New backwards-compatible functionality | MINOR |
+| `fix` | Backwards-compatible bug fix | PATCH |
+| `BREAKING CHANGE` footer | Incompatible change | MAJOR |
+| any other type | No release triggered by itself | none |
 
 - **EG-GIT-09.** Determine the last release from the GitHub releases list or the
   project's version manifest, never from `git describe`: release tags can live on
@@ -51,9 +45,8 @@ take the next free number. Deleted and migrated IDs are never reused.
 - **EG-GIT-12.** `main` must never be broken: every pull request must pass CI before it
   is merged. (enforced: pipeline)
 - **EG-GIT-13.** Work branches are named `<initials>/<issue-number>-<short-description>`,
-  for example `jk/42-fix-login-timeout`. Without an issue, use
-  `<initials>/<short-description>`. Enforced by a branch-name ruleset.
-  (enforced: pipeline)
+  for example `ab/42-fix-login-timeout`. Without an issue, use
+  `<initials>/<short-description>`. Enforced by a branch-name ruleset. (enforced: pipeline)
 - **EG-GIT-14.** Branch names use lowercase kebab-case, enforced by the same ruleset
   as EG-GIT-13. (enforced: pipeline)
 - **EG-GIT-15.** Delete-on-merge is enabled: when a pull request is merged, its branch
@@ -82,18 +75,3 @@ take the next free number. Deleted and migrated IDs are never reused.
 - **EG-GIT-23.** Every repository has a `.github/CODEOWNERS` file that assigns review
   ownership for the repository's areas. Enforced by the repo-contract check.
   (enforced: pipeline)
-
-## Contributing to foreign repositories
-
-- **EG-GIT-21.** Base every contribution on the latest `main` of the target
-  repository; synchronize before branching. (convention)
-- **EG-GIT-22.** Validate locally before publishing anything: the branch is fully
-  implemented and all checks pass green in the own environment before a pull request
-  is opened. The target's pipeline is never the test run; after opening, commits only
-  answer review comments. (enforced: review)
-- **EG-GIT-24.** An upstream pull request from a fork branch is delivered as a
-  one-click compare link:
-  `https://github.com/<upstream-owner>/<repo>/compare/<base>...<fork-owner>:<branch>?expand=1`
-  plus percent-encoded `title` and `body` (including the `Closes #<issue>` line).
-  The pull request is never created in the upstream repository via the API on the
-  user's behalf. (convention)

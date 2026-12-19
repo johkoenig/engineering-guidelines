@@ -77,8 +77,7 @@ jobs:
           fi
       # SPDX-License-Identifier header in every comment-capable file (EG-LIC-05).
       # Files with YAML frontmatter carry the header after the frontmatter, so the
-      # first 10 lines are checked. Vendored trees (EG-MKD-06) need repo-specific
-      # exclusions added here.
+      # first 10 lines are checked.
       - name: Check SPDX headers
         run: |
           set -eu
