@@ -7,7 +7,7 @@
 All notable changes to this repository. Format per [Documentation conventions](documentation.md) (Keep a Changelog categories, one line per change, issue link
 at the end of each entry).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-19
 
 ### Added
 
