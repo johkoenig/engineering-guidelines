@@ -5,6 +5,7 @@ labels: [bug]
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
+<!-- SPDX-FileCopyrightText: 2026 Johannes König -->
 
 ## What happened
 

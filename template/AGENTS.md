@@ -1,4 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
+<!-- SPDX-FileCopyrightText: 2026 Johannes König -->
 
 # AGENTS.md — working rules for this repository
 

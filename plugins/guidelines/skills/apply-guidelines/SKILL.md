@@ -6,6 +6,7 @@ description: >-
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
+<!-- SPDX-FileCopyrightText: 2026 Johannes König -->
 
 # Apply guidelines skill
 

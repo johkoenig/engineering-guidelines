@@ -1,4 +1,5 @@
 <!-- SPDX-License-Identifier: MIT -->
+<!-- SPDX-FileCopyrightText: 2026 Johannes König -->
 
 # License conventions
 
@@ -10,12 +11,13 @@
   the project specification and README. (convention)
 - **EG-LIC-03.** The licenses of all dependencies are recorded in the project
   specification (dependencies including their licenses). (enforced: review)
-- **EG-LIC-05.** Every file whose format supports comments carries an
-  `SPDX-License-Identifier: <license>` header naming the repository's license.
-  Markdown files use an HTML comment before the first heading, YAML and TOML files a
+- **EG-LIC-05.** Every file whose format supports comments carries two SPDX headers naming
+  the repository's license and its copyright holder:
+  `SPDX-License-Identifier: <license>` and `SPDX-FileCopyrightText: <year> <holder>`.
+  Markdown files use HTML comments before the first heading, YAML and TOML files a
   comment on the first line. Exempt are formats without comment syntax (for example
   JSON manifests) and the `LICENSE` file itself, which stays verbatim license text.
-  The pinned markdownlint configuration allows the header comment before the H1
+  The pinned markdownlint configuration allows the header comments before the H1
   (`MD041: allow_preamble: true`). Checked by a header script that runs as a
   pre-commit hook and as a CI step. (enforced: pre-commit)
 - **EG-LIC-06.** Vendored third-party fixtures (sample documents, templates, media) may
