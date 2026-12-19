@@ -36,8 +36,9 @@ number, and deleted IDs are never reused.
 - 🚀 [Rollout concept](rollout.md) — how the guidelines reach new and existing projects
 - 🙋 [Authors](AUTHORS.md) — named contributors (git history and GitHub contributors page are authoritative)
 - 🧰 `template/` — files copied into every new project generated from this template repository
-- 🤖 `plugins/` — agent-plugins.org plugins (`guidelines` with the `apply-guidelines` skill,
-  `dev-stream`)
+- 🤖 `plugins/engineering-guidelines/` — agent-plugins.org plugin with two workflow skills:
+  `apply-guidelines` (audit a repo against the guidelines) and `dev-stream` (end-to-end
+  development stream)
 - 📋 [`.markdownlint.yaml`](.markdownlint.yaml) — pinned markdownlint rule configuration
 - 🎨 [`.mdformat.toml`](.mdformat.toml) — deterministic Markdown formatting configuration
 - 🧹 [`.editorconfig`](.editorconfig) — cross-IDE base settings (charset, LF, final newline, indentation)

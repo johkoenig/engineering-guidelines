@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "johkoenig.engineering-guidelines",
+  "version": "1.0.0",
+  "description": "Workflow skills for the johkoenig/engineering-guidelines golden master: apply-guidelines audits a repository against the guidelines and creates issues for violations; dev-stream orchestrates an end-to-end development stream from idea to released state.",
+  "author": "johkoenig",
+  "homepage": "https://github.com/johkoenig/engineering-guidelines",
+  "repository": "https://github.com/johkoenig/engineering-guidelines",
+  "license": "MIT",
+  "keywords": ["guidelines", "workflows", "rollout", "lint", "ci", "compliance"]
+}

@@ -12,7 +12,7 @@ ways: as a template for new projects and as a checklist skill for existing proje
   folder contains everything a new project needs on day one: `AGENTS.md`, lint and format configs,
   the CI workflow, Dependabot config, issue/PR templates, and `SECURITY.md`.
 - Existing projects are migrated with the `apply-guidelines` skill from the agent-plugins.org
-  plugin `plugins/guidelines/`: an AI runs a defined checklist against the repository and creates
+  plugin `plugins/engineering-guidelines/`: an AI runs a defined checklist against the repository and creates
   one GitHub issue per violation (label `guidelines`, linked to the rule in this repository),
   prioritized as blocking or backlog.
 
@@ -24,8 +24,8 @@ of the rules.
 - This repository is versioned with SemVer git tags (`vX.Y.Z`) per the release flow in
   [Git conventions](git.md); the first public release is `v1.0.0`.
 - Plugins carry their own SemVer in `plugin.json` (`version` field), bumped when the plugin
-  changes: `guidelines` is aligned with the repository release (`1.0.0`), `dev-stream` is
-  experimental (`0.1.0`).
+  changes: the single plugin `engineering-guidelines` is aligned with the repository release
+  (`1.0.0`) and ships both skills (`apply-guidelines`, `dev-stream`).
 - Skills carry no own version: a skill inherits the version of the plugin and repository it
   ships in. The `SKILL.md` frontmatter therefore contains only `name` and `description`.
 - Consuming projects pin the guidelines version they apply (`.guidelines-version` file, or a note
@@ -48,7 +48,8 @@ without open blocking issues — for every new and every existing project.
 ## Status
 
 1. `template/` structure — done
-2. `plugins/guidelines/` agent plugin with the `apply-guidelines` skill — done
+2. `plugins/engineering-guidelines/` agent plugin with the skills `apply-guidelines` and
+   `dev-stream` — done
 3. Pilot the skill read-only on the reference projects `PickTheBest` and `mistralai-workflows` —
    open
 4. Tag this repository `v1.0.0` and wire the re-apply mechanism — open
