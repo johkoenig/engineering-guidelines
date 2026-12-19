@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
+
+name: CI
+
+# Quality gate for this repository: markdown lint + format check + SPDX headers.
+# Runs on every pull request and every push to main. Never merge before green.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: markdown lint, format, headers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Install tools
+        run: pip install markdownlint-cli2 mdformat mdformat-gfm
+      - name: markdownlint
+        run: markdownlint-cli2 --config .markdownlint.yaml "**/*.md"
+      - name: mdformat check
+        run: mdformat --check --wrap 160 $(git ls-files '*.md')
+      - name: SPDX headers
+        run: |
+          missing=0
+          for f in $(git ls-files '*.md' '*.yaml' '*.yml' '*.toml'); do
+            grep -q 'SPDX-License-Identifier' "$f" || { echo "missing license header: $f"; missing=1; }
+            grep -q 'SPDX-FileCopyrightText' "$f" || { echo "missing copyright header: $f"; missing=1; }
+          done
+          exit $missing

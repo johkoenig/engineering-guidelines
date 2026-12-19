@@ -7,6 +7,6 @@
 
 - [ ] CI is green
 - [ ] Tests added or updated (coverage floor 80 percent)
-- [ ] Documentation updated (English, plus `.de.md` if user-facing)
+- [ ] Documentation updated (English; user-facing docs may add translations per project)
 - [ ] No secrets, tokens, or personal data included
 - [ ] Commit messages follow Conventional Commits with mandatory scope

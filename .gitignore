@@ -1,0 +1,10 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors -->
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Environment
+.env

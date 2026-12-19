@@ -5,13 +5,14 @@
 
 ## Language
 
-- **EG-DOC-01.** Everything developer-facing (code comments, commit messages, developer
-  documentation, internal notes) is written in English. (enforced: review)
+- **EG-DOC-01.** Everything developer-facing and AI-facing (code comments, commit messages,
+  developer documentation, internal notes, `AGENTS.md` and other AI guidance files) is
+  written in English only. (enforced: review)
 - **EG-DOC-02.** User-facing documents are all documents read by a user of the software:
   someone who applies the program, not someone who improves or changes it. The README is
   user-facing and is limited to user-specific content. (convention)
-- **EG-DOC-03.** Everything user-facing is written in English by default; additional
-  translations are a per-project decision. (convention)
+- **EG-DOC-03.** User-facing documents may be provided in multiple languages; English is the
+  default and no specific second language is prescribed. (convention)
 - **EG-DOC-05.** A `CONTRIBUTING.md` is mandatory in every repository. Enforced by
   the repo-contract check. (enforced: pipeline)
 - **EG-DOC-06.** Architecture decisions are recorded as ADRs in `docs/`. (convention)
