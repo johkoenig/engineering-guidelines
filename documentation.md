@@ -29,4 +29,6 @@
 - **EG-DOC-13.** Every fact has exactly one authoritative location per language; secondary documents link to it instead of restating it. Recurring references
   (paths, names, commands) use one canonical notation everywhere. New information is documented in exactly one authoritative place, and a change touching a
   duplicated fact resolves the duplication (move to the authoritative location, leave a link) instead of editing all copies in parallel. Intentional mirror
-  pairs (for example translations) are the exception; the rule applies within each language. (enforced: review)
+  pairs (for example translations) are the exception; the rule applies within each language. Documentation is never the sole basis for judging an automation:
+  verify documented behavior against the real artifacts (real commit titles, real history, real config), because documentation and implementation can drift
+  together. (enforced: review)

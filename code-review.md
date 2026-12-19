@@ -17,7 +17,9 @@ Every rule carries a stable ID (`EG-REV-<NN>`) and an enforcement annotation (`e
 
 ## Checklist
 
-- **EG-REV-04.** Correctness: the reviewer checks the logic and its edge cases and the error handling (EG-COD-09, EG-COD-10). (enforced: review)
+- **EG-REV-04.** Correctness: the reviewer checks the logic and its edge cases and the error handling (EG-COD-09, EG-COD-10). A newly introduced validation gate
+  (for example mandatory commit scopes) can invalidate assumptions in existing parsers that consume the same format — the review sweeps those consumers.
+  (enforced: review)
 - **EG-REV-05.** Tests: the change ships the tests its behavior demands, at the pyramid level the behavior belongs to (EG-TST-11, EG-TST-12); the coverage floor
   holds (EG-TST-13). (enforced: review)
 - **EG-REV-06.** No secrets and no personal data anywhere in the change (EG-PRV-01, EG-SEC-07). (enforced: review)
