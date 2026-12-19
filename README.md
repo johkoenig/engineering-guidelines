@@ -37,7 +37,7 @@ number, and deleted IDs are never reused.
 - 🙋 [Authors](AUTHORS.md) — named contributors (git history and GitHub contributors page are authoritative)
 - 🧰 `template/` — files copied into every new project generated from this template repository
 - 🤖 `plugins/engineering-guidelines/` — agent-plugins.org plugin with two workflow skills:
-  `apply-guidelines` (audit a repo against the guidelines) and `dev-stream` (end-to-end
+  `apply-guidelines` (audit a repo against the guidelines) and `orchestrate-dev-stream` (end-to-end
   development stream)
 - 📋 [`.markdownlint.yaml`](.markdownlint.yaml) — pinned markdownlint rule configuration
 - 🎨 [`.mdformat.toml`](.mdformat.toml) — deterministic Markdown formatting configuration

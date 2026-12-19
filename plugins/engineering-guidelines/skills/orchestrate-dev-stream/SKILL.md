@@ -1,5 +1,5 @@
 ---
-name: dev-stream
+name: orchestrate-dev-stream
 description: "Orchestrate an end-to-end development stream for a coding project: turn a rough idea into a specification, a GitHub issue, delegate implementation to a code session, run a cross-check with live tests, update issue/PR, merge, and run a security screening. Use when the user wants to drive a feature or bugfix from idea to released state, or mentions DevStream, dev stream, or orchestrating a coding workflow."
 ---
 

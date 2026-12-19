@@ -25,7 +25,7 @@ of the rules.
   [Git conventions](git.md); the first public release is `v1.0.0`.
 - Plugins carry their own SemVer in `plugin.json` (`version` field), bumped when the plugin
   changes: the single plugin `engineering-guidelines` is aligned with the repository release
-  (`1.0.0`) and ships both skills (`apply-guidelines`, `dev-stream`).
+  (`1.0.0`) and ships both skills (`apply-guidelines`, `orchestrate-dev-stream`).
 - Skills carry no own version: a skill inherits the version of the plugin and repository it
   ships in. The `SKILL.md` frontmatter therefore contains only `name` and `description`.
 - Consuming projects pin the guidelines version they apply (`.guidelines-version` file, or a note
@@ -49,7 +49,7 @@ without open blocking issues — for every new and every existing project.
 
 1. `template/` structure — done
 2. `plugins/engineering-guidelines/` agent plugin with the skills `apply-guidelines` and
-   `dev-stream` — done
+   `orchestrate-dev-stream` — done
 3. Pilot the skill read-only on the reference projects `PickTheBest` and `mistralai-workflows` —
    open
 4. Tag this repository `v1.0.0` and wire the re-apply mechanism — open
