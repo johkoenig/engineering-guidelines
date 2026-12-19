@@ -71,4 +71,5 @@ reporter of any incident.
 This Code of Conduct is adapted from the
 [Contributor Covenant](https://www.contributor-covenant.org), version 2.1,
 available at
-https://www.contributor-covenant.org/version/2/1/code_of_conduct.html.
+https://www.contributor-covenant.org/version/2/1/code_of_conduct.html,
+licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -1,8 +1,9 @@
 <!-- SPDX-License-Identifier: MIT -->
 
-# Guidelines
+# Engineering guidelines 👋
 
-This repository collects conventions and guidelines that apply to all files across repositories.
+The golden master for how I build software: conventions and guidelines that apply across all my
+repositories — written so that humans *and* AI agents can work with them.
 
 ## Rule IDs and enforcement
 
@@ -13,28 +14,42 @@ number, and deleted IDs are never reused.
 
 ## Contents
 
-- [Markdown conventions](markdown.md) — formatting and linting rules for Markdown files
-- [Git conventions](git.md) — Conventional Commits, Semantic Versioning, branching, and tagging
-- [Documentation conventions](documentation.md) — language rules and changelog rules
-- [Dependency conventions](dependencies.md) — mandatory automatic dependency updates
-- [Coding conventions](coding.md) — rules for AI-assisted coding, consistency, and tests
-- [Testing conventions](testing.md) — test pyramid, coverage floor, and test discipline
-- [Privacy conventions](privacy.md) — no personal data in projects, synthetic data only
-- [Security conventions](security.md) — SECURITY.md, disclosure channel, secrets, trust boundaries
-- [CI/CD conventions](ci.md) — quality gates, least-privilege workflows, human review
-- [Code review conventions](code-review.md) — what a reviewer checks
-- [License conventions](license.md) — LICENSE file and SPDX headers
-- [Reproducibility conventions](reproducibility.md) — pinned versions, lockfiles, logging
-- [Project structure conventions](project-structure.md) — Python/Java standards and AGENTS.md
-- [Open questions](open-questions.md) — decisions still to be made
-- [Rollout concept](rollout.md) — how the guidelines are applied to new and existing projects
-- `template/` — files copied into every new project generated from this template repository
-- `plugins/` — agent-plugins.org plugins (`guidelines` with the `apply-guidelines` skill,
+- 📝 [Markdown conventions](markdown.md) — formatting and linting rules for Markdown files
+- 🌿 [Git conventions](git.md) — Conventional Commits, Semantic Versioning, branching, tagging
+- 📖 [Documentation conventions](documentation.md) — language rules and changelog rules
+- 📦 [Dependency conventions](dependencies.md) — mandatory automatic dependency updates
+- ⌨️ [Coding conventions](coding.md) — rules for AI-assisted coding, consistency, and tests
+- 🧪 [Testing conventions](testing.md) — test pyramid, coverage floor, and test discipline
+- 🔒 [Privacy conventions](privacy.md) — no personal data in projects, synthetic data only
+- 🛡️ [Security conventions](security.md) — SECURITY.md, disclosure channel, secrets, trust boundaries
+- ⚙️ [CI/CD conventions](ci.md) — quality gates, least-privilege workflows, human review
+- 🔍 [Code review conventions](code-review.md) — what a reviewer checks
+- ⚖️ [License conventions](license.md) — LICENSE file, SPDX headers, third-party inventory
+- 🔁 [Reproducibility conventions](reproducibility.md) — pinned versions, lockfiles, logging
+- 🏗️ [Project structure conventions](project-structure.md) — Python/Java standards, AGENTS.md
+- ❓ [Open questions](open-questions.md) — decisions still to be made
+- 🚀 [Rollout concept](rollout.md) — how the guidelines reach new and existing projects
+- 🧰 `template/` — files copied into every new project generated from this template repository
+- 🤖 `plugins/` — agent-plugins.org plugins (`guidelines` with the `apply-guidelines` skill,
   `dev-stream`)
-- [`.markdownlint.yaml`](.markdownlint.yaml) — pinned markdownlint rule configuration
-- [`.mdformat.toml`](.mdformat.toml) — deterministic Markdown formatting configuration
+- 📋 [`.markdownlint.yaml`](.markdownlint.yaml) — pinned markdownlint rule configuration
+- 🎨 [`.mdformat.toml`](.mdformat.toml) — deterministic Markdown formatting configuration
 
 ## Usage
 
-All guidelines are written in English. Copy the configuration files into new projects and run the
-formatters and linters described in the individual guideline documents in CI.
+All guidelines are written in English. Generate a new project from this template repository
+("Use this template"), or run the `apply-guidelines` skill against an existing repository to get
+issues for every deviation. Formatters and linters run in CI with the pinned configs.
+
+## Inspired by
+
+- [C++ Core Guidelines](https://github.com/isocpp/CppCoreGuidelines) — the rule-ID and
+  enforcement-annotation pattern (custom license; pattern only, no text copied)
+- [18F development guide](https://github.com/18F/development-guide) — public-sector engineering
+  practices (CC0-1.0)
+- [JetBrains Go modern guidelines](https://github.com/JetBrains/go-modern-guidelines) — modern
+  style reference (Apache-2.0)
+- [Contributor Covenant v2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct.html)
+  — our code of conduct (CC BY 4.0)
+
+Full license inventory: [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).

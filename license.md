@@ -22,3 +22,6 @@
   only be committed when their license is verifiably compatible with the repository
   license; per-file provenance (source URL, upstream file, license) is recorded next to
   the fixtures. (enforced: review)
+- **EG-LIC-07.** External sources this repository draws on are listed with their licenses
+  in `THIRD-PARTY-LICENSES.md`; adapted third-party text carries an attribution with the source
+  and its license. (enforced: review)
