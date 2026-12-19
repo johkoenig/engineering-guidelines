@@ -38,7 +38,3 @@ document states what is enforced, what it covers, and what is convention on top.
   product names, and acronyms (for example Java, Python, GitHub, CI/CD). (convention)
 - **EG-MKD-05.** Avoid inline HTML unless it is really necessary (MD033 in the pinned
   configuration). (enforced: linter)
-- **EG-MKD-07.** Lists are tight: no blank lines between list items. Blank lines appear
-  only around the list (MD032). markdownlint does not cover blank lines inside a list, so
-  this is enforced by a small CI script that flags a blank line between two list items.
-  (enforced: pipeline)
