@@ -11,9 +11,7 @@ at the end of each entry).
 
 ### Added
 
-- Initial guideline set: markdown, git, documentation, dependency, coding, testing, privacy, security, CI/CD, code review, license, reproducibility, and project
-  structure conventions with stable rule IDs and enforcement annotations ([#2](https://github.com/johkoenig/engineering-guidelines/issues/2))
-- Template repository structure (`template/`) for new projects ([#4](https://github.com/johkoenig/engineering-guidelines/issues/4))
-- `engineering-guidelines` agent plugin with the `apply-guidelines` and `orchestrate-dev-stream` workflow skills
-- Rollout concept for applying the guidelines to new and existing projects, with a single pinned version line (`.guidelines-version`)
-- Third-party license inventory (`THIRD-PARTY-LICENSES.md`) and `AUTHORS.md`
+- Initial release: engineering guidelines (Markdown, Git, documentation, dependencies, coding, testing, privacy, security, CI/CD, code review, license,
+  reproducibility, project structure) with stable rule IDs, the template repository, and the `engineering-guidelines` plugin with the `apply-guidelines` and
+  `orchestrate-dev-stream` skills ([#2](https://github.com/johkoenig/engineering-guidelines/issues/2),
+  [#4](https://github.com/johkoenig/engineering-guidelines/issues/4))

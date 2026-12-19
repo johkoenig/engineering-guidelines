@@ -9,8 +9,9 @@ with them.
 
 ## Rule IDs and enforcement
 
-Every rule carries a stable ID (`EG-<AREA>-<NN>`, for example `EG-COD-07`) and an enforcement annotation (`enforced: pipeline` | `enforced: linter` |
-`enforced: pre-commit` | `enforced: review` | `convention`). IDs are never renumbered; new rules take the next free number, and deleted IDs are never reused.
+Every rule carries a stable ID (`EG-<AREA>-<NN>`, for example `EG-COD-06`) and an enforcement annotation (`enforced: pipeline` | `enforced: linter` |
+`enforced: pre-commit` | `enforced: review` | `convention`). Before the first release (`v1.0.0`), IDs may be renumbered freely; from `v1.0.0` on, IDs are never
+renumbered and deleted IDs are never reused.
 
 ## Contents
 

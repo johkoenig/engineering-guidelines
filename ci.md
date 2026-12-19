@@ -11,6 +11,6 @@
 - **EG-CI-03.** Workflow permissions are least-privilege, and `persist-credentials: false` is the default. (enforced: review)
 - **EG-CI-04.** Issue and pull request templates are provided (`.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`). Enforced by the repo-contract
   check. (enforced: pipeline)
-- **EG-CI-06.** Every pull request to `main` requires at least one human review before merging; what the review checks is defined in
+- **EG-CI-05.** Every pull request to `main` requires at least one human review before merging; what the review checks is defined in
   [Code review conventions](code-review.md). Enforced by the required-approvals ruleset. (enforced: pipeline)
-- **EG-CI-07.** Deployment pipelines trigger only on release tags (`vX.Y.Z`), never on pushes to `main`. (enforced: pipeline)
+- **EG-CI-06.** Deployment pipelines trigger only on release tags (`vX.Y.Z`), never on pushes to `main`. (enforced: pipeline)

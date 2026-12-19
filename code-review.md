@@ -9,7 +9,7 @@ Every rule carries a stable ID (`EG-REV-<NN>`) and an enforcement annotation (`e
 
 ## Scope
 
-- **EG-REV-01.** Every pull request receives at least one human review before merge (EG-CI-06, EG-GIT-20). This document defines what that review checks.
+- **EG-REV-01.** Every pull request receives at least one human review before merge (EG-CI-05, EG-GIT-19). This document defines what that review checks.
   (enforced: review)
 - **EG-REV-02.** The review is anchored in the linked issue: the change must fulfill the issue's acceptance criteria, nothing more, nothing less (EG-GIT-16).
   (enforced: review)
@@ -17,16 +17,16 @@ Every rule carries a stable ID (`EG-REV-<NN>`) and an enforcement annotation (`e
 
 ## Checklist
 
-- **EG-REV-04.** Correctness: the reviewer checks the logic and its edge cases and the error handling (EG-COD-09, EG-COD-10). A newly introduced validation gate
+- **EG-REV-04.** Correctness: the reviewer checks the logic and its edge cases and the error handling (EG-COD-08, EG-COD-09). A newly introduced validation gate
   (for example mandatory commit scopes) can invalidate assumptions in existing parsers that consume the same format — the review sweeps those consumers.
   (enforced: review)
-- **EG-REV-05.** Tests: the change ships the tests its behavior demands, at the pyramid level the behavior belongs to (EG-TST-11, EG-TST-12); the coverage floor
-  holds (EG-TST-13). (enforced: review)
+- **EG-REV-05.** Tests: the change ships the tests its behavior demands, at the pyramid level the behavior belongs to (EG-TST-03, EG-TST-04); the coverage floor
+  holds (EG-TST-05). (enforced: review)
 - **EG-REV-06.** No secrets and no personal data anywhere in the change (EG-PRV-01, EG-SEC-07). (enforced: review)
-- **EG-REV-07.** No placeholder content (EG-COD-04). (enforced: review)
-- **EG-REV-08.** Documentation follows the change: where behavior changes, the developer-facing documentation and the changelog change with it (EG-COD-07,
-  EG-DOC-07). (enforced: review)
-- **EG-REV-09.** Consolidation: the reviewer challenges additions that existing code could cover (EG-COD-05). (convention)
+- **EG-REV-07.** No placeholder content (EG-COD-03). (enforced: review)
+- **EG-REV-08.** Documentation follows the change: where behavior changes, the developer-facing documentation and the changelog change with it (EG-COD-06,
+  EG-DOC-06). (enforced: review)
+- **EG-REV-09.** Consolidation: the reviewer challenges additions that existing code could cover (EG-COD-04). (convention)
 
 ## Findings
 
