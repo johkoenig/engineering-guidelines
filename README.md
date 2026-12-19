@@ -35,6 +35,8 @@ number, and deleted IDs are never reused.
 
 - 🚀 [Rollout concept](rollout.md) — how the guidelines reach new and existing projects
 - 🙋 [Authors](AUTHORS.md) — named contributors (git history and GitHub contributors page are authoritative)
+- 📜 [Changelog](CHANGELOG.md) — notable changes, per the documentation conventions
+- 📌 [`.guidelines-version`](.guidelines-version) — the pinned golden-master version this repository applies to itself (dogfooding)
 - 🧰 `template/` — files copied into every new project generated from this template repository
 - 🤖 `plugins/engineering-guidelines/` — agent-plugins.org plugin with two workflow skills:
   `apply-guidelines` (audit a repo against the guidelines) and `orchestrate-dev-stream` (end-to-end
