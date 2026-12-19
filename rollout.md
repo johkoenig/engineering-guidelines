@@ -22,10 +22,11 @@ of the rules.
 ## Versioning
 
 - This repository is versioned with SemVer git tags (`vX.Y.Z`) per the release flow in
-  [Git conventions](git.md); the first public release is `v1.0.0`.
-- Plugins carry their own SemVer in `plugin.json` (`version` field), bumped when the plugin
-  changes: the single plugin `engineering-guidelines` is aligned with the repository release
-  (`1.0.0`) and ships both skills (`apply-guidelines`, `orchestrate-dev-stream`).
+  [Git conventions](git.md); the first public release is `v1.0.0`. This tag is the single
+  version of everything in the repository.
+- The plugin mirrors the repository version: `plugin.json` `version` always equals the
+  current repo tag and is bumped in the same release. It ships both skills (`apply-guidelines`,
+  `orchestrate-dev-stream`).
 - Skills carry no own version: a skill inherits the version of the plugin and repository it
   ships in. The `SKILL.md` frontmatter therefore contains only `name` and `description`.
 - Consuming projects pin the guidelines version they apply (`.guidelines-version` file, or a note
