@@ -1,10 +1,9 @@
----
-name: Feature request
-description: Suggest a feature
-labels: [enhancement]
----
+______________________________________________________________________
+
+## name: Feature request description: Suggest a feature labels: [enhancement]
 
 <!-- SPDX-License-Identifier: MIT -->
+
 <!-- SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors -->
 
 ## Problem

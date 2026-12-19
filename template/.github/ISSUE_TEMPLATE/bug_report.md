@@ -1,10 +1,9 @@
----
-name: Bug report
-description: Report a bug
-labels: [bug]
----
+______________________________________________________________________
+
+## name: Bug report description: Report a bug labels: [bug]
 
 <!-- SPDX-License-Identifier: MIT -->
+
 <!-- SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors -->
 
 ## What happened

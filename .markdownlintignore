@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
+
+# GitHub issue/PR templates have YAML frontmatter and no H1 by design
+.github/
