@@ -20,11 +20,10 @@ import sys
 
 # Known AI tool email patterns (domain-based matching)
 AI_TOOL_PATTERNS = [
-    r"vibe@mistral.ai",           # Mistral Vibe
-    r"copilot@github.com",         # GitHub Copilot
-    r"noreply@anthropic.com",      # Claude / Anthropic
-    r"noreply@openai.com",         # OpenAI
-    r"@users.noreply.github.com", # GitHub noreply (catch-all, check name)
+    r"vibe@mistral\.ai",           # Mistral Vibe
+    r"copilot@github\.com",         # GitHub Copilot
+    r"noreply@anthropic\.com",      # Claude / Anthropic
+    r"noreply@openai\.com",         # OpenAI
 ]
 
 # Known AI tool name patterns (for Co-Authored-By name field)
@@ -53,14 +52,12 @@ def get_commit_messages(base_sha: str, head_sha: str) -> list[str]:
 
 def has_ai_coauthor(message: str) -> bool:
     """Check if message has a Co-Authored-By trailer with a known AI tool."""
-    coauthor_pattern = re.compile(r"Co-Authored-By:s*(.+?)s*<(.+?)>", re.IGNORECASE)
+    coauthor_pattern = re.compile(r"Co-Authored-By:\s*(.+?)\s*<(.+?)>", re.IGNORECASE)
     for match in coauthor_pattern.finditer(message):
         name, email = match.group(1), match.group(2)
-        # Check email patterns
         for pattern in AI_TOOL_PATTERNS:
             if re.search(pattern, email, re.IGNORECASE):
                 return True
-        # Check name patterns
         for pattern in AI_TOOL_NAMES:
             if re.search(pattern, name, re.IGNORECASE):
                 return True
@@ -69,7 +66,7 @@ def has_ai_coauthor(message: str) -> bool:
 
 def has_ai_model_line(message: str) -> bool:
     """Check if message has an 'AI: <model>' line."""
-    return bool(re.search(r"^AI:s*S+", message, re.MULTILINE | re.IGNORECASE))
+    return bool(re.search(r"^AI:\s*\S+", message, re.MULTILINE | re.IGNORECASE))
 
 
 def main() -> int:
@@ -82,8 +79,8 @@ def main() -> int:
 
     errors = 0
     for msg in messages:
-        short_msg = msg.split("
-")[0][:72]
+        first_line = msg.splitlines()[0] if msg.splitlines() else ""
+        short_msg = first_line[:72]
         has_coauthor = has_ai_coauthor(msg)
         has_model = has_ai_model_line(msg)
 
@@ -95,8 +92,7 @@ def main() -> int:
             errors += 1
 
     if errors > 0:
-        print(f"
-{errors} AI attribution error(s) found. See EG-GIT-21.")
+        print(f"\n{errors} AI attribution error(s) found. See EG-GIT-21.")
         return 1
 
     print("AI attribution check passed (EG-GIT-21).")
