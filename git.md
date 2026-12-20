@@ -47,22 +47,19 @@
 - **EG-GIT-16.** No pull request without an issue: every pull request references the issue it resolves, for example `Closes #42`. Exceptions are only trivial
   fixes that cannot reasonably be discussed first (typos, link repairs); state the reason in the pull request. Enforced by a pull-request body check in CI.
   (enforced: pipeline)
-
 - **EG-GIT-17.** Issues and pull requests use the standard label set; every issue and pull request carries at least one type label and, where applicable, one
   area label: (convention)
-
   - Type: `bug`, `enhancement`, `documentation`, `question`
   - Area: `dependencies`, `ci`, `ui`, `security`, `testing`, `performance`
   - Status: `duplicate`, `invalid`, `wontfix`
-
 - **EG-GIT-18.** Update a pull request manually when its base branch advances: merge or rebase per the repository's convention and push. Never rely on automatic
   branch updates. CI must be green after the update. Enforced by the ruleset setting that requires branches to be up to date before merging. (enforced:
   pipeline)
-
-- **EG-GIT-19.** Every pull request requires a human review; the author never approves their own change **if somebody else is available to cross-check it**. In single-maintainer repositories, self-approval is permitted. If merges are automated, verify the tooling's
-  permissions first. Enforced by the required-approvals ruleset. (enforced: pipeline)
-
+- **EG-GIT-19.** Every pull request requires a human review; the author never approves their own change **if somebody else is available to cross-check it**. In
+  single-maintainer repositories, self-approval is permitted. If merges are automated, verify the tooling's permissions first. Enforced by the required-approvals
+  ruleset. (enforced: pipeline)
 - **EG-GIT-20.** Every repository has a `.github/CODEOWNERS` file that assigns review ownership for the repository's areas. Enforced by the repo-contract check.
   (enforced: pipeline)
-
-- **EG-GIT-21.** In AI-assisted coding, the human developer remains the **Author** of the commit. The **AI tool** used is credited as **Co-Author** (`Co-Authored-By: <Tool-Name> <Tool-Email>`) so that the tool attribution with logo is displayed in GitHub. The specific **model** used is stated on its own line in the commit message (`AI: <model>`). (convention)
+- **EG-GIT-21.** In AI-assisted coding, the human developer remains the **Author** of the commit. The **AI tool** used is credited as **Co-Author**
+  (`Co-Authored-By: <Tool-Name> <Tool-Email>`) so that the tool attribution with logo is displayed in GitHub. The specific **model** used is stated on its own
+  line in the commit message (`AI: <model>`). (convention)
