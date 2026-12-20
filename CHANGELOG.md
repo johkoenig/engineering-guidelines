@@ -13,6 +13,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
+- EG-GIT-21: AI authorship attribution — human remains Author, AI tool is Co-Author (with logo), specific model stated on its own line
+  ([#67](https://github.com/johkoenig/engineering-guidelines/issues/67))
+
 ### Changed
 
 - EG-GIT-12 now allows technical branch prefixes (`fix`, `feat`, `feature`, `release`, `maint`, `dependabot`) in addition to author initials
@@ -21,6 +24,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   parallel jobs/workflows or matrix jobs ([#61](https://github.com/johkoenig/engineering-guidelines/issues/61))
 - EG-DOC-08 now references Keep a Changelog 1.1.0 as the normative changelog format; EG-DOC-09 (explicit category list) is removed as redundant
   ([#65](https://github.com/johkoenig/engineering-guidelines/issues/65))
+- EG-GIT-19 weakened: self-approval is permitted in single-maintainer repositories when no other person is available to cross-check
+  ([#68](https://github.com/johkoenig/engineering-guidelines/issues/68))
+- EG-DOC-01 extended: issues, pull requests and project-related communication must be written in English
+  ([#69](https://github.com/johkoenig/engineering-guidelines/issues/69))
 
 ### Deprecated
 
