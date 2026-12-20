@@ -11,10 +11,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [Unreleased]
 
+### Added
+
 ### Changed
 
 - EG-GIT-12 now allows technical branch prefixes (`fix`, `feat`, `feature`, `release`, `maint`, `dependabot`) in addition to author initials
   ([#60](https://github.com/johkoenig/engineering-guidelines/issues/60))
+- EG-CI-01 now allows multiple parallel workflows as long as every PR and push to `main` is covered by blocking gates; large verifications should be split into
+  parallel jobs/workflows or matrix jobs ([#61](https://github.com/johkoenig/engineering-guidelines/issues/61))
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
 
 ## [1.0.0] - 2026-12-19
 
