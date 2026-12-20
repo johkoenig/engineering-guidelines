@@ -19,8 +19,8 @@
 - **EG-DOC-06.** Keep the changelog short: one line per change, only changes relevant to users. (convention)
 - **EG-DOC-07.** Entries describe what changed in terms of content; they are not just commit messages. Entries are single-line, but the 72-character
   commit-message limit does not apply here. (convention)
-- **EG-DOC-08.** Group entries by release, newest release first, headed by the release's version tag. (convention)
-- **EG-DOC-09.** Use the categories Added, Changed, Deprecated, Removed, Fixed, and Security. (convention)
+- **EG-DOC-08.** The changelog follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): releases newest first under the version-tag heading, using the
+  categories defined there. (convention)
 - **EG-DOC-10.** Every entry ends with the issue or commit ID in parentheses plus a link to the corresponding GitHub page, for example
   `([#42](https://github.com/owner/repo/issues/42))`. (convention)
 

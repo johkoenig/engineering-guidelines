@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   ([#60](https://github.com/johkoenig/engineering-guidelines/issues/60))
 - EG-CI-01 now allows multiple parallel workflows as long as every PR and push to `main` is covered by blocking gates; large verifications should be split into
   parallel jobs/workflows or matrix jobs ([#61](https://github.com/johkoenig/engineering-guidelines/issues/61))
+- EG-DOC-08 now references Keep a Changelog 1.1.0 as the normative changelog format; EG-DOC-09 (explicit category list) is removed as redundant
+  ([#65](https://github.com/johkoenig/engineering-guidelines/issues/65))
 
 ### Deprecated
 
