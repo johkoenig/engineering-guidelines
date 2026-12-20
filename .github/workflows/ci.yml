@@ -3,7 +3,7 @@
 
 name: CI
 
-# Quality gate for this repository: markdown lint + format check + SPDX headers.
+# Quality gate for this repository: markdown lint + format check + SPDX headers + AI attribution.
 # Runs on every pull request and every push to main. Never merge before green.
 on:
   pull_request:
@@ -19,13 +19,14 @@ permissions:
 
 jobs:
   quality:
-    name: markdown lint, format, headers
+    name: markdown lint, format, headers, AI attribution
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: "22"
@@ -39,15 +40,19 @@ jobs:
       - name: mdformat + tight table separators, then fail on diff
         # SKILL.md frontmatter and .github templates are not mdformat-managed
         run: |
-          FILES=$(git ls-files '*.md' | grep -v -e '/\.github/' -e '^\.github/' -e 'SKILL\.md')
+          FILES=$(git ls-files '*.md' | grep -v -e '/.github/' -e '^.github/' -e 'SKILL.md')
           mdformat --wrap 160 $FILES
           python3 tools/tighten_table_separators.py $FILES
           git diff --exit-code
       - name: SPDX headers
         run: |
           missing=0
-          for f in $(git ls-files '*.md' '*.yaml' '*.yml' '*.toml'); do
+          for f in $(git ls-files '*.md' '*.yaml' '*.yml' '*.toml' '*.py'); do
             grep -q 'SPDX-License-Identifier' "$f" || { echo "missing license header: $f"; missing=1; }
             grep -q 'SPDX-FileCopyrightText' "$f" || { echo "missing copyright header: $f"; missing=1; }
           done
           exit $missing
+      - name: AI attribution check (EG-GIT-21)
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 tools/check_ai_attribution.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
