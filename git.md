@@ -56,8 +56,8 @@
   branch updates. CI must be green after the update. Enforced by the ruleset setting that requires branches to be up to date before merging. (enforced:
   pipeline)
 - **EG-GIT-19.** Every pull request requires a human review; the author never approves their own change **if somebody else is available to cross-check it**. In
-  single-maintainer repositories, self-approval is permitted. If merges are automated, verify the tooling's permissions first. Enforced by the required-approvals
-  ruleset. (enforced: pipeline)
+  single-maintainer repositories, self-approval is permitted. If merges are automated, verify the tooling's permissions first. Enforced by the
+  required-approvals ruleset. (enforced: pipeline)
 - **EG-GIT-20.** Every repository has a `.github/CODEOWNERS` file that assigns review ownership for the repository's areas. Enforced by the repo-contract check.
   (enforced: pipeline)
 - **EG-GIT-21.** In AI-assisted coding, the human developer remains the **Author** of the commit. The **AI tool** used is credited as **Co-Author**
