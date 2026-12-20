@@ -34,8 +34,9 @@
 - **EG-GIT-09.** `main` is protected: no direct pushes, no force pushes; every change goes through a pull request with passing CI. (enforced: pipeline)
 - **EG-GIT-10.** Public repositories use pull requests for every change, regardless of the project's version phase. (convention)
 - **EG-GIT-11.** `main` must never be broken: every pull request must pass CI before it is merged. (enforced: pipeline)
-- **EG-GIT-12.** Work branches are named `<initials>/<issue-number>-<short-description>`, for example `ab/42-fix-login-timeout`. Without an issue, use
-  `<initials>/<short-description>`. Enforced by a branch-name ruleset. (enforced: pipeline)
+- **EG-GIT-12.** Work branches are named `<prefix>/<issue-number>-<short-description>` or, without an issue, `<prefix>/<short-description>`. The prefix is
+  either the author's initials (for example `ab/42-fix-login-timeout`) or a technical prefix: `fix`, `feat`, `feature`, `release`, `maint`, `dependabot`.
+  Enforced by a branch-name ruleset. (enforced: pipeline)
 - **EG-GIT-13.** Branch names use lowercase kebab-case, enforced by the same ruleset as EG-GIT-12. (enforced: pipeline)
 - **EG-GIT-14.** Delete-on-merge is enabled: when a pull request is merged, its branch is deleted automatically. (convention)
 - **EG-GIT-15.** The playground phase ends the moment a repository becomes public: `main` is protected without exception — no direct pushes, no force pushes,

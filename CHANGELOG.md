@@ -9,6 +9,11 @@ at the end of each entry).
 
 ## [Unreleased]
 
+### Changed
+
+- EG-GIT-12 now allows technical branch prefixes (`fix`, `feat`, `feature`, `release`, `maint`, `dependabot`) in addition to author initials
+  ([#60](https://github.com/johkoenig/engineering-guidelines/issues/60))
+
 ## [1.0.0] - 2026-12-19
 
 ### Added
