@@ -4,8 +4,10 @@
 
 # Changelog
 
-All notable changes to this repository. Format per [Documentation conventions](documentation.md) (Keep a Changelog categories, one line per change, issue link
-at the end of each entry).
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
@@ -22,3 +24,6 @@ at the end of each entry).
   reproducibility, project structure) with stable rule IDs, the template repository, and the `engineering-guidelines` plugin with the `apply-guidelines` and
   `orchestrate-dev-stream` skills ([#2](https://github.com/johkoenig/engineering-guidelines/issues/2),
   [#4](https://github.com/johkoenig/engineering-guidelines/issues/4))
+
+[1.0.0]: https://github.com/johkoenig/engineering-guidelines/releases/tag/v1.0.0
+[unreleased]: https://github.com/johkoenig/engineering-guidelines/compare/v1.0.0...HEAD
