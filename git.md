@@ -64,3 +64,5 @@
 
 - **EG-GIT-20.** Every repository has a `.github/CODEOWNERS` file that assigns review ownership for the repository's areas. Enforced by the repo-contract check.
   (enforced: pipeline)
+
+- **EG-GIT-21.** In AI-assisted coding, the human developer remains the **Author** of the commit. The **AI tool** used is credited as **Co-Author** (`Co-Authored-By: <Tool-Name> <Tool-Email>`) so that the tool attribution with logo is displayed in GitHub. The specific **model** used is stated on its own line in the commit message (`AI: <model>`). (convention)
