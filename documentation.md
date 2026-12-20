@@ -7,7 +7,7 @@
 ## Language
 
 - **EG-DOC-01.** Everything developer-facing and AI-facing (code comments, commit messages, developer documentation, internal notes, `AGENTS.md` and other AI
-  guidance files) is written in English only. (enforced: review)
+  guidance files, issues, pull requests, and project-related communication such as comments and reviews) is written in English only. (enforced: review)
 - **EG-DOC-02.** User-facing documents are all documents read by a user of the software: someone who applies the program, not someone who improves or changes
   it. The README is user-facing and is limited to user-specific content. (convention)
 - **EG-DOC-03.** User-facing documents may be provided in multiple languages; English is the default and no specific second language is prescribed. (convention)
