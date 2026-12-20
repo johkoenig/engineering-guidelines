@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 name: CI
 
-# Single quality gate: runs on every pull request and every push to main.
+# Quality gates: run on every pull request and every push to main.
 # Never merge before this run is green.
 on:
   pull_request:

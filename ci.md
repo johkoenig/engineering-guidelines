@@ -4,8 +4,10 @@
 
 # CI/CD conventions
 
-- **EG-CI-01.** There is a single quality-gate workflow that runs on every pull request and every push to `main`. Merging before a green run is forbidden.
-  (enforced: pipeline)
+- **EG-CI-01.** Every pull request and every push to `main` is covered by blocking quality gates; merging before a green run is forbidden. Multiple workflows
+  are allowed and encouraged: split large verification processes into parallel jobs or workflows so that fast gates (lint, type checks) stay fast and slow
+  integration tests are isolated, and use matrix jobs over environment dimensions (for example supported platform versions) to parallelize checks. (enforced:
+  pipeline)
 - **EG-CI-02.** All quality gates run in the pipeline: tests, coverage floor, lint, type checks, Semgrep and CodeQL (see [Security conventions](security.md)).
   (enforced: pipeline)
 - **EG-CI-03.** Workflow permissions are least-privilege, and `persist-credentials: false` is the default. (enforced: review)

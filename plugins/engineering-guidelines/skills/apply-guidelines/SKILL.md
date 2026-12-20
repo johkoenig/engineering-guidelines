@@ -28,7 +28,7 @@ description: >-
 | agents-md           | EG-STR-06 (project-structure.md)                                   | blocking | `AGENTS.md` exists at the repository root                            | Add AGENTS.md repo contract             |
 | markdown-lint       | EG-MKD-02 (markdown.md)                                            | blocking | `.markdownlint.yaml` at root matches the pinned version              | Add pinned markdownlint config          |
 | mdformat            | EG-MKD-01 (markdown.md)                                            | blocking | `.mdformat.toml` at root with `wrap = 160`                           | Add mdformat config                     |
-| ci-gate             | EG-CI-01 (ci.md)                                                   | blocking | One quality-gate workflow on every PR and push to `main`             | Add CI quality-gate workflow            |
+| ci-gate             | EG-CI-01 (ci.md)                                                   | blocking | Blocking quality gates on every PR and push to `main` (one or more workflows)             | Add CI quality-gate workflow            |
 | actions-pinned      | EG-RPD-03 (reproducibility.md)                                     | blocking | Every `uses:` in workflows is pinned to a full commit SHA            | Pin GitHub Actions to commit SHAs       |
 | lockfile            | EG-RPD-01 (reproducibility.md)                                     | blocking | Lockfile present and in sync with manifests                          | Add and sync lockfile                   |
 | dependabot          | EG-DEP-01, EG-DEP-02 (dependencies.md)                             | blocking | `.github/dependabot.yml` with weekly schedule                        | Configure weekly Dependabot             |
