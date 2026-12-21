@@ -17,8 +17,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   ([#86](https://github.com/johkoenig/engineering-guidelines/issues/86))
 - The README defines rule-conflict escalation, owner decisions, and synchronized updates across enforcement artifacts
   ([#87](https://github.com/johkoenig/engineering-guidelines/issues/87))
-- A manually dispatched release workflow validates version metadata and creates or verifies tags on the exact release commit
-  ([#88](https://github.com/johkoenig/engineering-guidelines/issues/88))
 
 ### Changed
 
@@ -36,6 +34,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   ([#84](https://github.com/johkoenig/engineering-guidelines/issues/84))
 
 ### Security
+
+- A manually dispatched release workflow validates version metadata and creates or verifies tags on the exact release commit
+  ([#88](https://github.com/johkoenig/engineering-guidelines/issues/88))
 
 ## [1.2.0] - 2026-12-21
 
