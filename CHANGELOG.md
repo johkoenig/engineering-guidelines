@@ -23,6 +23,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Security
 
+- Release finalization runs automatically after version rollouts on `main`, using a scoped `RELEASE_TOKEN` only after exact-head CI; draft normalization, exact
+  tagging, publishing, and health checks are idempotent and fail closed ([#101](https://github.com/johkoenig/engineering-guidelines/issues/101))
+
 ## [1.3.0] - 2026-12-21
 
 ### Added

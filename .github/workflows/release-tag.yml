@@ -4,19 +4,26 @@
 name: Release tag
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - .guidelines-version
+      - plugins/engineering-guidelines/plugin.json
+      - CHANGELOG.md
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag (vX.Y.Z, including an optional SemVer pre-release or build suffix)
+        description: Recovery release tag (vX.Y.Z, including an optional SemVer pre-release or build suffix)
         required: true
         type: string
       commit:
-        description: Full 40-character lowercase release commit SHA
+        description: Full 40-character lowercase recovery release commit SHA
         required: true
         type: string
 
 concurrency:
-  group: release-tag-${{ inputs.tag }}
+  group: release-tag-${{ github.repository }}
   cancel-in-progress: false
 
 permissions:
@@ -24,11 +31,12 @@ permissions:
 
 jobs:
   release:
-    name: validate and tag release
+    name: wait for CI and finalize release
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
-      contents: write
+      checks: read
+      contents: read
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -36,14 +44,28 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
-      - name: Validate metadata and create or verify the release tag
+      - name: Wait for the exact-head main CI
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_REPOSITORY: ${{ github.repository }}
-          RELEASE_TAG: ${{ inputs.tag }}
-          RELEASE_COMMIT: ${{ inputs.commit }}
+          RELEASE_COMMIT: ${{ github.event_name == 'push' && github.sha || inputs.commit }}
         run: >-
-          python3 tools/release_tag.py
+          python3 tools/release_tag.py wait-ci
           --repository "$RELEASE_REPOSITORY"
-          --tag "$RELEASE_TAG"
           --commit "$RELEASE_COMMIT"
+      - name: Finalize the exact-commit release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          RELEASE_REPOSITORY: ${{ github.repository }}
+          RELEASE_COMMIT: ${{ github.event_name == 'push' && github.sha || inputs.commit }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_PREVIOUS_COMMIT: ${{ github.event.before }}
+          RELEASE_AUTOMATIC: ${{ github.event_name == 'push' }}
+        run: |
+          args=(--repository "$RELEASE_REPOSITORY" --commit "$RELEASE_COMMIT")
+          if [ "$RELEASE_AUTOMATIC" = "true" ]; then
+            args+=(--automatic --previous-commit "$RELEASE_PREVIOUS_COMMIT")
+          else
+            args+=(--tag "$RELEASE_TAG")
+          fi
+          python3 tools/release_tag.py finalize "${args[@]}"

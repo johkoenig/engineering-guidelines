@@ -30,19 +30,32 @@ Both tracks always reference the pinned version of this repository, so there are
 
 ## Release tagging
 
-The [Release tag workflow](.github/workflows/release-tag.yml) is the only automation that creates release tags. It runs only through manual `workflow_dispatch`;
-ordinary pushes and pull requests cannot trigger it. The workflow reads its automation from the dispatch revision but reads all release metadata at the exact
-input commit through the GitHub API.
+The [Release tag workflow](.github/workflows/release-tag.yml) is the only automation that creates release tags and publishes GitHub releases. After the one-time
+token setup below, merging a release pull request is the only regular human step; no manual draft, tag, dispatch, or publish step remains.
 
-1. Merge the release commit that contains matching `.guidelines-version` (`vX.Y.Z`), plugin `version` (`X.Y.Z`), and exactly one `CHANGELOG.md` heading
-   `## [X.Y.Z] - YYYY-MM-DD`. SemVer pre-release and build suffixes are supported when all values match.
-1. Create a draft GitHub release for the same tag, targeting the full 40-character lowercase release commit SHA. The draft makes the release available without
-   creating its tag prematurely.
-1. Manually dispatch **Release tag** with the same tag and commit inputs. The workflow validates the commit and all metadata before writing. It creates a
-   missing lightweight tag directly on that commit and then verifies both tag and release. An existing correct lightweight or annotated tag is accepted;
-   conflicting tags, targets, or metadata and missing releases fail closed without creating a tag.
-1. Review the workflow run and publish the draft release manually. Re-running after publication is idempotent. Draft releases must still target the exact
-   commit; published releases are verified through the tag identity.
+### One-time token setup
+
+1. Create a fine-grained personal access token restricted to this repository. Grant **Metadata: Read**, **Contents: Read and write**, and **Workflows: Read and
+   write**. The workflows permission is required when a tagged commit contains GitHub Actions workflow files. Issues, pull requests, and Actions permissions are
+   not required.
+1. Store the token as the Actions repository secret `RELEASE_TOKEN`. The workflow never prints it. The default `GITHUB_TOKEN` remains read-only and is used only
+   to wait for CI; `RELEASE_TOKEN` is exposed only to the subsequent finalize step.
+
+### Automatic finalization
+
+1. Merge a reviewed, green release pull request containing matching `.guidelines-version` (`vX.Y.Z`), plugin `version` (`X.Y.Z`), and exactly one `CHANGELOG.md`
+   heading `## [X.Y.Z] - YYYY-MM-DD` with non-empty notes. SemVer pre-release and build suffixes are supported when all values match.
+1. The push to `main` triggers **Release tag** when a version file or the changelog changes. The workflow waits a bounded time for the required CI check on the
+   exact merge commit. An unchanged version skips finalization; a new version must have higher SemVer precedence than the previous `main` version and every
+   other SemVer tag.
+1. Before any write, the finalize step verifies the exact commit, all metadata, release notes, and existing tag/release state. Conflicting tags, targets, or
+   metadata fail closed. It then creates or normalizes the draft to the full commit SHA and authoritative changelog notes, creates a missing lightweight tag on
+   that exact commit, publishes the release, and verifies tag identity, target, notes, publication state, and prerelease flag.
+1. Re-running is idempotent and resumes partial finalization without duplicating a correct tag. A healthy published release requires no further writes; an
+   unhealthy published state fails for review instead of being overwritten implicitly.
+
+For a release merged before this automation was installed, dispatch **Release tag** once with its explicit tag and full 40-character lowercase commit SHA. This
+recovery path normalizes an existing draft and completes the same guards and health checks. Later releases use only the automatic push trigger.
 
 ## Re-applying rule changes
 
