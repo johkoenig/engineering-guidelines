@@ -13,6 +13,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
+- EG-REV-13: every confirmed review finding must produce a durable preventive artifact (rule + enforcement mechanism) before the review closes
+  ([#73](https://github.com/johkoenig/engineering-guidelines/issues/73))
+
 ### Changed
 
 ### Deprecated
