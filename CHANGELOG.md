@@ -13,6 +13,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [1.3.0] - 2026-12-21
+
+### Added
+
 - README is the authoritative source for repository-status and stable rule-ID policies; stale contributor status is removed
   ([#86](https://github.com/johkoenig/engineering-guidelines/issues/86))
 - The README defines rule-conflict escalation, owner decisions, and synchronized updates across enforcement artifacts
@@ -28,10 +42,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   ([#91](https://github.com/johkoenig/engineering-guidelines/issues/91))
 - EG-REV-01 allows visible acceptance comments in single-maintainer repositories when the platform blocks self-approval
   ([#98](https://github.com/johkoenig/engineering-guidelines/issues/98))
-
-### Deprecated
-
-### Removed
 
 ### Fixed
 
@@ -97,4 +107,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 [1.0.0]: https://github.com/johkoenig/engineering-guidelines/releases/tag/v1.0.0
 [1.1.0]: https://github.com/johkoenig/engineering-guidelines/releases/tag/v1.1.0
 [1.2.0]: https://github.com/johkoenig/engineering-guidelines/releases/tag/v1.2.0
-[unreleased]: https://github.com/johkoenig/engineering-guidelines/compare/v1.2.0...HEAD
+[1.3.0]: https://github.com/johkoenig/engineering-guidelines/releases/tag/v1.3.0
+[unreleased]: https://github.com/johkoenig/engineering-guidelines/compare/v1.3.0...HEAD
