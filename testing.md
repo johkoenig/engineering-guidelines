@@ -27,3 +27,21 @@
 - **EG-TST-08.** Tests must assert exact expected statuses and content, reject server errors, compare complete resource sets, cover every documented variant,
   and use byte-level comparison for data transfers. Negative controls must demonstrate that wrong statuses, extra resources, and altered bytes fail. Shell
   command substitution must not be used to establish byte identity. (enforced: review)
+- **EG-TST-09.** Before changing product code, tests, or the verification method, classify the failure and identify which layer is wrong. Never weaken a test
+  merely to make a run green. A claimed pre-existing failure requires a comparable base-branch run with the same pinned tooling; environmental claims require
+  equivalent environmental evidence, with unavailable dependencies handled under EG-TST-10. The resulting regression test addresses the classified cause.
+  (enforced: review)
+
+| Failure category                      | Required evidence                                                                                                | Corrective layer                                     |
+|-------------------------------------|----------------------------------------------------------------------------------------------------------------|----------------------------------------------------|
+| Product defect                        | The proposed revision demonstrates behavior that violates the requirement                                        | Product code, with a regression test                 |
+| Test defect                           | The test expectation or fixture contradicts the authoritative requirement                                        | Test or fixture                                      |
+| Harness or methodology defect         | The pinned harness cannot execute or measure the claimed check                                                   | Harness or verification method                       |
+| Pre-existing or environmental failure | A comparable base-branch run with the same pinned tooling reproduces the failure, or a dependency is unavailable | Evidence report and environment, not a weakened test |
+
+- **EG-TST-10.** Unavailable dependencies and skipped or unexecuted checks are reported as not run, with the affected check and reason. Install the pinned
+  dependency when permitted or obtain equivalent evidence from an environment that provides it. Unrelated successful checks never replace missing evidence.
+  (enforced: review)
+
+Example: when `python-docx` is unavailable, mark the affected document checks as not run, install the pinned `python-docx` version when permitted, or obtain
+equivalent evidence from an environment that provides it. A passing Markdown lint run is not equivalent evidence for those document checks.

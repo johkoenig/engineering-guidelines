@@ -33,3 +33,8 @@ Every rule carries a stable ID (`EG-PRV-<NN>`) and an enforcement annotation (`e
   (enforced: review)
 - **EG-PRV-09.** This applies in particular to AI-generated content: when an AI engine creates or formulates bug reports, feature requests, tests, code, or
   documentation, it must use synthetic data only. (enforced: review)
+
+## Diagnostics
+
+- **EG-PRV-10.** Selection and sanitization of operational and project-facing diagnostics follows [EG-COD-08](coding.md#error-handling). The personal-data and
+  synthetic-data rules in this document apply to every selected field. (enforced: review)
