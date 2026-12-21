@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 - EG-REV-13: every confirmed review finding must produce a durable preventive artifact (rule + enforcement mechanism) before the review closes
   ([#73](https://github.com/johkoenig/engineering-guidelines/issues/73))
+- EG-TST-07: changes to routing, authentication, or data-path behavior require real protocol tests against the exact proposed revision before merge
+  ([#74](https://github.com/johkoenig/engineering-guidelines/issues/74))
 
 ### Changed
 
