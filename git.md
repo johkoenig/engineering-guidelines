@@ -60,6 +60,28 @@
   required-approvals ruleset. (enforced: pipeline)
 - **EG-GIT-20.** Every repository has a `.github/CODEOWNERS` file that assigns review ownership for the repository's areas. Enforced by the repo-contract check.
   (enforced: pipeline)
-- **EG-GIT-21.** In AI-assisted coding, the human developer remains the **Author** of the commit. The **AI tool** used is credited as **Co-Author**
-  (`Co-Authored-By: <Tool-Name> <Tool-Email>`) so that the tool attribution with logo is displayed in GitHub. The specific **model** used is stated on its own
-  line in the commit message (`AI: <model>`). (convention)
+- **EG-GIT-21.** The commit message follows the standard structure: headline (`<type>(<scope>): <subject>`), one blank line, body, one blank line, then trailers
+  at the very bottom in standard git trailer format (`Token: Value`, one per line, parsed by `git interpret-trailers`). The commit **Author** is git metadata
+  only and never a line in the message text. **Without AI assistance**, no authorship trailers are added; the message ends after the body. **In AI-assisted
+  coding**, the human developer remains the **Author** (metadata) and the **AI tool** used is credited as **Co-Author** via
+  `Co-Authored-By: <Tool-Name> <Tool-Email>` (tool attribution with logo in GitHub), followed directly by the specific **model** on its own line: `AI: <model>`.
+  Both lines sit at the bottom, after headline and body. (convention)
+
+Example with AI assistance:
+
+```text
+feat(scope): add login endpoint
+
+Body text explaining the change.
+
+Co-Authored-By: Example Tool <tool@example.com>
+AI: example-model-1-0
+```
+
+Example without AI assistance (no trailers):
+
+```text
+feat(scope): add login endpoint
+
+Body text explaining the change.
+```
