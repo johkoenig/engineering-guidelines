@@ -21,6 +21,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Fixed
 
+- Draft and publish PATCHes now preserve the complete release identity, verify read-after-write tag binding, and offer a strictly guarded release-ID recovery
+  for published `untagged-…` placeholders ([#103](https://github.com/johkoenig/engineering-guidelines/issues/103))
+
 ### Security
 
 - Release finalization runs automatically after version rollouts on `main`, using a scoped `RELEASE_TOKEN` only after exact-head CI; draft normalization, exact

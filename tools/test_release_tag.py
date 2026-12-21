@@ -22,6 +22,7 @@ PREVIOUS_COMMIT = "3" * 40
 OTHER_COMMIT = "2" * 40
 ANNOTATED_TAG_SHA = "a" * 40
 TAG = "v1.2.3"
+DETACHED_TAG = "untagged-8ca8586ebb1d5ad62998"
 REPOSITORY = "example/project"
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 NOTES = "### Security\n\n- Automate release finalization.\n"
@@ -50,13 +51,14 @@ def make_release(
     body: str = NOTES,
     tag: str = TAG,
     prerelease: bool = False,
+    name: str | None = None,
 ) -> dict[str, object]:
     """Build a synthetic GitHub release with authoritative default state."""
     return {
         "id": 7,
         "tag_name": tag,
         "target_commitish": target,
-        "name": tag,
+        "name": name if name is not None else tag,
         "body": body,
         "draft": draft,
         "prerelease": prerelease,
@@ -108,6 +110,8 @@ class FakeGitHub:
         self.commit_sha = COMMIT
         self.fail_publish = False
         self.corrupt_final = False
+        self.corrupt_draft_tag = False
+        self.corrupt_publish_tag = False
         self.calls: list[tuple[str, str, dict[str, str] | None]] = []
 
     @property
@@ -165,16 +169,24 @@ class FakeGitHub:
                 "prerelease": fields["prerelease"] == "true",
             }
             return dict(self.release)
+        if endpoint == f"{prefix}/releases/7" and method == "GET":
+            return dict(self.release) if isinstance(self.release, dict) else None
         if endpoint == f"{prefix}/releases/7" and method == "PATCH" and fields is not None:
             if not isinstance(self.release, dict):
                 raise AssertionError("Cannot patch a missing release")
             if fields.get("draft") == "false" and self.fail_publish:
                 raise release_tag.ReleaseError("Synthetic publish failure")
+            if self.release.get("draft") is True and "tag_name" not in fields:
+                self.release["tag_name"] = DETACHED_TAG
             for key, value in fields.items():
                 if key in {"draft", "prerelease"}:
                     self.release[key] = value == "true"
                 else:
                     self.release[key] = value
+            if self.corrupt_draft_tag and fields.get("draft") == "true":
+                self.release["tag_name"] = DETACHED_TAG
+            if self.corrupt_publish_tag and fields.get("draft") == "false":
+                self.release["tag_name"] = DETACHED_TAG
             if fields.get("draft") == "false" and self.corrupt_final:
                 self.release["body"] = "corrupted"
             return dict(self.release)
@@ -441,6 +453,7 @@ class TagAndReleaseTests(unittest.TestCase):
         release_tag.verify_final_release(make_release(draft=False), TAG, COMMIT, NOTES)
         invalid_values = (
             ("tag_name", "v1.2.4"),
+            ("name", "other"),
             ("draft", True),
             ("target_commitish", "main"),
             ("body", "stale"),
@@ -453,6 +466,14 @@ class TagAndReleaseTests(unittest.TestCase):
                     release_tag.verify_final_release(release, TAG, COMMIT, NOTES)
         with self.assertRaises(release_tag.ReleaseError):
             release_tag.verify_final_release(None, TAG, COMMIT, NOTES)
+
+    def test_publish_refuses_a_detached_draft_before_writing(self) -> None:
+        """A placeholder tag blocks publish even if the caller skips prior guards."""
+        detached = make_release(tag=DETACHED_TAG, name=TAG)
+        with patch.object(release_tag, "api_json") as api:
+            with self.assertRaises(release_tag.ReleaseError):
+                release_tag.publish_release(REPOSITORY, detached, TAG, COMMIT, NOTES)
+        api.assert_not_called()
 
 
 class AutomaticReleaseTests(unittest.TestCase):
@@ -467,6 +488,7 @@ class AutomaticReleaseTests(unittest.TestCase):
         token: str | None = "test-token",
         repository: str = REPOSITORY,
         commit: str = COMMIT,
+        release_id: int | None = None,
     ) -> tuple[int, str]:
         """Run the finalize CLI against synthetic state and capture sanitized output."""
         arguments = ["release_tag.py", "finalize", "--repository", repository, "--commit", commit]
@@ -476,6 +498,8 @@ class AutomaticReleaseTests(unittest.TestCase):
                 arguments.extend(["--previous-commit", previous_commit])
         elif tag is not None:
             arguments.extend(["--tag", tag])
+        if release_id is not None:
+            arguments.extend(["--release-id", str(release_id)])
         environment = {"GH_TOKEN": token} if token is not None else {}
         output = io.StringIO()
         with (
@@ -498,6 +522,89 @@ class AutomaticReleaseTests(unittest.TestCase):
         self.assertEqual(NOTES, fake.release["body"])
         self.assertEqual(["PATCH", "POST", "PATCH"], [call[0] for call in fake.writes])
         self.assertEqual({"ref": f"refs/tags/{TAG}", "sha": COMMIT}, fake.writes[1][2])
+        self.assertEqual(
+            {
+                "tag_name": TAG,
+                "target_commitish": COMMIT,
+                "name": TAG,
+                "body": NOTES,
+                "draft": "true",
+                "prerelease": "false",
+            },
+            fake.writes[0][2],
+        )
+        self.assertEqual(
+            {
+                "tag_name": TAG,
+                "target_commitish": COMMIT,
+                "name": TAG,
+                "body": NOTES,
+                "draft": "false",
+                "prerelease": "false",
+            },
+            fake.writes[2][2],
+        )
+
+    def test_draft_tag_drift_stops_before_tag_creation(self) -> None:
+        """A detached draft response blocks every subsequent write."""
+        fake = FakeGitHub(None, make_release(target="main", body="stale"))
+        fake.corrupt_draft_tag = True
+        code, _ = self.run_main(fake)
+        self.assertEqual(1, code)
+        self.assertIsNone(fake.tag_commit)
+        self.assertEqual(["PATCH"], [call[0] for call in fake.writes])
+        self.assertEqual(DETACHED_TAG, fake.release["tag_name"])
+
+    def test_publish_tag_drift_fails_immediately(self) -> None:
+        """A detached publish response fails before the independent read-back."""
+        fake = FakeGitHub(None, make_release())
+        fake.corrupt_publish_tag = True
+        code, output = self.run_main(fake)
+        self.assertEqual(1, code)
+        self.assertIn("tag does not match", output)
+        self.assertEqual(DETACHED_TAG, fake.release["tag_name"])
+
+    def test_release_id_recovery_rebinds_verified_detached_release(self) -> None:
+        """Explicit recovery rebinds only the identified, fully matching release."""
+        fake = FakeGitHub(COMMIT, make_release(tag=DETACHED_TAG, name=TAG, draft=False))
+        code, output = self.run_main(fake, release_id=7)
+        self.assertEqual(0, code, output)
+        self.assertEqual(TAG, fake.release["tag_name"])
+        self.assertIs(False, fake.release["draft"])
+        self.assertEqual(["PATCH"], [call[0] for call in fake.writes])
+        self.assertEqual(TAG, fake.writes[0][2]["tag_name"])
+        self.assertEqual("false", fake.writes[0][2]["draft"])
+
+    def test_release_id_recovery_negative_controls_never_write(self) -> None:
+        """Wrong release state, identity, notes, or tag blocks recovery before PATCH."""
+        releases = (
+            make_release(target=OTHER_COMMIT, tag=DETACHED_TAG, name=TAG, draft=False),
+            make_release(tag=DETACHED_TAG, name="other", draft=False),
+            make_release(body="stale", tag=DETACHED_TAG, name=TAG, draft=False),
+            make_release(tag=DETACHED_TAG, name=TAG, draft=True),
+            make_release(tag="v1.2.4", name=TAG, draft=False),
+            make_release(tag=DETACHED_TAG, name=TAG, draft=False, prerelease=True),
+            make_release(draft=False),
+            None,
+        )
+        for index, release in enumerate(releases):
+            with self.subTest(index=index):
+                fake = FakeGitHub(COMMIT, release)
+                code, _ = self.run_main(fake, release_id=7)
+                self.assertEqual(1, code)
+                self.assertEqual([], fake.writes)
+        fake = FakeGitHub(None, make_release(tag=DETACHED_TAG, name=TAG, draft=False))
+        code, _ = self.run_main(fake, release_id=7)
+        self.assertEqual(1, code)
+        self.assertEqual([], fake.writes)
+
+    def test_release_id_recovery_verifies_repair_response(self) -> None:
+        """A placeholder returned by the repair PATCH fails the recovery."""
+        fake = FakeGitHub(COMMIT, make_release(tag=DETACHED_TAG, name=TAG, draft=False))
+        fake.corrupt_publish_tag = True
+        code, _ = self.run_main(fake, release_id=7)
+        self.assertEqual(1, code)
+        self.assertEqual(["PATCH"], [call[0] for call in fake.writes])
 
     def test_automatic_push_creates_and_publishes_release(self) -> None:
         """A version rollover derives its tag and completes without dispatch inputs."""
@@ -599,6 +706,15 @@ class AutomaticReleaseTests(unittest.TestCase):
     def test_invalid_repository_and_commits_fail_before_api(self) -> None:
         """Repository and commit allowlists are enforced before any request."""
         for kwargs in ({"repository": "invalid"}, {"commit": "main"}, {"previous_commit": "main", "automatic": True}):
+            with self.subTest(kwargs=kwargs):
+                fake = FakeGitHub(None, None)
+                code, _ = self.run_main(fake, **kwargs)
+                self.assertEqual(1, code)
+                self.assertEqual([], fake.calls)
+
+    def test_invalid_release_id_and_automatic_repair_fail_before_api(self) -> None:
+        """Release-ID recovery requires a positive ID and manual dispatch."""
+        for kwargs in ({"release_id": 0}, {"automatic": True, "tag": None, "release_id": 7}):
             with self.subTest(kwargs=kwargs):
                 fake = FakeGitHub(None, None)
                 code, _ = self.run_main(fake, **kwargs)
@@ -759,6 +875,7 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
     def test_inputs_and_event_values_pass_through_environment(self) -> None:
         """Run scripts contain no direct expression interpolation."""
         self.assertIn("RELEASE_TAG: ${{ inputs.tag }}", self.workflow)
+        self.assertIn("RELEASE_ID: ${{ inputs.release_id }}", self.workflow)
         self.assertIn("RELEASE_PREVIOUS_COMMIT: ${{ github.event.before }}", self.workflow)
         self.assertIn("RELEASE_COMMIT: ${{ github.event_name == 'push' && github.sha || inputs.commit }}", self.workflow)
         scripts = re.findall(r"^        run: (?:>-|\|)\n((?:^          .*(?:\n|$))+)", self.workflow, re.MULTILINE)
@@ -767,6 +884,7 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
             self.assertNotIn("${{", script)
         self.assertIn('args+=(--automatic --previous-commit "$RELEASE_PREVIOUS_COMMIT")', self.workflow)
         self.assertIn('args+=(--tag "$RELEASE_TAG")', self.workflow)
+        self.assertIn('args+=(--release-id "$RELEASE_ID")', self.workflow)
 
     def test_ci_runs_release_tool_tests(self) -> None:
         """The main CI workflow executes the release tool unit tests."""
