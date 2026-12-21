@@ -35,6 +35,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Security
 
+- A manually dispatched release workflow validates version metadata and creates or verifies tags on the exact release commit
+  ([#88](https://github.com/johkoenig/engineering-guidelines/issues/88))
+
 ## [1.2.0] - 2026-12-21
 
 ### Added
