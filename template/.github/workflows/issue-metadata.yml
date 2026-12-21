@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
+
+name: Issue metadata
+
+on:
+  issues:
+    types: [opened, edited, labeled, unlabeled, typed, untyped]
+  pull_request:
+    types: [opened, edited, labeled, unlabeled, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: issue and pull request metadata
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af685 # v6.0.1
+        with:
+          persist-credentials: false
+      - name: Validate issue metadata
+        run: python3 tools/check_issue_metadata.py
