@@ -2,6 +2,7 @@
 name: Feature request
 description: Suggest a feature
 labels: [enhancement]
+type: Feature
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

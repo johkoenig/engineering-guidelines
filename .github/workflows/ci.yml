@@ -33,6 +33,8 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
+      - name: Tool contract tests
+        run: python3 -m unittest discover -s tools -p 'test_*.py'
       - name: Install mdformat
         run: pip install mdformat mdformat-gfm
       - name: markdownlint
@@ -52,6 +54,9 @@ jobs:
             grep -q 'SPDX-FileCopyrightText' "$f" || { echo "missing copyright header: $f"; missing=1; }
           done
           exit $missing
+      - name: Branch name check (EG-GIT-12, EG-GIT-13)
+        if: github.event_name == 'pull_request'
+        run: python3 tools/check_branch_name.py "${{ github.head_ref }}"
       - name: AI attribution check (EG-GIT-21)
         if: github.event_name == 'pull_request'
         run: |

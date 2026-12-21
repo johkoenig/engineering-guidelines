@@ -29,6 +29,7 @@ AI-assisted coding is welcome, but the guidelines apply without exception. In pa
 
 ## What to contribute
 
+- Issue metadata follows [EG-GIT-17](git.md#issues-and-pull-requests).
 - Guideline improvements: open an issue first describing the problem the rule solves. Rules should state their rationale and how they are enforced.
 - New guidelines: propose the motivation and the enforcement path in the issue before writing the document.
 

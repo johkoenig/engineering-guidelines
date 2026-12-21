@@ -45,6 +45,9 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af685 # v6.0.1
         with:
           persist-credentials: false
+      - name: Check branch name
+        if: github.event_name == 'pull_request'
+        run: python3 tools/check_branch_name.py "${{ github.head_ref }}"
       # Existence checks: LICENSE (EG-LIC-01), CONTRIBUTING.md (EG-DOC-05),
       # AGENTS.md (EG-STR-06), CODEOWNERS (EG-GIT-23), issue and pull request
       # templates (EG-CI-04), dependabot (EG-DEP-02).

@@ -35,9 +35,11 @@
 - **EG-GIT-10.** Public repositories use pull requests for every change, regardless of the project's version phase. (convention)
 - **EG-GIT-11.** `main` must never be broken: every pull request must pass CI before it is merged. (enforced: pipeline)
 - **EG-GIT-12.** Work branches are named `<prefix>/<issue-number>-<short-description>` or, without an issue, `<prefix>/<short-description>`. The prefix is
-  either the author's initials (for example `ab/42-fix-login-timeout`) or a technical prefix: `fix`, `feat`, `feature`, `release`, `maint`, `dependabot`.
-  Enforced by a branch-name ruleset. (enforced: pipeline)
-- **EG-GIT-13.** Branch names use lowercase kebab-case, enforced by the same ruleset as EG-GIT-12. (enforced: pipeline)
+  either the author's initials (one to four lowercase letters, for example `ab/42-fix-login-timeout`) or a technical prefix: `fix`, `feat`, `feature`,
+  `release`, `maint`, `dependabot`, `chore`, `vibe`. The executable pattern lives in [`tools/check_branch_name.py`](tools/check_branch_name.py); a branch-name
+  ruleset mirroring this rule must use the same prefix set and lowercase kebab-case pattern. (enforced: pipeline)
+- **EG-GIT-13.** Branch names use lowercase kebab-case, enforced by the same executable check as EG-GIT-12 and any mirroring branch-name ruleset. (enforced:
+  pipeline)
 - **EG-GIT-14.** Delete-on-merge is enabled: when a pull request is merged, its branch is deleted automatically. (convention)
 - **EG-GIT-15.** The playground phase ends the moment a repository becomes public: `main` is protected without exception — no direct pushes, no force pushes,
   even before the first release tag. (enforced: pipeline)
@@ -47,19 +49,39 @@
 - **EG-GIT-16.** No pull request without an issue: every pull request references the issue it resolves, for example `Closes #42`. Exceptions are only trivial
   fixes that cannot reasonably be discussed first (typos, link repairs); state the reason in the pull request. Enforced by a pull-request body check in CI.
   (enforced: pipeline)
-- **EG-GIT-17.** Issues and pull requests use the standard label set; every issue and pull request carries at least one type label and, where applicable, one
-  area label: (convention)
+
+- **EG-GIT-17.** Native GitHub issue types and labels are independent metadata layers. Every issue has exactly one native type: `Bug` for unexpected or
+  incorrect behavior, `Feature` for new functionality, or `Task` for a bounded work package such as tests, documentation, an audit, a release, or coordination.
+  Every issue and pull request carries at least one type label and, where applicable, one or more area labels: (enforced: pipeline)
+
   - Type: `bug`, `enhancement`, `documentation`, `question`
   - Area: `dependencies`, `ci`, `ui`, `security`, `testing`, `performance`
   - Status: `duplicate`, `invalid`, `wontfix`
+
+  The two layers have no rigid one-to-one mapping. In particular, `Task` does not imply `documentation`; type and area labels retain their own meaning. Issue
+  templates set the native type and an initial type label only where that choice is unambiguous. The
+  [issue-metadata workflow](.github/workflows/issue-metadata.yml) validates both layers after issue changes without inferring one from the other, and validates
+  pull-request type labels after pull-request changes. Examples:
+
+  - `Bug` + `bug` + `ci`: a reproducible failure in a CI workflow.
+  - `Feature` + `enhancement` + `dependencies`: a new dependency-update capability.
+  - `Task` + `enhancement` + `testing`: contract tests for an existing export feature, which is explicitly not a documentation-only task.
+
+  For an existing issue that has labels but no native type, a maintainer selects the type from the actual work, for example with
+  `gh issue edit 123 --type Task`, and reviews the labels separately. Automation must not guess a native type from labels; this is the backfill path for
+  existing issues.
+
 - **EG-GIT-18.** Update a pull request manually when its base branch advances: merge or rebase per the repository's convention and push. Never rely on automatic
   branch updates. CI must be green after the update. Enforced by the ruleset setting that requires branches to be up to date before merging. (enforced:
   pipeline)
+
 - **EG-GIT-19.** Every pull request requires a human review; the author never approves their own change **if somebody else is available to cross-check it**. In
   single-maintainer repositories, self-approval is permitted. If merges are automated, verify the tooling's permissions first. Enforced by the
   required-approvals ruleset. (enforced: pipeline)
+
 - **EG-GIT-20.** Every repository has a `.github/CODEOWNERS` file that assigns review ownership for the repository's areas. Enforced by the repo-contract check.
   (enforced: pipeline)
+
 - **EG-GIT-21.** The commit message follows the standard structure: headline (`<type>(<scope>): <subject>`), one blank line, body, one blank line, then trailers
   at the very bottom in standard git trailer format (`Token: Value`, one per line, parsed by `git interpret-trailers`). The commit **Author** is git metadata
   only and never a line in the message text. **Without AI assistance**, the human developer is the Author (metadata) and no authorship trailers are added; the

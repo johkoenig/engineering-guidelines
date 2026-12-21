@@ -11,8 +11,8 @@ AI-assisted changes are allowed and follow the same rules as any other change.
 
 - **EG-COD-01.** AI-generated code comments are marked as such and name the engine or LLM that generated them, for example `// AI: <model>` in Java or
   `# AI: <model>` in Python. (enforced: review)
-- **EG-COD-02.** AI-generated commits carry the engine or LLM in the commit message, for example as an `AI: <model>` trailer. The human who operated the AI is
-  always recorded as the author. (enforced: review)
+- **EG-COD-02.** AI-assisted commits identify the engine or LLM in an `AI: <model>` line. Author and Co-Author selection follows
+  [EG-GIT-21](git.md#commit-messages), including both authorship variants allowed there. (enforced: review)
 - **EG-COD-03.** Placeholder content (stubs, `TODO-fill-me`) is never pushed. Exception: TODOs that depend on an upcoming release of a software or library and
   can only be fixed then. (enforced: review)
 - **EG-COD-04.** Before every change, check whether existing code can be consolidated instead of adding new code; a change that simplifies must shrink the
