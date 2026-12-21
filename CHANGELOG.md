@@ -26,6 +26,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   ([#90](https://github.com/johkoenig/engineering-guidelines/issues/90))
 - EG-COD-08 requires pinned-dependency exception verification, narrow catches, and privacy-safe diagnostics; EG-PRV-10 links the privacy rules
   ([#91](https://github.com/johkoenig/engineering-guidelines/issues/91))
+- EG-REV-01 allows visible acceptance comments in single-maintainer repositories when the platform blocks self-approval
+  ([#98](https://github.com/johkoenig/engineering-guidelines/issues/98))
 
 ### Deprecated
 

@@ -9,8 +9,11 @@ Every rule carries a stable ID (`EG-REV-<NN>`) and an enforcement annotation (`e
 
 ## Scope
 
-- **EG-REV-01.** Every pull request receives at least one human review before merge (EG-CI-05, EG-GIT-19). This document defines what that review checks.
-  (enforced: review)
+- **EG-REV-01.** Every pull request receives at least one human review before merge (EG-CI-05, EG-GIT-19). This document defines what that review checks. In a
+  single-maintainer repository where no other contributor is available to cross-check the change, the owner's functional acceptance may be documented as a
+  visible pull request comment if the platform prevents the author from submitting an approving review. The comment must record the owner's standing
+  instruction, the checked issue acceptance criteria, each review gate judged not applicable with its reason, and the CI status for the exact head SHA. Team
+  repositories and changes with an available cross-checker still require a separate human approving review. (enforced: review)
 - **EG-REV-02.** The review is anchored in the linked issue: the change must fulfill the issue's acceptance criteria, nothing more, nothing less (EG-GIT-16).
   (enforced: review)
 - **EG-REV-03.** The review checks the change, not the person: comments are factual, actionable, and about the code. (convention)
