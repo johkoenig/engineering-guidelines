@@ -247,6 +247,18 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
             self.assertRegex(action_ref, r"@[0-9a-f]{40}$")
         self.assertIn("python3 tools/release_tag.py", workflow)
 
+    def test_dispatch_inputs_are_passed_through_environment(self) -> None:
+        """Dispatch values reach the shell only through quoted environment variables."""
+        workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "release-tag.yml").read_text(encoding="utf-8")
+        self.assertIn("          RELEASE_REPOSITORY: ${{ github.repository }}", workflow)
+        self.assertIn("          RELEASE_TAG: ${{ inputs.tag }}", workflow)
+        self.assertIn("          RELEASE_COMMIT: ${{ inputs.commit }}", workflow)
+        run_script = workflow.split("        run: >-\n", 1)[1]
+        self.assertNotIn("${{", run_script)
+        self.assertIn('--repository "$RELEASE_REPOSITORY"', run_script)
+        self.assertIn('--tag "$RELEASE_TAG"', run_script)
+        self.assertIn('--commit "$RELEASE_COMMIT"', run_script)
+
     def test_ci_runs_release_tool_tests(self) -> None:
         """The main CI workflow executes the release tool unit tests."""
         workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")

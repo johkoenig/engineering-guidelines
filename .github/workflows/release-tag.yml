@@ -39,8 +39,11 @@ jobs:
       - name: Validate metadata and create or verify the release tag
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_COMMIT: ${{ inputs.commit }}
         run: >-
           python3 tools/release_tag.py
-          --repository "${{ github.repository }}"
-          --tag "${{ inputs.tag }}"
-          --commit "${{ inputs.commit }}"
+          --repository "$RELEASE_REPOSITORY"
+          --tag "$RELEASE_TAG"
+          --commit "$RELEASE_COMMIT"
