@@ -19,14 +19,30 @@ Both tracks always reference the pinned version of this repository, so there are
 
 ## Versioning
 
-- This repository is versioned with SemVer git tags (`vX.Y.Z`) per the release flow in [Git conventions](git.md); the first public release is `v1.0.0`. This tag
-  is the single version of everything in the repository.
+- This repository is versioned with SemVer git tags (`vX.Y.Z`) per [Git conventions](git.md#semantic-versioning) and the operational
+  [Release tagging](#release-tagging) flow. This tag is the single version of everything in the repository.
 - The plugin mirrors the repository version: `plugin.json` `version` always equals the current repo tag and is bumped in the same release. It ships both skills
   (`apply-guidelines`, `orchestrate-dev-stream`).
 - Skills carry no own version: a skill inherits the version of the plugin and repository it ships in. The `SKILL.md` frontmatter therefore contains only `name`
   and `description`.
 - Consuming projects pin the guidelines version they apply (`.guidelines-version` file, or a note in `AGENTS.md`); bumping it is a normal pull request. The
   skills reference the pinned repository version and never embed rule text — the Markdown documents are the single source of truth.
+
+## Release tagging
+
+The [Release tag workflow](.github/workflows/release-tag.yml) is the only automation that creates release tags. It runs only through manual `workflow_dispatch`;
+ordinary pushes and pull requests cannot trigger it. The workflow reads its automation from the dispatch revision but reads all release metadata at the exact
+input commit through the GitHub API.
+
+1. Merge the release commit that contains matching `.guidelines-version` (`vX.Y.Z`), plugin `version` (`X.Y.Z`), and exactly one `CHANGELOG.md` heading
+   `## [X.Y.Z] - YYYY-MM-DD`. SemVer pre-release and build suffixes are supported when all values match.
+1. Create a draft GitHub release for the same tag, targeting the full 40-character lowercase release commit SHA. The draft makes the release available without
+   creating its tag prematurely.
+1. Manually dispatch **Release tag** with the same tag and commit inputs. The workflow validates the commit and all metadata before writing. It creates a
+   missing lightweight tag directly on that commit and then verifies both tag and release. An existing correct lightweight or annotated tag is accepted;
+   conflicting tags, targets, or metadata and missing releases fail closed without creating a tag.
+1. Review the workflow run and publish the draft release manually. Re-running after publication is idempotent. Draft releases must still target the exact
+   commit; published releases are verified through the tag identity.
 
 ## Re-applying rule changes
 
@@ -44,4 +60,5 @@ existing project.
 1. `template/` structure — done
 1. `plugins/engineering-guidelines/` agent plugin with the skills `apply-guidelines` and `orchestrate-dev-stream` — done
 1. Pilot the skill read-only on the reference projects `PickTheBest` and `mistralai-workflows` — open
-1. Tag this repository `v1.0.0` and wire the re-apply mechanism — open
+1. Tag this repository `v1.0.0` — done
+1. Wire the re-apply mechanism — open
