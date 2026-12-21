@@ -62,12 +62,21 @@
   (enforced: pipeline)
 - **EG-GIT-21.** The commit message follows the standard structure: headline (`<type>(<scope>): <subject>`), one blank line, body, one blank line, then trailers
   at the very bottom in standard git trailer format (`Token: Value`, one per line, parsed by `git interpret-trailers`). The commit **Author** is git metadata
-  only and never a line in the message text. **Without AI assistance**, no authorship trailers are added; the message ends after the body. **In AI-assisted
-  coding**, the human developer remains the **Author** (metadata) and the **AI tool** used is credited as **Co-Author** via
-  `Co-Authored-By: <Tool-Name> <Tool-Email>` (tool attribution with logo in GitHub), followed directly by the specific **model** on its own line: `AI: <model>`.
-  Both lines sit at the bottom, after headline and body. (convention)
+  only and never a line in the message text. **Without AI assistance**, the human developer is the Author (metadata) and no authorship trailers are added; the
+  message ends after the body. **With AI assistance**, both authorship variants are allowed and both name the same two parties: either the human developer is
+  the **Author** (metadata) and the **AI tool** is the **Co-Author**, or the **AI tool** is the Author (metadata) and the human developer is the **Co-Author**.
+  The Co-Author is credited via `Co-Authored-By: <Name> <Email>`, followed directly by the specific **model** on its own line: `AI: <model>`. Both lines sit at
+  the bottom, after headline and body. (convention)
 
-Example with AI assistance:
+Example without AI assistance (Author metadata: `Example Developer <dev@example.com>`, no trailers):
+
+```text
+feat(scope): add login endpoint
+
+Body text explaining the change.
+```
+
+Example with AI assistance, human developer as Author (Author metadata: `Example Developer <dev@example.com>`):
 
 ```text
 feat(scope): add login endpoint
@@ -78,10 +87,13 @@ Co-Authored-By: Example Tool <tool@example.com>
 AI: example-model-1-0
 ```
 
-Example without AI assistance (no trailers):
+Example with AI assistance, AI tool as Author (Author metadata: `Example Tool <tool@example.com>`):
 
 ```text
 feat(scope): add login endpoint
 
 Body text explaining the change.
+
+Co-Authored-By: Example Developer <dev@example.com>
+AI: example-model-1-0
 ```

@@ -22,8 +22,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
-- EG-GIT-21 now pins the commit message structure: the author is git metadata only, never a message line; attribution trailers (`Co-Authored-By`, `AI: <model>`)
-  sit at the bottom after headline and body; without AI assistance no trailers are added ([#77](https://github.com/johkoenig/engineering-guidelines/issues/77))
+- EG-GIT-21 pins the commit message structure and allows both AI authorship variants: the author is git metadata only, never a message line; with AI assistance
+  either the human developer or the AI tool is the Author and the other party is the Co-Author, with the `AI: <model>` line mandatory in both variants; without
+  AI assistance no trailers are added ([#77](https://github.com/johkoenig/engineering-guidelines/issues/77),
+  [#79](https://github.com/johkoenig/engineering-guidelines/issues/79))
 
 ### Deprecated
 

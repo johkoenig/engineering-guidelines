@@ -24,8 +24,7 @@ the repository owner. Once the first release is tagged, all changes go through p
 
 AI-assisted coding is welcome, but the guidelines apply without exception. In particular:
 
-- AI-generated commits carry an `AI: <model>` trailer in the commit message.
-- The human who operated the AI is recorded as the author.
+- Commit authorship with AI assistance follows [EG-GIT-21](git.md#commit-messages).
 - No placeholder content (stubs, `TODO-fill-me`).
 
 ## What to contribute
