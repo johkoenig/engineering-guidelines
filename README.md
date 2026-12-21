@@ -10,8 +10,26 @@ with them.
 ## Rule IDs and enforcement
 
 Every rule carries a stable ID (`EG-<AREA>-<NN>`, for example `EG-COD-06`) and an enforcement annotation (`enforced: pipeline` | `enforced: linter` |
-`enforced: pre-commit` | `enforced: review` | `convention`). Before the first release (`v1.0.0`), IDs may be renumbered freely; from `v1.0.0` on, IDs are never
-renumbered and deleted IDs are never reused.
+`enforced: pre-commit` | `enforced: review` | `convention`). From `v1.0.0` onward, IDs are never renumbered and deleted IDs are never reused.
+
+## Repository status
+
+This README is the authoritative location for the private 0.x playground exception. During that phase, direct pushes to `main` are allowed and the pull-request,
+issue, and human-review requirements do not yet apply. The exception ends automatically at the first stable release or when the repository becomes public,
+whichever happens first.
+
+This repository is public and has stable releases, so the exception has expired here. Public repositories follow the [Git conventions](git.md#branching) and the
+[contribution ground rules](CONTRIBUTING.md#ground-rules).
+
+## Rule conflict resolution
+
+Rule conflicts must not be resolved silently through individual interpretation. Open an issue that records the conflicting rules, available options, and
+affected enforcement artifacts. While the conflict is escalated, apply higher-priority instructions; obtain the owner's decision when the hierarchy does not
+resolve it.
+
+The resolving issue or pull request must identify the decision and authoritative rule. Update all affected documents, examples, templates, and checks in the
+same change. [#84](https://github.com/johkoenig/engineering-guidelines/issues/84) records the conflict between EG-COD-02 and EG-GIT-21 and selects EG-GIT-21 as
+authoritative for commit structure and attribution.
 
 ## Contents
 
