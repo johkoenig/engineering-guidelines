@@ -35,13 +35,18 @@ stream moving through the states below without waiting for the user to push it f
 1. **Implement.** Hand the issue to a code session (Vibe Code CLI or similar). The issue text is the complete work order; the code session works from the issue,
    not from chat context.
 1. **Cross-check.** Independently verify the result:
-   - Read the PR/diff and check it against every acceptance criterion.
+   - Run the applicable repository-wide gates with pinned tooling before every push (EG-CI-07).
+   - After every push, verify that required runs exist for the exact head SHA; missing or stale runs are not successful evidence.
+   - Classify failures and their evidence under EG-TST-09 and EG-TST-10 before changing product code, tests, or the verification method. List every not-run check.
+   - Read the PR/diff against every acceptance criterion. After iterative fixes, inspect the final diff again, including discarded approaches (EG-REV-14).
    - Run a live test in a real environment where possible (deploy the branch, exercise the feature, compare results, e.g. checksums for binary data).
    - Run negative tests (missing/invalid input must fail cleanly).
    - Record findings as PR comments; blockers go back to the code session with the exact reproduction.
-1. **Update.** Document decisions and test results in the issue and PR.
-1. **Merge.** Merge once the cross-check is green and required reviews are in.
-1. **Security screening.** Before a release, run a full security review of the changed surface. Block the release on findings.
+1. **Update.** Document decisions and test results in the issue and PR with the exact head SHA, non-sensitive run links, and not-run or skipped checks. Diagnostics
+   follow EG-COD-08.
+1. **Merge.** Merge only once the cross-check is green for the exact head SHA and required reviews are in. Record the merge commit, verify the `main` pipeline on
+   that exact commit, and record non-sensitive run links at the authoritative issue (EG-CI-08).
+1. **Post-merge screening.** Follow [EG-SEC-13](../../../../security.md#post-merge-screening) for the changed surface; green CI is not a substitute.
 1. **Close.** Confirm the issue is closed, report the final state to the user.
 
 ## Live-test procedure (when a deployment target exists)

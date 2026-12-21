@@ -34,8 +34,21 @@ AI-assisted changes are allowed and follow the same rules as any other change.
 
 ## Error handling
 
-- **EG-COD-08.** Exceptions are never swallowed: empty `catch` blocks are forbidden. Log with the full stack trace, then rethrow or wrap in a domain-specific
-  exception. (enforced: linter)
+- **EG-COD-08.** Exceptions are never swallowed: empty `catch` blocks are forbidden. Before catching a dependency exception, verify its class, namespace,
+  inheritance, and meaning against the actual implementation of the pinned dependency version, not assumptions or documentation alone. Catch narrowly at the
+  relevant trust boundary; broad catches must not hide unexpected programming errors. Rethrow or wrap in a domain-specific exception where appropriate.
+  (enforced: linter)
+  - Full stack traces are permitted only in access-controlled operational logs when necessary for diagnosis and permitted by the data classification. Issues,
+    pull requests, commits, shared verification reports, and other project artifacts use structured field selection and synthetic data; raw logs, request data,
+    cookies, secrets, and unredacted stack traces are forbidden.
+  - Dependency example: after verifying `example-client==1.2.3`, catch `example_client.errors.TimeoutError` at the client boundary and wrap it in
+    `DeliveryError`; do not catch `Exception` around the whole use case.
+  - Diagnostics example: an access-controlled operational log may contain the full `TimeoutError` stack; the shared report contains only `check`, `status`,
+    `error_type`, and a synthetic `revision` field.
+
+Linter guidance rejects empty catches and flags broad catches where detectable. Reviewers verify the pinned dependency implementation and diagnostic field
+selection because those checks require context that a catch-pattern linter cannot prove.
+
 - **EG-COD-09.** Configuration is validated at startup (fail fast): missing or invalid values abort the start with a clear error message instead of failing
   later at runtime. (enforced: review)
 
