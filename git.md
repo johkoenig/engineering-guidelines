@@ -41,8 +41,8 @@
 - **EG-GIT-13.** Branch names use lowercase kebab-case, enforced by the same executable check as EG-GIT-12 and any mirroring branch-name ruleset. (enforced:
   pipeline)
 - **EG-GIT-14.** Delete-on-merge is enabled: when a pull request is merged, its branch is deleted automatically. (convention)
-- **EG-GIT-15.** The playground phase ends the moment a repository becomes public: `main` is protected without exception — no direct pushes, no force pushes,
-  even before the first release tag. (enforced: pipeline)
+- **EG-GIT-15.** In public repositories, `main` is protected without exception — no direct pushes and no force pushes, regardless of the project's version
+  phase. (enforced: pipeline)
 
 ## Issues and pull requests
 

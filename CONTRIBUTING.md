@@ -8,8 +8,7 @@ Thanks for your interest in improving these guidelines.
 
 ## Project status
 
-This repository is pre-release (no version tag yet). Per Semantic Versioning it is treated as a playground: direct pushes to `main` are currently permitted for
-the repository owner. Once the first release is tagged, all changes go through pull requests only.
+The authoritative project-status policy is in [Repository status](README.md#repository-status).
 
 ## Ground rules
 
@@ -19,6 +18,7 @@ the repository owner. Once the first release is tagged, all changes go through p
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/) with a mandatory scope, for example `docs(git): clarify branch naming`. Subjects
   are in English, imperative mood, max. 72 characters.
 - Every pull request requires green CI and at least one human review before merge.
+- Rule conflicts follow the [rule-conflict resolution policy](README.md#rule-conflict-resolution).
 
 ## AI-assisted contributions
 
