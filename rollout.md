@@ -50,12 +50,17 @@ token setup below, merging a release pull request is the only regular human step
    other SemVer tag.
 1. Before any write, the finalize step verifies the exact commit, all metadata, release notes, and existing tag/release state. Conflicting tags, targets, or
    metadata fail closed. It then creates or normalizes the draft to the full commit SHA and authoritative changelog notes, creates a missing lightweight tag on
-   that exact commit, publishes the release, and verifies tag identity, target, notes, publication state, and prerelease flag.
+   that exact commit, publishes the release, and verifies tag identity, target, notes, publication state, and prerelease flag. Every create or PATCH sends the
+   complete authoritative identity, including `tag_name`; the response is verified before any subsequent write so a detached `untagged-…` draft cannot proceed.
 1. Re-running is idempotent and resumes partial finalization without duplicating a correct tag. A healthy published release requires no further writes; an
    unhealthy published state fails for review instead of being overwritten implicitly.
 
 For a release merged before this automation was installed, dispatch **Release tag** once with its explicit tag and full 40-character lowercase commit SHA. This
 recovery path normalizes an existing draft and completes the same guards and health checks. Later releases use only the automatic push trigger.
+
+If an earlier run published a release with an `untagged-…` placeholder, repeat the recovery dispatch with the same tag and commit plus the numeric `release_id`.
+This exceptional path rebinds only that identified published release after verifying its placeholder tag, exact name, target, changelog notes, prerelease flag,
+and existing exact tag. Missing, ambiguous, or mismatched state fails without a write; a healthy release already attached to the requested tag is not modified.
 
 ## Re-applying rule changes
 

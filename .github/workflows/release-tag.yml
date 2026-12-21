@@ -21,6 +21,10 @@ on:
         description: Full 40-character lowercase recovery release commit SHA
         required: true
         type: string
+      release_id:
+        description: Numeric release ID only to rebind a published untagged placeholder after strict verification
+        required: false
+        type: string
 
 concurrency:
   group: release-tag-${{ github.repository }}
@@ -59,6 +63,7 @@ jobs:
           RELEASE_REPOSITORY: ${{ github.repository }}
           RELEASE_COMMIT: ${{ github.event_name == 'push' && github.sha || inputs.commit }}
           RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_ID: ${{ inputs.release_id }}
           RELEASE_PREVIOUS_COMMIT: ${{ github.event.before }}
           RELEASE_AUTOMATIC: ${{ github.event_name == 'push' }}
         run: |
@@ -67,5 +72,8 @@ jobs:
             args+=(--automatic --previous-commit "$RELEASE_PREVIOUS_COMMIT")
           else
             args+=(--tag "$RELEASE_TAG")
+            if [ -n "$RELEASE_ID" ]; then
+              args+=(--release-id "$RELEASE_ID")
+            fi
           fi
           python3 tools/release_tag.py finalize "${args[@]}"

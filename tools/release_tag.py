@@ -26,6 +26,7 @@ SEMVER_PATTERN = (
     rf"(?:\+{BUILD_IDENTIFIER}(?:\.{BUILD_IDENTIFIER})*)?"
 )
 TAG_PATTERN = re.compile(rf"v({SEMVER_PATTERN})")
+UNTAGGED_TAG_PATTERN = re.compile(r"untagged-[0-9a-f]{20}")
 VERSION_PARTS_PATTERN = re.compile(
     rf"^(?P<major>{NUMERIC_IDENTIFIER})\.(?P<minor>{NUMERIC_IDENTIFIER})\.(?P<patch>{NUMERIC_IDENTIFIER})"
     rf"(?:-(?P<prerelease>{PRERELEASE_IDENTIFIER}(?:\.{PRERELEASE_IDENTIFIER})*))?"
@@ -285,47 +286,29 @@ def create_tag(repository: str, tag: str, commit: str) -> None:
     )
 
 
-def create_or_update_draft(repository: str, tag: str, commit: str, notes: str, release: object) -> dict[str, object]:
-    """Create a draft or normalize an existing draft to the authoritative release state."""
+def release_fields(tag: str, commit: str, notes: str, draft: bool) -> dict[str, str]:
+    """Build a complete authoritative release PATCH or create payload."""
     version = parse_tag(tag)
-    fields = {
+    return {
+        "tag_name": tag,
         "target_commitish": commit,
         "name": tag,
         "body": notes,
-        "draft": "true",
+        "draft": "true" if draft else "false",
         "prerelease": "true" if version_is_prerelease(version) else "false",
     }
-    if release is None:
-        response = api_json(
-            f"repos/{repository}/releases",
-            method="POST",
-            fields={"tag_name": tag, **fields},
-        )
-    else:
-        if not isinstance(release, dict) or not isinstance(release.get("id"), int):
-            raise ReleaseError("GitHub draft release has an invalid response")
-        response = api_json(f"repos/{repository}/releases/{release['id']}", method="PATCH", fields=fields)
-    if not isinstance(response, dict) or not isinstance(response.get("id"), int):
-        raise ReleaseError("GitHub draft release could not be created or normalized")
-    return response
 
 
-def publish_release(repository: str, release: dict[str, object]) -> None:
-    """Publish a normalized draft release by its numeric release ID."""
-    release_id = release.get("id")
-    if not isinstance(release_id, int):
-        raise ReleaseError("GitHub draft release has no valid ID")
-    api_json(f"repos/{repository}/releases/{release_id}", method="PATCH", fields={"draft": "false"})
-
-
-def verify_final_release(release: object, tag: str, commit: str, notes: str) -> None:
-    """Verify published release identity, exact target, notes, and prerelease flag."""
+def verify_release_state(release: object, tag: str, commit: str, notes: str, expected_draft: bool) -> None:
+    """Verify every authoritative release field after a write or read-back."""
     if not isinstance(release, dict):
-        raise ReleaseError("GitHub release is missing after finalization")
+        raise ReleaseError("GitHub release response is missing or invalid")
     if release.get("tag_name") != tag:
         raise ReleaseError("GitHub release tag does not match the requested tag")
-    if release.get("draft") is not False:
-        raise ReleaseError("GitHub release is still a draft after finalization")
+    if release.get("name") != tag:
+        raise ReleaseError("GitHub release name does not match the requested tag")
+    if release.get("draft") is not expected_draft:
+        raise ReleaseError("GitHub release draft state does not match the requested state")
     if release.get("target_commitish") != commit:
         raise ReleaseError("GitHub release does not target the exact release commit")
     if release.get("body") != notes:
@@ -335,12 +318,88 @@ def verify_final_release(release: object, tag: str, commit: str, notes: str) -> 
         raise ReleaseError("GitHub release prerelease flag does not match the version")
 
 
+def create_or_update_draft(repository: str, tag: str, commit: str, notes: str, release: object) -> dict[str, object]:
+    """Create or normalize a draft and verify its tag before any subsequent write."""
+    fields = release_fields(tag, commit, notes, draft=True)
+    if release is None:
+        response = api_json(f"repos/{repository}/releases", method="POST", fields=fields)
+    else:
+        if not isinstance(release, dict) or not isinstance(release.get("id"), int):
+            raise ReleaseError("GitHub draft release has an invalid response")
+        response = api_json(f"repos/{repository}/releases/{release['id']}", method="PATCH", fields=fields)
+    if not isinstance(response, dict) or not isinstance(response.get("id"), int):
+        raise ReleaseError("GitHub draft release could not be created or normalized")
+    verify_release_state(response, tag, commit, notes, expected_draft=True)
+    return response
+
+
+def publish_release(repository: str, release: dict[str, object], tag: str, commit: str, notes: str) -> None:
+    """Publish only a verified attached draft and verify the returned identity."""
+    verify_release_state(release, tag, commit, notes, expected_draft=True)
+    release_id = release.get("id")
+    if not isinstance(release_id, int):
+        raise ReleaseError("GitHub draft release has no valid ID")
+    response = api_json(
+        f"repos/{repository}/releases/{release_id}",
+        method="PATCH",
+        fields=release_fields(tag, commit, notes, draft=False),
+    )
+    if not isinstance(response, dict) or not isinstance(response.get("id"), int):
+        raise ReleaseError("GitHub release could not be published")
+    verify_release_state(response, tag, commit, notes, expected_draft=False)
+
+
+def verify_final_release(release: object, tag: str, commit: str, notes: str) -> None:
+    """Verify published release identity, exact target, notes, and prerelease flag."""
+    if not isinstance(release, dict):
+        raise ReleaseError("GitHub release is missing after finalization")
+    verify_release_state(release, tag, commit, notes, expected_draft=False)
+
+
+def repair_detached_release(repository: str, release_id: int, tag: str, commit: str, notes: str) -> None:
+    """Rebind one explicitly identified published placeholder release after strict guards."""
+    if resolve_tag_commit(repository, tag) != commit:
+        raise ReleaseError("Release-ID recovery requires the exact existing tag")
+    if get_release(repository, tag) is not None:
+        raise ReleaseError("Release-ID recovery requires no release attached to the requested tag")
+    release = api_json(f"repos/{repository}/releases/{release_id}")
+    if not isinstance(release, dict) or release.get("id") != release_id:
+        raise ReleaseError("Recovery release ID could not be verified")
+    if release.get("draft") is not False:
+        raise ReleaseError("Release-ID recovery requires a published detached release")
+    detached_tag = release.get("tag_name")
+    if not isinstance(detached_tag, str) or not UNTAGGED_TAG_PATTERN.fullmatch(detached_tag):
+        raise ReleaseError("Release-ID recovery requires an untagged placeholder")
+    if release.get("name") != tag:
+        raise ReleaseError("Detached release name does not match the requested tag")
+    if release.get("target_commitish") != commit:
+        raise ReleaseError("Detached release does not target the exact release commit")
+    if release.get("body") != notes:
+        raise ReleaseError("Detached release notes do not match the changelog")
+    expected_prerelease = version_is_prerelease(parse_tag(tag))
+    if bool(release.get("prerelease")) != expected_prerelease:
+        raise ReleaseError("Detached release prerelease flag does not match the version")
+
+    response = api_json(
+        f"repos/{repository}/releases/{release_id}",
+        method="PATCH",
+        fields=release_fields(tag, commit, notes, draft=False),
+    )
+    if not isinstance(response, dict) or not isinstance(response.get("id"), int):
+        raise ReleaseError("Detached release could not be rebound")
+    verify_final_release(response, tag, commit, notes)
+    if resolve_tag_commit(repository, tag) != commit:
+        raise ReleaseError("Final tag verification failed")
+    verify_final_release(get_release(repository, tag), tag, commit, notes)
+
+
 def run_automatic_release(
     repository: str,
     tag: str | None,
     commit: str,
     previous_commit: str | None,
     automatic: bool,
+    release_id: int | None = None,
 ) -> str | None:
     """Guard, normalize, tag, publish, and verify one exact-commit release."""
     if not REPOSITORY_PATTERN.fullmatch(repository):
@@ -349,6 +408,10 @@ def run_automatic_release(
         raise ReleaseError("Commit must be a full 40-character lowercase SHA")
     if automatic and not previous_commit:
         raise ReleaseError("Automatic finalization requires the previous main commit")
+    if automatic and release_id is not None:
+        raise ReleaseError("Release-ID recovery is only available for manual recovery")
+    if release_id is not None and (type(release_id) is not int or release_id <= 0):
+        raise ReleaseError("Release ID must be a positive integer")
     if not automatic and not tag:
         raise ReleaseError("Recovery finalization requires an explicit tag")
     if previous_commit and not COMMIT_PATTERN.fullmatch(previous_commit):
@@ -383,6 +446,10 @@ def run_automatic_release(
         raise ReleaseError("GitHub release has an invalid response")
     validate_tag_precedence(repository, tag, version)
 
+    if release_id is not None:
+        repair_detached_release(repository, release_id, tag, commit, notes)
+        return tag
+
     if isinstance(release, dict) and release.get("draft") is False:
         if existing_commit is None:
             raise ReleaseError("Published release exists but its tag is missing")
@@ -394,7 +461,7 @@ def run_automatic_release(
         create_tag(repository, tag, commit)
     if resolve_tag_commit(repository, tag) != commit:
         raise ReleaseError("Release tag could not be verified at the exact release commit")
-    publish_release(repository, draft)
+    publish_release(repository, draft, tag, commit, notes)
     if resolve_tag_commit(repository, tag) != commit:
         raise ReleaseError("Final tag verification failed")
     verify_final_release(get_release(repository, tag), tag, commit, notes)
@@ -449,6 +516,7 @@ def main() -> int:
     finalize_parser.add_argument("--commit", required=True)
     finalize_parser.add_argument("--tag")
     finalize_parser.add_argument("--previous-commit")
+    finalize_parser.add_argument("--release-id", type=int)
     finalize_parser.add_argument("--automatic", action="store_true")
     arguments = parser.parse_args()
     try:
@@ -463,6 +531,7 @@ def main() -> int:
             arguments.commit,
             arguments.previous_commit,
             arguments.automatic,
+            arguments.release_id,
         )
         if tag is None:
             print("No release version rollover; skipping finalization.")
