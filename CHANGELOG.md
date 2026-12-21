@@ -13,12 +13,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
-### Changed
-
 - README is the authoritative source for repository-status and stable rule-ID policies; stale contributor status is removed
   ([#86](https://github.com/johkoenig/engineering-guidelines/issues/86))
 - The README defines rule-conflict escalation, owner decisions, and synchronized updates across enforcement artifacts
   ([#87](https://github.com/johkoenig/engineering-guidelines/issues/87))
+
+### Changed
 
 ### Deprecated
 
