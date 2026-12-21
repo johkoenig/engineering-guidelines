@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "johkoenig.engineering-guidelines",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Workflow skills for the johkoenig/engineering-guidelines golden master: apply-guidelines audits a repository against the guidelines and creates issues for violations; orchestrate-dev-stream orchestrates an end-to-end development stream from idea to released state.",
   "author": "johkoenig",
   "homepage": "https://github.com/johkoenig/engineering-guidelines",
