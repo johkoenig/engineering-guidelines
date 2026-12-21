@@ -17,13 +17,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   ([#86](https://github.com/johkoenig/engineering-guidelines/issues/86))
 - The README defines rule-conflict escalation, owner decisions, and synchronized updates across enforcement artifacts
   ([#87](https://github.com/johkoenig/engineering-guidelines/issues/87))
+
+### Changed
+
 - EG-CI-07, EG-CI-08, and EG-REV-14 require exact-revision CI evidence, post-merge verification, and final-diff review
   ([#89](https://github.com/johkoenig/engineering-guidelines/issues/89))
 - EG-TST-09 and EG-TST-10 require failure classification and visible not-run evidence for unavailable dependencies
   ([#90](https://github.com/johkoenig/engineering-guidelines/issues/90))
-
-### Changed
-
 - EG-COD-08 requires pinned-dependency exception verification, narrow catches, and privacy-safe diagnostics; EG-PRV-10 links the privacy rules
   ([#91](https://github.com/johkoenig/engineering-guidelines/issues/91))
 
