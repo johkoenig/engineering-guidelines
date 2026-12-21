@@ -1,16 +1,18 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Validate release metadata and create or verify an exact-commit Git tag."""
+"""Finalize validated releases on an exact commit with idempotent health checks."""
 
 import argparse
 import base64
 import binascii
 from datetime import date
 import json
+import os
 import re
 import subprocess
 import sys
+import time
 from urllib.parse import quote
 
 COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}")
@@ -24,6 +26,18 @@ SEMVER_PATTERN = (
     rf"(?:\+{BUILD_IDENTIFIER}(?:\.{BUILD_IDENTIFIER})*)?"
 )
 TAG_PATTERN = re.compile(rf"v({SEMVER_PATTERN})")
+VERSION_PARTS_PATTERN = re.compile(
+    rf"^(?P<major>{NUMERIC_IDENTIFIER})\.(?P<minor>{NUMERIC_IDENTIFIER})\.(?P<patch>{NUMERIC_IDENTIFIER})"
+    rf"(?:-(?P<prerelease>{PRERELEASE_IDENTIFIER}(?:\.{PRERELEASE_IDENTIFIER})*))?"
+    rf"(?:\+{BUILD_IDENTIFIER}(?:\.{BUILD_IDENTIFIER})*)?$"
+)
+CI_CHECK_NAME = "markdown lint, format, headers, AI attribution"
+CI_TIMEOUT_SECONDS = 600
+CI_POLL_SECONDS = 10
+API_TIMEOUT_SECONDS = 30
+MAX_API_PAGES = 100
+MAX_CONTENT_CHARS = 1_400_000
+MAX_VERSION_CHARS = 128
 
 
 class ReleaseError(Exception):
@@ -32,10 +46,72 @@ class ReleaseError(Exception):
 
 def parse_tag(tag: str) -> str:
     """Return the SemVer version from a valid v-prefixed release tag."""
+    if len(tag) > MAX_VERSION_CHARS:
+        raise ReleaseError("Tag exceeds the release input size limit")
     match = TAG_PATTERN.fullmatch(tag)
     if not match:
         raise ReleaseError("Tag must be a full SemVer version prefixed with v")
     return match.group(1)
+
+
+def parse_version_parts(version: str) -> tuple[int, int, int, tuple[str, ...] | None]:
+    """Parse a validated SemVer version into precedence-relevant components."""
+    if len(version) > MAX_VERSION_CHARS:
+        raise ReleaseError("Version exceeds the release input size limit")
+    match = VERSION_PARTS_PATTERN.fullmatch(version)
+    if not match:
+        raise ReleaseError("Invalid SemVer version")
+    prerelease = match.group("prerelease")
+    return (
+        int(match.group("major")),
+        int(match.group("minor")),
+        int(match.group("patch")),
+        tuple(prerelease.split(".")) if prerelease is not None else None,
+    )
+
+
+def compare_prerelease(left: tuple[str, ...], right: tuple[str, ...]) -> int:
+    """Compare two SemVer prerelease identifier sequences."""
+    for left_identifier, right_identifier in zip(left, right):
+        if left_identifier == right_identifier:
+            continue
+        left_numeric = left_identifier.isdigit()
+        right_numeric = right_identifier.isdigit()
+        if left_numeric and right_numeric:
+            return -1 if int(left_identifier) < int(right_identifier) else 1
+        if left_numeric != right_numeric:
+            return -1 if left_numeric else 1
+        return -1 if left_identifier < right_identifier else 1
+    if len(left) == len(right):
+        return 0
+    return -1 if len(left) < len(right) else 1
+
+
+def compare_versions(left: str, right: str) -> int:
+    """Compare two SemVer versions by SemVer precedence, ignoring build metadata."""
+    left_major, left_minor, left_patch, left_prerelease = parse_version_parts(left)
+    right_major, right_minor, right_patch, right_prerelease = parse_version_parts(right)
+    left_core = (left_major, left_minor, left_patch)
+    right_core = (right_major, right_minor, right_patch)
+    if left_core != right_core:
+        return -1 if left_core < right_core else 1
+    if left_prerelease is None and right_prerelease is None:
+        return 0
+    if left_prerelease is None:
+        return 1
+    if right_prerelease is None:
+        return -1
+    return compare_prerelease(left_prerelease, right_prerelease)
+
+
+def version_is_prerelease(version: str) -> bool:
+    """Return whether a SemVer version carries prerelease identifiers."""
+    return parse_version_parts(version)[3] is not None
+
+
+def sanitize_endpoint(endpoint: str) -> str:
+    """Strip query strings and fragments before including an endpoint in an error."""
+    return endpoint.split("?", 1)[0].split("#", 1)[0]
 
 
 def parse_http_response(output: str) -> tuple[int, str]:
@@ -63,32 +139,54 @@ def api_json(
     for key, value in (fields or {}).items():
         command.extend(["--field", f"{key}={value}"])
     try:
-        result = subprocess.run(command, capture_output=True, text=True, check=False)
+        result = subprocess.run(command, capture_output=True, text=True, check=False, timeout=API_TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired as error:
+        raise ReleaseError(f"GitHub API {method} timed out for {sanitize_endpoint(endpoint)}") from error
     except OSError as error:
         raise ReleaseError(f"Unable to execute gh: {type(error).__name__}") from error
     status, body = parse_http_response(result.stdout)
     if allow_not_found and status == 404:
         return None
     if status < 200 or status >= 300:
-        raise ReleaseError(f"GitHub API {method} returned HTTP {status} for {endpoint}")
+        raise ReleaseError(f"GitHub API {method} returned HTTP {status} for {sanitize_endpoint(endpoint)}")
     if result.returncode != 0:
-        raise ReleaseError(f"gh api exited with status {result.returncode} for {endpoint}")
+        raise ReleaseError(f"gh api exited with status {result.returncode} for {sanitize_endpoint(endpoint)}")
     if not body.strip():
         return {}
     try:
         return json.loads(body)
     except json.JSONDecodeError as error:
-        raise ReleaseError(f"GitHub API returned invalid JSON for {endpoint}") from error
+        raise ReleaseError(f"GitHub API returned invalid JSON for {sanitize_endpoint(endpoint)}") from error
+
+
+def get_paginated(endpoint: str) -> list[object]:
+    """Return a bounded complete list from a paginated GitHub API endpoint."""
+    items: list[object] = []
+    page = 1
+    while True:
+        if page > MAX_API_PAGES:
+            raise ReleaseError(f"GitHub API pagination limit exceeded for {sanitize_endpoint(endpoint)}")
+        response = api_json(f"{endpoint}?per_page=100&page={page}")
+        if not isinstance(response, list):
+            raise ReleaseError(f"GitHub API list has an invalid response for {sanitize_endpoint(endpoint)}")
+        items.extend(response)
+        if len(response) < 100:
+            return items
+        page += 1
 
 
 def read_repository_file(repository: str, path: str, commit: str) -> str:
-    """Read a UTF-8 repository file at the exact release commit."""
+    """Read a size-bounded UTF-8 repository file at the exact release commit."""
     endpoint = f"repos/{repository}/contents/{quote(path, safe='/')}?ref={commit}"
     response = api_json(endpoint)
     if not isinstance(response, dict) or response.get("encoding") != "base64" or not isinstance(response.get("content"), str):
         raise ReleaseError(f"Repository file is unavailable at the release commit: {path}")
+    content = response["content"]
+    if len(content) > MAX_CONTENT_CHARS:
+        raise ReleaseError(f"Repository file exceeds the release input size limit: {path}")
+    compact_content = "".join(content.split())
     try:
-        return base64.b64decode(response["content"]).decode("utf-8")
+        return base64.b64decode(compact_content, validate=True).decode("utf-8")
     except (binascii.Error, UnicodeDecodeError, ValueError) as error:
         raise ReleaseError(f"Repository file is not valid base64-encoded UTF-8: {path}") from error
 
@@ -110,6 +208,24 @@ def validate_metadata(tag: str, version: str, guidelines_version: str, plugin_me
         date.fromisoformat(headings[0])
     except ValueError as error:
         raise ReleaseError("Changelog release heading has an invalid date") from error
+
+
+def extract_release_notes(changelog: str, version: str) -> str:
+    """Extract the non-empty notes between a version heading and the next section."""
+    lines = changelog.splitlines()
+    heading_pattern = re.compile(rf"^## \[{re.escape(version)}\] - \d{{4}}-\d{{2}}-\d{{2}}$")
+    headings = [index for index, line in enumerate(lines) if heading_pattern.fullmatch(line)]
+    if len(headings) != 1:
+        raise ReleaseError("Changelog must contain exactly one heading for the requested version")
+    notes_lines: list[str] = []
+    for line in lines[headings[0] + 1 :]:
+        if line.startswith("## ") or re.match(r"^\[[^]]+\]:", line):
+            break
+        notes_lines.append(line)
+    notes = "\n".join(notes_lines).strip()
+    if not notes:
+        raise ReleaseError("Changelog release notes are empty")
+    return notes + "\n"
 
 
 def resolve_tag_commit(repository: str, tag: str) -> str | None:
@@ -139,27 +255,25 @@ def resolve_tag_commit(repository: str, tag: str) -> str | None:
 
 def get_release(repository: str, tag: str) -> object:
     """Find a published or draft release through the authorized release list."""
-    page = 1
-    while True:
-        response = api_json(f"repos/{repository}/releases?per_page=100&page={page}")
-        if not isinstance(response, list):
-            raise ReleaseError("GitHub release list has an invalid response")
-        for release in response:
-            if isinstance(release, dict) and release.get("tag_name") == tag:
-                return release
-        if len(response) < 100:
-            return None
-        page += 1
+    for release in get_paginated(f"repos/{repository}/releases"):
+        if isinstance(release, dict) and release.get("tag_name") == tag:
+            return release
+    return None
 
 
-def verify_release(release: object, tag: str, commit: str, require_target: bool) -> None:
-    """Verify release identity and, when required, its exact target commit."""
-    if not isinstance(release, dict):
-        raise ReleaseError("GitHub release is missing; create a draft release before tagging")
-    if release.get("tag_name") != tag:
-        raise ReleaseError("GitHub release tag does not match the requested tag")
-    if require_target and release.get("target_commitish") != commit:
-        raise ReleaseError("GitHub release must target the full exact release commit SHA")
+def validate_tag_precedence(repository: str, tag: str, version: str) -> None:
+    """Require the candidate version to be newer than every other SemVer tag."""
+    for item in get_paginated(f"repos/{repository}/tags"):
+        if not isinstance(item, dict) or not isinstance(item.get("name"), str):
+            raise ReleaseError("GitHub tag list has an invalid response")
+        name = item["name"]
+        if name == tag:
+            continue
+        match = TAG_PATTERN.fullmatch(name)
+        if not match:
+            continue
+        if compare_versions(version, match.group(1)) <= 0:
+            raise ReleaseError(f"Release {tag} is not newer than existing tag {name}")
 
 
 def create_tag(repository: str, tag: str, commit: str) -> None:
@@ -171,52 +285,193 @@ def create_tag(repository: str, tag: str, commit: str) -> None:
     )
 
 
-def run_release(repository: str, tag: str, commit: str) -> None:
-    """Validate all release inputs before creating or verifying the tag."""
+def create_or_update_draft(repository: str, tag: str, commit: str, notes: str, release: object) -> dict[str, object]:
+    """Create a draft or normalize an existing draft to the authoritative release state."""
+    version = parse_tag(tag)
+    fields = {
+        "target_commitish": commit,
+        "name": tag,
+        "body": notes,
+        "draft": "true",
+        "prerelease": "true" if version_is_prerelease(version) else "false",
+    }
+    if release is None:
+        response = api_json(
+            f"repos/{repository}/releases",
+            method="POST",
+            fields={"tag_name": tag, **fields},
+        )
+    else:
+        if not isinstance(release, dict) or not isinstance(release.get("id"), int):
+            raise ReleaseError("GitHub draft release has an invalid response")
+        response = api_json(f"repos/{repository}/releases/{release['id']}", method="PATCH", fields=fields)
+    if not isinstance(response, dict) or not isinstance(response.get("id"), int):
+        raise ReleaseError("GitHub draft release could not be created or normalized")
+    return response
+
+
+def publish_release(repository: str, release: dict[str, object]) -> None:
+    """Publish a normalized draft release by its numeric release ID."""
+    release_id = release.get("id")
+    if not isinstance(release_id, int):
+        raise ReleaseError("GitHub draft release has no valid ID")
+    api_json(f"repos/{repository}/releases/{release_id}", method="PATCH", fields={"draft": "false"})
+
+
+def verify_final_release(release: object, tag: str, commit: str, notes: str) -> None:
+    """Verify published release identity, exact target, notes, and prerelease flag."""
+    if not isinstance(release, dict):
+        raise ReleaseError("GitHub release is missing after finalization")
+    if release.get("tag_name") != tag:
+        raise ReleaseError("GitHub release tag does not match the requested tag")
+    if release.get("draft") is not False:
+        raise ReleaseError("GitHub release is still a draft after finalization")
+    if release.get("target_commitish") != commit:
+        raise ReleaseError("GitHub release does not target the exact release commit")
+    if release.get("body") != notes:
+        raise ReleaseError("GitHub release notes do not match the changelog")
+    expected_prerelease = version_is_prerelease(parse_tag(tag))
+    if bool(release.get("prerelease")) != expected_prerelease:
+        raise ReleaseError("GitHub release prerelease flag does not match the version")
+
+
+def run_automatic_release(
+    repository: str,
+    tag: str | None,
+    commit: str,
+    previous_commit: str | None,
+    automatic: bool,
+) -> str | None:
+    """Guard, normalize, tag, publish, and verify one exact-commit release."""
     if not REPOSITORY_PATTERN.fullmatch(repository):
         raise ReleaseError("Repository must use the owner/name form")
     if not COMMIT_PATTERN.fullmatch(commit):
         raise ReleaseError("Commit must be a full 40-character lowercase SHA")
-    version = parse_tag(tag)
+    if automatic and not previous_commit:
+        raise ReleaseError("Automatic finalization requires the previous main commit")
+    if not automatic and not tag:
+        raise ReleaseError("Recovery finalization requires an explicit tag")
+    if previous_commit and not COMMIT_PATTERN.fullmatch(previous_commit):
+        raise ReleaseError("Previous commit must be a full 40-character lowercase SHA")
+
     commit_response = api_json(f"repos/{repository}/commits/{commit}")
     if not isinstance(commit_response, dict) or commit_response.get("sha") != commit:
         raise ReleaseError("Requested release commit could not be verified")
 
     guidelines_version = read_repository_file(repository, ".guidelines-version", commit)
+    if not tag:
+        tag = guidelines_version.strip()
+    version = parse_tag(tag)
     plugin_metadata = read_repository_file(repository, "plugins/engineering-guidelines/plugin.json", commit)
     changelog = read_repository_file(repository, "CHANGELOG.md", commit)
     validate_metadata(tag, version, guidelines_version, plugin_metadata, changelog)
 
-    existing_commit = resolve_tag_commit(repository, tag)
-    release = get_release(repository, tag)
-    if existing_commit is not None:
-        if existing_commit != commit:
-            raise ReleaseError("Existing tag points to a different commit")
-        require_target = isinstance(release, dict) and bool(release.get("draft"))
-        verify_release(release, tag, commit, require_target)
-        return
+    if automatic:
+        previous_guidelines = read_repository_file(repository, ".guidelines-version", previous_commit)
+        previous_version = parse_tag(previous_guidelines.strip())
+        if version == previous_version:
+            return None
+        if compare_versions(version, previous_version) <= 0:
+            raise ReleaseError("Release version must be newer than the previous main version")
 
-    verify_release(release, tag, commit, require_target=True)
-    create_tag(repository, tag, commit)
+    notes = extract_release_notes(changelog, version)
+    existing_commit = resolve_tag_commit(repository, tag)
+    if existing_commit is not None and existing_commit != commit:
+        raise ReleaseError("Existing tag points to a different commit")
+    release = get_release(repository, tag)
+    if release is not None and not isinstance(release, dict):
+        raise ReleaseError("GitHub release has an invalid response")
+    validate_tag_precedence(repository, tag, version)
+
+    if isinstance(release, dict) and release.get("draft") is False:
+        if existing_commit is None:
+            raise ReleaseError("Published release exists but its tag is missing")
+        verify_final_release(release, tag, commit, notes)
+        return tag
+
+    draft = create_or_update_draft(repository, tag, commit, notes, release)
+    if existing_commit is None:
+        create_tag(repository, tag, commit)
     if resolve_tag_commit(repository, tag) != commit:
-        raise ReleaseError("Created tag could not be verified at the exact release commit")
-    verify_release(get_release(repository, tag), tag, commit, require_target=True)
+        raise ReleaseError("Release tag could not be verified at the exact release commit")
+    publish_release(repository, draft)
+    if resolve_tag_commit(repository, tag) != commit:
+        raise ReleaseError("Final tag verification failed")
+    verify_final_release(get_release(repository, tag), tag, commit, notes)
+    return tag
+
+
+def wait_for_ci(repository: str, commit: str, timeout_seconds: int = CI_TIMEOUT_SECONDS, poll_seconds: int = CI_POLL_SECONDS) -> None:
+    """Wait a bounded time for the required check run on the exact commit."""
+    if not REPOSITORY_PATTERN.fullmatch(repository):
+        raise ReleaseError("Repository must use the owner/name form")
+    if not COMMIT_PATTERN.fullmatch(commit):
+        raise ReleaseError("Commit must be a full 40-character lowercase SHA")
+    deadline = time.monotonic() + timeout_seconds
+    while True:
+        response = api_json(f"repos/{repository}/commits/{commit}/check-runs?per_page=100")
+        if not isinstance(response, dict) or not isinstance(response.get("check_runs"), list):
+            raise ReleaseError("CI check-run response has an invalid shape")
+        runs = response["check_runs"]
+        if response.get("total_count") != len(runs):
+            raise ReleaseError("CI check-run response is incomplete")
+        matching = [run for run in runs if isinstance(run, dict) and run.get("name") == CI_CHECK_NAME]
+        if matching:
+            latest = max(matching, key=lambda run: run.get("id", 0))
+            if latest.get("status") == "completed":
+                conclusion = latest.get("conclusion")
+                if conclusion == "success":
+                    return
+                raise ReleaseError(f"Main CI did not succeed for {commit}: {conclusion}")
+        if time.monotonic() >= deadline:
+            raise ReleaseError(f"Timed out waiting for main CI on {commit}")
+        time.sleep(poll_seconds)
+
+
+def require_token(mode: str) -> None:
+    """Require the token appropriate for the read-only or finalize step."""
+    if os.environ.get("GH_TOKEN"):
+        return
+    if mode == "finalize":
+        raise ReleaseError("RELEASE_TOKEN is required in Actions secrets")
+    raise ReleaseError("GITHUB_TOKEN is required for the CI wait")
 
 
 def main() -> int:
-    """Run the release-tag command and report structured, sanitized errors."""
+    """Run a CI wait or automatic release finalization with sanitized errors."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--repository", required=True)
-    parser.add_argument("--tag", required=True)
-    parser.add_argument("--commit", required=True)
+    subparsers = parser.add_subparsers(dest="mode", required=True)
+    wait_parser = subparsers.add_parser("wait-ci")
+    wait_parser.add_argument("--repository", required=True)
+    wait_parser.add_argument("--commit", required=True)
+    finalize_parser = subparsers.add_parser("finalize")
+    finalize_parser.add_argument("--repository", required=True)
+    finalize_parser.add_argument("--commit", required=True)
+    finalize_parser.add_argument("--tag")
+    finalize_parser.add_argument("--previous-commit")
+    finalize_parser.add_argument("--automatic", action="store_true")
     arguments = parser.parse_args()
     try:
-        run_release(arguments.repository, arguments.tag, arguments.commit)
+        require_token(arguments.mode)
+        if arguments.mode == "wait-ci":
+            wait_for_ci(arguments.repository, arguments.commit)
+            print(f"Main CI verified: {arguments.commit}")
+            return 0
+        tag = run_automatic_release(
+            arguments.repository,
+            arguments.tag,
+            arguments.commit,
+            arguments.previous_commit,
+            arguments.automatic,
+        )
+        if tag is None:
+            print("No release version rollover; skipping finalization.")
+        else:
+            print(f"Release finalized: {tag} at {arguments.commit}")
+        return 0
     except ReleaseError as error:
         print(f"Release error: {error}")
         return 1
-    print(f"Release tag verified: {arguments.tag} at {arguments.commit}")
-    return 0
 
 
 if __name__ == "__main__":
