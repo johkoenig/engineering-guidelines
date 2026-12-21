@@ -20,3 +20,10 @@
   correctness that belongs to the unit tests. (convention)
 - **EG-TST-05.** CI enforces a minimum code coverage of 80 percent; below that the pipeline fails. (enforced: pipeline)
 - **EG-TST-06.** Test frameworks: `pytest` for Python, JUnit 5 for Java. (convention)
+- **EG-TST-07.** Changes to routing, authentication, or data-path behavior require real protocol tests against every supported runtime major before merge. Tests
+  must execute the exact proposed application revision with a pinned harness revision. Unit tests, static CI, or a run from another branch are insufficient.
+  When local execution is unavailable, repository CI must provide equivalent evidence and the issue acceptance criteria must name that CI evidence explicitly.
+  (enforced: review)
+- **EG-TST-08.** Tests must assert exact expected statuses and content, reject server errors, compare complete resource sets, cover every documented variant,
+  and use byte-level comparison for data transfers. Negative controls must demonstrate that wrong statuses, extra resources, and altered bytes fail. Shell
+  command substitution must not be used to establish byte identity. (enforced: review)

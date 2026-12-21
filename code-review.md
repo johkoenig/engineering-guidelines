@@ -34,3 +34,6 @@ Every rule carries a stable ID (`EG-REV-<NN>`) and an enforcement annotation (`e
 - **EG-REV-11.** Findings are classified as blocking or non-blocking. Blocking findings are resolved before merge; non-blocking findings become issues on the
   backlog. (convention)
 - **EG-REV-12.** The author responds to every review comment before merge: implements it or resolves it with a stated reason. (enforced: review)
+- **EG-REV-13.** Every confirmed review finding must produce a durable preventive artifact before the review closes: a new or updated authoritative rule and an
+  enforcement mechanism such as CI, a linter, a test, a template, or a named human-review gate. An AI review comment alone is not preventive infrastructure. If
+  automation is not feasible, the human checklist and responsible reviewer must be named explicitly. (enforced: review)
