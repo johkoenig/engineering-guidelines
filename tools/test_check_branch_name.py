@@ -3,8 +3,13 @@
 
 """Tests for the executable work-branch naming contract."""
 
+import io
+import sys
+from contextlib import redirect_stdout
 import unittest
+from unittest.mock import patch
 
+import check_branch_name
 from check_branch_name import TECHNICAL_PREFIXES, is_valid_branch_name
 
 
@@ -40,6 +45,14 @@ class BranchNameTests(unittest.TestCase):
         for name in invalid_names:
             with self.subTest(name=name):
                 self.assertFalse(is_valid_branch_name(name))
+
+    def test_main_entry_point(self) -> None:
+        """The branch CLI covers usage, invalid input, and successful validation."""
+        cases = (([], 2), (["not-a-branch"], 1), (["vibe/valid-branch"], 0))
+        for arguments, expected in cases:
+            with self.subTest(arguments=arguments):
+                with patch.object(sys, "argv", ["check_branch_name.py", *arguments]), redirect_stdout(io.StringIO()):
+                    self.assertEqual(expected, check_branch_name.main())
 
 
 if __name__ == "__main__":

@@ -73,6 +73,37 @@ class IssueMetadataTests(unittest.TestCase):
             with patch.dict(os.environ, {"GITHUB_EVENT_PATH": str(event_path)}), redirect_stdout(io.StringIO()):
                 self.assertEqual(0, main())
 
+    def test_main_requires_event_path(self) -> None:
+        """The metadata CLI reports a missing event path as not executed."""
+        with patch.dict(os.environ, {}, clear=True), redirect_stdout(io.StringIO()):
+            self.assertEqual(2, main())
+
+    def test_main_rejects_malformed_event(self) -> None:
+        """Malformed JSON produces a sanitized error and a nonzero status."""
+        with TemporaryDirectory() as directory:
+            event_path = Path(directory) / "event.json"
+            event_path.write_text("{", encoding="utf-8")
+            with patch.dict(os.environ, {"GITHUB_EVENT_PATH": str(event_path)}), redirect_stdout(io.StringIO()):
+                self.assertEqual(2, main())
+
+    def test_main_rejects_event_without_subject(self) -> None:
+        """An event without an issue or pull request is rejected."""
+        with TemporaryDirectory() as directory:
+            event_path = Path(directory) / "event.json"
+            event_path.write_text("{}", encoding="utf-8")
+            with patch.dict(os.environ, {"GITHUB_EVENT_PATH": str(event_path)}), redirect_stdout(io.StringIO()):
+                self.assertEqual(2, main())
+
+    def test_main_reports_invalid_metadata(self) -> None:
+        """Invalid issue metadata is printed as a structured validation error."""
+        with TemporaryDirectory() as directory:
+            event_path = Path(directory) / "event.json"
+            event_path.write_text(json.dumps({"issue": make_issue("Task", ("testing",))}), encoding="utf-8")
+            output = io.StringIO()
+            with patch.dict(os.environ, {"GITHUB_EVENT_PATH": str(event_path)}), redirect_stdout(output):
+                self.assertEqual(1, main())
+            self.assertIn("type label", output.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

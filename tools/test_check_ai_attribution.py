@@ -4,6 +4,7 @@
 """Tests for both AI authorship variants allowed by EG-GIT-21."""
 
 import io
+import subprocess
 import sys
 from contextlib import redirect_stdout
 import unittest
@@ -65,6 +66,45 @@ class AttributionTests(unittest.TestCase):
                 "vibe@mistral.ai",
                 "feat(scope): add endpoint\n\nAI: example-model-1-0",
             ),
+        )
+        for commit in commits:
+            with self.subTest(commit=commit):
+                status, _ = self.run_check([commit])
+                self.assertEqual(1, status)
+
+    def test_get_commits_parses_git_records(self) -> None:
+        """Git log records are parsed and malformed records are skipped."""
+        result = subprocess.CompletedProcess(
+            args=["git"],
+            returncode=0,
+            stdout=" Example Developer \x1f dev@example.com \x1f feat(scope): add endpoint \x1e\x1einvalid\x1e",
+            stderr="",
+        )
+        with patch.object(check_ai_attribution.subprocess, "run", return_value=result) as run:
+            commits = check_ai_attribution.get_commits("base", "head")
+        self.assertEqual([("Example Developer", "dev@example.com", "feat(scope): add endpoint")], commits)
+        run.assert_called_once_with(
+            ["git", "log", "--format=%an%x1f%ae%x1f%B%x1e", "base..head"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+
+    def test_ai_tool_name_matching(self) -> None:
+        """Known tool names match even when the email is not recognized."""
+        self.assertTrue(check_ai_attribution.matches_ai_tool("GitHub Copilot", "user@example.com"))
+        self.assertFalse(check_ai_attribution.matches_ai_tool("Example Developer", "dev@example.com"))
+
+    def test_main_rejects_invalid_argument_count(self) -> None:
+        """The attribution CLI rejects missing revision arguments."""
+        with patch.object(sys, "argv", ["check_ai_attribution.py"]), redirect_stdout(io.StringIO()):
+            self.assertEqual(1, check_ai_attribution.main())
+
+    def test_remaining_attribution_error_paths(self) -> None:
+        """AI Authors without models and model lines without AI parties fail."""
+        commits = (
+            ("Mistral Vibe", "vibe@mistral.ai", "feat(scope): add endpoint"),
+            ("Example Developer", "dev@example.com", "feat(scope): add endpoint\n\nAI: example-model-1-0"),
         )
         for commit in commits:
             with self.subTest(commit=commit):
