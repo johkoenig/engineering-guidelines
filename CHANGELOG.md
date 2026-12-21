@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   ([#73](https://github.com/johkoenig/engineering-guidelines/issues/73))
 - EG-TST-07: changes to routing, authentication, or data-path behavior require real protocol tests against the exact proposed revision before merge
   ([#74](https://github.com/johkoenig/engineering-guidelines/issues/74))
+- EG-TST-08: tests must assert exact expected statuses/content, reject server errors, compare complete resource sets, and prove byte identity without shell
+  command substitution; negative controls must fail on mutations ([#75](https://github.com/johkoenig/engineering-guidelines/issues/75))
 
 ### Changed
 

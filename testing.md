@@ -24,3 +24,6 @@
   must execute the exact proposed application revision with a pinned harness revision. Unit tests, static CI, or a run from another branch are insufficient.
   When local execution is unavailable, repository CI must provide equivalent evidence and the issue acceptance criteria must name that CI evidence explicitly.
   (enforced: review)
+- **EG-TST-08.** Tests must assert exact expected statuses and content, reject server errors, compare complete resource sets, cover every documented variant,
+  and use byte-level comparison for data transfers. Negative controls must demonstrate that wrong statuses, extra resources, and altered bytes fail. Shell
+  command substitution must not be used to establish byte identity. (enforced: review)
