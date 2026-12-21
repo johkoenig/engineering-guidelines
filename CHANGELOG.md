@@ -13,11 +13,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
-- EG-GIT-17 defines independent native issue types and labels, with template defaults, validation, and a backfill path
-  ([#92](https://github.com/johkoenig/engineering-guidelines/issues/92))
-- EG-GIT-12 allows `chore` and `vibe` work-branch prefixes and adds an executable branch-name check
-  ([#85](https://github.com/johkoenig/engineering-guidelines/issues/85))
-
 ### Changed
 
 ### Deprecated
@@ -26,6 +21,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Fixed
 
+- EG-GIT-17 defines independent native issue types and labels, with template defaults, validation, and a backfill path
+  ([#92](https://github.com/johkoenig/engineering-guidelines/issues/92))
+- EG-GIT-12 allows `chore` and `vibe` work-branch prefixes and adds an executable branch-name check
+  ([#85](https://github.com/johkoenig/engineering-guidelines/issues/85))
 - EG-COD-02 defers Author and Co-Author selection to EG-GIT-21 so both AI authorship variants remain valid
   ([#84](https://github.com/johkoenig/engineering-guidelines/issues/84))
 
