@@ -20,7 +20,7 @@
 - **EG-GIT-07.** The version bump is derived from the commit types since the last release: (enforced: pipeline)
 
 | Conventional commit      | Meaning                                | Version bump |
-| ------------------------ | -------------------------------------- | ------------ |
+|------------------------|--------------------------------------|------------|
 | `feat`                   | New backwards-compatible functionality | MINOR        |
 | `fix`                    | Backwards-compatible bug fix           | PATCH        |
 | `BREAKING CHANGE` footer | Incompatible change                    | MAJOR        |
