@@ -200,6 +200,19 @@ class FakeGitHub:
 class SemanticVersionTests(unittest.TestCase):
     """Verify SemVer validation and precedence used by rollover guards."""
 
+    def test_development_marker_detection(self) -> None:
+        """Only the -dev.N prerelease family counts as a development version."""
+        for version, expected in (
+            ("1.4.0-dev.0", True),
+            ("1.4.0-dev.12", True),
+            ("1.4.0", False),
+            ("1.4.0-rc.1", False),
+            ("1.4.0-alpha", False),
+            ("1.4.0-dev", True),
+        ):
+            with self.subTest(version=version):
+                self.assertEqual(expected, release_tag.version_is_development(version))
+
     def test_valid_semver_variants(self) -> None:
         """Stable, prerelease, and build-suffixed tags are accepted."""
         for tag in (TAG, "v1.2.3-rc.1", "v1.2.3+build.5", "v0.0.0", "v1.2.3-rc.1+build.5"):
@@ -631,6 +644,29 @@ class AutomaticReleaseTests(unittest.TestCase):
         self.assertEqual(1, code)
         self.assertEqual([], fake.writes)
 
+    def test_development_version_skips_finalization_without_writes(self) -> None:
+        """A -dev.N marker on main never finalizes a release automatically."""
+        fake = FakeGitHub(None, None, current_tag="v1.4.0-dev.0", previous_tag="v1.3.0")
+        code, output = self.run_main(fake, automatic=True, tag=None)
+        self.assertEqual(0, code, output)
+        self.assertIn("Development version v1.4.0-dev.0", output)
+        self.assertEqual([], fake.writes)
+
+    def test_development_version_not_newer_fails_without_writes(self) -> None:
+        """A dev marker without precedence over previous main fails closed."""
+        fake = FakeGitHub(None, None, current_tag="v1.3.0-dev.0", previous_tag="v1.3.0")
+        code, _ = self.run_main(fake, automatic=True, tag=None)
+        self.assertEqual(1, code)
+        self.assertEqual([], fake.writes)
+
+    def test_final_version_after_development_finalizes(self) -> None:
+        """Stripping the dev suffix rolls over and publishes the release."""
+        fake = FakeGitHub(None, None, current_tag="v1.4.0", previous_tag="v1.4.0-dev.0")
+        code, output = self.run_main(fake, automatic=True, tag=None)
+        self.assertEqual(0, code, output)
+        self.assertEqual("v1.4.0", fake.release["tag_name"])
+        self.assertIs(False, fake.release["draft"])
+
     def test_published_exact_release_is_idempotent(self) -> None:
         """A healthy published release and correct tag require no further writes."""
         fake = FakeGitHub(COMMIT, make_release(draft=False))
@@ -868,6 +904,11 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
         """GITHUB_TOKEN waits for CI and RELEASE_TOKEN is used only afterward."""
         self.assertEqual(1, self.workflow.count("GH_TOKEN: ${{ github.token }}"))
         self.assertEqual(1, self.workflow.count("GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}"))
+
+    def test_ci_check_name_matches_aggregate_job(self) -> None:
+        """The waited check name matches the aggregate job defined in ci.yml."""
+        ci_workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        self.assertIn(f'name: "{release_tag.CI_CHECK_NAME}"', ci_workflow)
         self.assertLess(self.workflow.index("GH_TOKEN: ${{ github.token }}"), self.workflow.index("GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}"))
         self.assertIn("python3 tools/release_tag.py wait-ci", self.workflow)
         self.assertIn("python3 tools/release_tag.py finalize", self.workflow)

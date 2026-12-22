@@ -32,7 +32,7 @@ VERSION_PARTS_PATTERN = re.compile(
     rf"(?:-(?P<prerelease>{PRERELEASE_IDENTIFIER}(?:\.{PRERELEASE_IDENTIFIER})*))?"
     rf"(?:\+{BUILD_IDENTIFIER}(?:\.{BUILD_IDENTIFIER})*)?$"
 )
-CI_CHECK_NAME = "markdown lint, format, headers, AI attribution"
+CI_CHECK_NAME = "EG-CI-01: all checks are green before merge"
 CI_TIMEOUT_SECONDS = 600
 CI_POLL_SECONDS = 10
 API_TIMEOUT_SECONDS = 30
@@ -108,6 +108,17 @@ def compare_versions(left: str, right: str) -> int:
 def version_is_prerelease(version: str) -> bool:
     """Return whether a SemVer version carries prerelease identifiers."""
     return parse_version_parts(version)[3] is not None
+
+
+def version_is_development(version: str) -> bool:
+    """Return whether a SemVer version carries the `-dev.N` development marker.
+
+    Development versions mark the working state on main between releases
+    (EG-GIT-06) and are never finalized into a release by the automatic push
+    trigger. Other prerelease identifiers (alpha, beta, rc) remain releasable.
+    """
+    prerelease = parse_version_parts(version)[3]
+    return prerelease is not None and prerelease[0] == "dev"
 
 
 def sanitize_endpoint(endpoint: str) -> str:
@@ -425,9 +436,6 @@ def run_automatic_release(
     if not tag:
         tag = guidelines_version.strip()
     version = parse_tag(tag)
-    plugin_metadata = read_repository_file(repository, "plugins/engineering-guidelines/plugin.json", commit)
-    changelog = read_repository_file(repository, "CHANGELOG.md", commit)
-    validate_metadata(tag, version, guidelines_version, plugin_metadata, changelog)
 
     if automatic:
         previous_guidelines = read_repository_file(repository, ".guidelines-version", previous_commit)
@@ -436,6 +444,13 @@ def run_automatic_release(
             return None
         if compare_versions(version, previous_version) <= 0:
             raise ReleaseError("Release version must be newer than the previous main version")
+        if version_is_development(version):
+            print(f"Development version {tag} on main; skipping release finalization.")
+            return None
+
+    plugin_metadata = read_repository_file(repository, "plugins/engineering-guidelines/plugin.json", commit)
+    changelog = read_repository_file(repository, "CHANGELOG.md", commit)
+    validate_metadata(tag, version, guidelines_version, plugin_metadata, changelog)
 
     notes = extract_release_notes(changelog, version)
     existing_commit = resolve_tag_commit(repository, tag)

@@ -26,6 +26,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   ([#110](https://github.com/johkoenig/engineering-guidelines/issues/110))
 - Pipeline checks for commit messages (EG-GIT-01–03, commitlint), workflow hygiene (EG-CI-03/06), changelog format (EG-DOC-08) and the tool coverage floor of 80
   percent (EG-TST-05) ([#110](https://github.com/johkoenig/engineering-guidelines/issues/110))
+- Development versions on `main`: `.guidelines-version` and the plugin `version` carry the intended next release as a `-dev.0` SemVer prerelease between
+  releases; automatic release finalization skips dev-marked versions ([#111](https://github.com/johkoenig/engineering-guidelines/issues/111))
 
 ### Changed
 
@@ -40,6 +42,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - CI workflow split into small, fast, parallel jobs named `<rule-id>: <subject> <verb phrase>`; the aggregate job `EG-CI-01: all checks are green before merge`
   aggregates them and is the only pinned required check on pull requests ([#110](https://github.com/johkoenig/engineering-guidelines/issues/110))
 - EG-CI-03 and EG-DOC-08 upgraded from review/convention to pipeline enforcement ([#110](https://github.com/johkoenig/engineering-guidelines/issues/110))
+- The aggregate CI gate runs on all events and tolerates skipped pull-request-only jobs on pushes, so the release automation receives its signal on merge
+  commits; the required pin still blocks only pull request merges ([#111](https://github.com/johkoenig/engineering-guidelines/issues/111))
 
 ### Deprecated
 
@@ -53,6 +57,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 - Draft and publish PATCHes now preserve the complete release identity, verify read-after-write tag binding, and offer a strictly guarded release-ID recovery
   for published `untagged-…` placeholders ([#103](https://github.com/johkoenig/engineering-guidelines/issues/103))
+- The release workflow waited for a stale CI check name after the job renames; it now waits for the aggregate check
+  `EG-CI-01: all checks are green before merge`, guarded by a contract test against ci.yml
+  ([#111](https://github.com/johkoenig/engineering-guidelines/issues/111))
 
 ### Security
 

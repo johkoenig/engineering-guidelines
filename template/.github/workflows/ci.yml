@@ -14,11 +14,13 @@ name: CI
 # - Issue triage lives in the separate issue.yaml workflow (EG-GIT-17).
 # - Optional mechanical merge gate (EG-CI-01/EG-CI-09 pattern): add one
 #   aggregate job and pin exactly its name in the branch protection ruleset.
-#   Uncomment and adapt the needs list to your jobs:
+#   It runs on every event (the release automation waits for it on push
+#   commits); pull-request-only jobs report "skipped" on pushes, which the
+#   verification tolerates. Uncomment and adapt the needs list to your jobs:
 #
 #   all-checks:
 #     name: "EG-CI-01: all checks are green before merge"
-#     if: always() && github.event_name == 'pull_request'
+#     if: always()
 #     needs: [quality, repo-contract, pr-metadata, job-names]
 #     runs-on: ubuntu-latest
 #     steps:
@@ -29,7 +31,7 @@ name: CI
 #           python3 -c '
 #           import json, os, sys
 #           needs = json.loads(os.environ["NEEDS_JSON"])
-#           failed = {k: v["result"] for k, v in needs.items() if v["result"] != "success"}
+#           failed = {k: v["result"] for k, v in needs.items() if v["result"] not in ("success", "skipped")}
 #           if failed:
 #               print("Not all checks green before merge: " + ", ".join(f"{k}={v}" for k, v in failed.items()))
 #               sys.exit(1)
@@ -37,6 +39,7 @@ name: CI
 #           '
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
 

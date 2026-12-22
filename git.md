@@ -16,7 +16,7 @@
 - **EG-GIT-04.** Version numbers follow [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`. (enforced: pipeline)
 - **EG-GIT-05.** Release tags are prefixed with `v`, for example `v1.2.3`. (enforced: pipeline)
 - **EG-GIT-06.** Pre-release versions are allowed (for example `v1.2.3-alpha.1`, `v1.2.3-rc.1`) and are marked as pre-releases on GitHub; only full releases
-  carry release notes. (convention)
+  carry release notes. The suffix `-dev.N` marks the development state on `main` between releases and is never tagged. (convention)
 - **EG-GIT-07.** The version bump is derived from the commit types since the last release: (enforced: pipeline)
 
 | Conventional commit      | Meaning                                | Version bump |
