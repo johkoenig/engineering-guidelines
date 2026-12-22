@@ -48,6 +48,8 @@ class RepositoryContractTests(unittest.TestCase):
         issue_workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "issue.yaml").read_text(encoding="utf-8")
         self.assertIn("types: [opened, edited, labeled, unlabeled, typed, untyped]", issue_workflow)
         self.assertIn("run: python3 tools/issue_triage_bot.py", issue_workflow)
+        self.assertIn("TRIAGE_DELAY_SECONDS", issue_workflow)
+        self.assertIn("issue-triage-", issue_workflow)
         root_ci = (REPOSITORY_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
         self.assertIn("run: python3 tools/check_issue_metadata.py", root_ci)
         # Template mirrors the same two-workflow architecture.
@@ -56,6 +58,7 @@ class RepositoryContractTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("types: [opened, edited, labeled, unlabeled, typed, untyped]", template_issue)
         self.assertIn("run: python3 tools/issue_triage_bot.py", template_issue)
+        self.assertIn("TRIAGE_DELAY_SECONDS", template_issue)
         template_ci = (
             REPOSITORY_ROOT / "template" / ".github" / "workflows" / "ci.yml"
         ).read_text(encoding="utf-8")

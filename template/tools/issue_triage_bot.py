@@ -12,11 +12,17 @@ token is a configuration error and fails fast with the required permission.
 
 Usage (GitHub Actions, issues events):
     GITHUB_TOKEN=... python3 tools/issue_triage_bot.py
+
+Environment:
+    TRIAGE_DELAY_SECONDS  Optional delay before re-fetching the current issue
+                          state (default 0); covers the window in which type
+                          and labels are set right after issue creation.
 """
 
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -62,8 +68,8 @@ def plan(issue: dict) -> tuple[str, bool]:
     return ("none", False)
 
 
-def api(method: str, path: str, token: str, repo: str, payload: dict | None = None) -> None:
-    """Call the GitHub REST API; raises on HTTP errors."""
+def api(method: str, path: str, token: str, repo: str, payload: dict | None = None) -> object | None:
+    """Call the GitHub REST API; returns the parsed body and raises on HTTP errors."""
     url = f"https://api.github.com/repos/{repo}{path}"
     data = json.dumps(payload).encode() if payload is not None else None
     request = urllib.request.Request(
@@ -77,8 +83,9 @@ def api(method: str, path: str, token: str, repo: str, payload: dict | None = No
             "Content-Type": "application/json",
         },
     )
-    with urllib.request.urlopen(request):
-        pass
+    with urllib.request.urlopen(request) as response:
+        body = response.read().decode()
+    return json.loads(body) if body else None
 
 
 def main() -> int:
@@ -99,14 +106,32 @@ def main() -> int:
     if not event_path:
         print("ERROR: GITHUB_EVENT_PATH is not set; run this bot from a GitHub Actions issues event.")
         return 2
+    delay_raw = os.environ.get("TRIAGE_DELAY_SECONDS", "0")
+    try:
+        delay = float(delay_raw)
+    except ValueError:
+        print(f"ERROR: TRIAGE_DELAY_SECONDS must be a number, got {delay_raw!r}.")
+        return 2
+    if delay < 0:
+        print(f"ERROR: TRIAGE_DELAY_SECONDS must not be negative, got {delay_raw!r}.")
+        return 2
     try:
         with open(event_path, encoding="utf-8") as event_file:
             event = json.load(event_file)
-        issue = event.get("issue")
-        if not isinstance(issue, dict):
-            print("SKIP: event payload contains no issue.")
+        payload_issue = event.get("issue")
+        if not isinstance(payload_issue, dict) or "number" not in payload_issue:
+            print("SKIP: event payload contains no issue number.")
             return 0
-        number = issue["number"]
+        number = payload_issue["number"]
+        if delay > 0:
+            time.sleep(delay)
+        # Decide on the current issue state, not on the event snapshot: the
+        # payload reflects the moment the event fired, and delayed runs could
+        # otherwise stamp needs-triage on issues whose metadata was set meanwhile.
+        issue = api("GET", f"/issues/{number}", token, repo)
+        if not isinstance(issue, dict):
+            print(f"WARNING: could not re-fetch issue #{number}; skipping triage.")
+            return 0
         action, comment = plan(issue)
         if action == "none":
             print("Issue metadata triage: nothing to do.")

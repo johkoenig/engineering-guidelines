@@ -60,6 +60,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - The release workflow waited for a stale CI check name after the job renames; it now waits for the aggregate check
   `EG-CI-01: all checks are green before merge`, guarded by a contract test against ci.yml
   ([#111](https://github.com/johkoenig/engineering-guidelines/issues/111))
+- The issue triage bot decided on the stale event snapshot and could stamp `needs-triage` on issues whose metadata was set right after creation; it now
+  re-fetches the current issue state after a configurable delay (`TRIAGE_DELAY_SECONDS`, 30 s) and runs serialized per issue
+  ([#113](https://github.com/johkoenig/engineering-guidelines/issues/113))
 
 ### Security
 
