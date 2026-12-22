@@ -27,18 +27,18 @@ class AttributionTests(unittest.TestCase):
             status = check_ai_attribution.main()
         return status, output.getvalue()
 
-    def test_human_author_and_ai_coauthor_pass(self) -> None:
-        """The human-Author variant satisfies the attribution contract."""
+    def test_variant_a_human_author_with_assisted_by_pass(self) -> None:
+        """Variant A: human Author with Assisted-by line satisfies the contract."""
         commits = [(
             "Example Developer",
             "dev@example.com",
-            "feat(scope): add endpoint\n\nCo-Authored-By: Mistral Vibe <vibe@mistral.ai>\nAI: example-model-1-0",
+            "feat(scope): add endpoint\n\nAssisted-by: example-model-1-0",
         )]
         status, _ = self.run_check(commits)
         self.assertEqual(0, status)
 
-    def test_ai_author_and_human_coauthor_pass(self) -> None:
-        """The AI-Author variant satisfies the attribution contract."""
+    def test_variant_b_ai_author_and_human_coauthor_pass(self) -> None:
+        """Variant B: AI Author with human Co-Author and AI line satisfies the contract."""
         commits = [(
             "Mistral Vibe",
             "vibe@mistral.ai",
@@ -53,24 +53,75 @@ class AttributionTests(unittest.TestCase):
         status, _ = self.run_check(commits)
         self.assertEqual(0, status)
 
-    def test_incomplete_ai_attribution_fails(self) -> None:
-        """Missing model lines and missing human Co-Authors remain blocking."""
-        commits = (
-            (
-                "Example Developer",
-                "dev@example.com",
-                "feat(scope): add endpoint\n\nCo-Authored-By: Mistral Vibe <vibe@mistral.ai>",
-            ),
-            (
-                "Mistral Vibe",
-                "vibe@mistral.ai",
-                "feat(scope): add endpoint\n\nAI: example-model-1-0",
-            ),
-        )
-        for commit in commits:
-            with self.subTest(commit=commit):
-                status, _ = self.run_check([commit])
-                self.assertEqual(1, status)
+    def test_variant_a_with_ai_coauthor_fails(self) -> None:
+        """Variant A must not credit an AI tool as Co-Author."""
+        commits = [(
+            "Example Developer",
+            "dev@example.com",
+            "feat(scope): add endpoint\n\nCo-Authored-By: Mistral Vibe <vibe@mistral.ai>\nAssisted-by: example-model-1-0",
+        )]
+        status, _ = self.run_check(commits)
+        self.assertEqual(1, status)
+
+    def test_variant_a_with_ai_line_fails(self) -> None:
+        """Variant A must not have both Assisted-by and AI lines."""
+        commits = [(
+            "Example Developer",
+            "dev@example.com",
+            "feat(scope): add endpoint\n\nAssisted-by: example-model-1-0\nAI: example-model-1-0",
+        )]
+        status, _ = self.run_check(commits)
+        self.assertEqual(1, status)
+
+    def test_variant_b_without_ai_line_fails(self) -> None:
+        """Variant B (AI Author) requires an AI: model line."""
+        commits = [(
+            "Mistral Vibe",
+            "vibe@mistral.ai",
+            "feat(scope): add endpoint\n\nCo-Authored-By: Example Developer <dev@example.com>",
+        )]
+        status, _ = self.run_check(commits)
+        self.assertEqual(1, status)
+
+    def test_variant_b_without_human_coauthor_fails(self) -> None:
+        """Variant B (AI Author) requires a human Co-Authored-By trailer."""
+        commits = [(
+            "Mistral Vibe",
+            "vibe@mistral.ai",
+            "feat(scope): add endpoint\n\nAI: example-model-1-0",
+        )]
+        status, _ = self.run_check(commits)
+        self.assertEqual(1, status)
+
+    def test_variant_b_with_assisted_by_fails(self) -> None:
+        """Variant B (AI Author) must not use Assisted-by (Variant A format)."""
+        commits = [(
+            "Mistral Vibe",
+            "vibe@mistral.ai",
+            "feat(scope): add endpoint\n\nCo-Authored-By: Example Developer <dev@example.com>\nAssisted-by: example-model-1-0",
+        )]
+        status, _ = self.run_check(commits)
+        self.assertEqual(1, status)
+
+    def test_ai_line_with_human_author_fails(self) -> None:
+        """AI: line (Variant B) requires AI tool as Author, not human."""
+        commits = [(
+            "Example Developer",
+            "dev@example.com",
+            "feat(scope): add endpoint\n\nAI: example-model-1-0",
+        )]
+        status, _ = self.run_check(commits)
+        self.assertEqual(1, status)
+
+    def test_legacy_ai_coauthor_without_model_line_fails(self) -> None:
+        """Legacy format: AI Co-Author without Assisted-by or AI line fails."""
+        commits = [(
+            "Example Developer",
+            "dev@example.com",
+            "feat(scope): add endpoint\n\nCo-Authored-By: Mistral Vibe <vibe@mistral.ai>",
+        )]
+        status, _ = self.run_check(commits)
+        self.assertEqual(1, status)
 
     def test_get_commits_parses_git_records(self) -> None:
         """Git log records are parsed and malformed records are skipped."""
@@ -99,17 +150,6 @@ class AttributionTests(unittest.TestCase):
         """The attribution CLI rejects missing revision arguments."""
         with patch.object(sys, "argv", ["check_ai_attribution.py"]), redirect_stdout(io.StringIO()):
             self.assertEqual(1, check_ai_attribution.main())
-
-    def test_remaining_attribution_error_paths(self) -> None:
-        """AI Authors without models and model lines without AI parties fail."""
-        commits = (
-            ("Mistral Vibe", "vibe@mistral.ai", "feat(scope): add endpoint"),
-            ("Example Developer", "dev@example.com", "feat(scope): add endpoint\n\nAI: example-model-1-0"),
-        )
-        for commit in commits:
-            with self.subTest(commit=commit):
-                status, _ = self.run_check([commit])
-                self.assertEqual(1, status)
 
 
 if __name__ == "__main__":
