@@ -87,4 +87,5 @@ jobs:
     timeout-minutes: 2
     steps:
       - name: All quality gates passed
-        run: echo "ci-gate: all required checks green"
+        run: |
+          echo "ci-gate: all required checks green"
