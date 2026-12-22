@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
 - EG-REV-15: PR descriptions and issue texts drafted with AI must be written for human readers; agent-only details belong in a collapsed `<details>` block
   ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
+- EG-CI-09: stable aggregate `ci-gate` job pinned in rulesets; drift check compares ruleset contexts against workflow job names
+  ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
 
 ### Changed
 

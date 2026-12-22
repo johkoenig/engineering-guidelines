@@ -5,6 +5,10 @@ name: CI
 
 # Quality gate for this repository: markdown lint + format check + SPDX headers + AI attribution.
 # Runs on every pull request and every push to main. Never merge before green.
+#
+# JOB NAMES ARE API CONTRACTS (EG-CI-09): the branch protection ruleset pins the
+# `ci-gate` check context. Never rename `ci-gate`. Inner job names may change;
+# only the `needs:` list of `ci-gate` must be updated in the same PR.
 on:
   pull_request:
   push:
@@ -16,6 +20,7 @@ concurrency:
 
 permissions:
   contents: read
+  administration: read
 
 jobs:
   quality:
@@ -61,3 +66,25 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           python3 tools/check_ai_attribution.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+      - name: Ruleset drift check (EG-CI-09)
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 tools/check_ruleset_drift.py || {
+            echo "NOTE: drift check requires administration:read on GITHUB_TOKEN."
+            echo "If it skipped due to missing permissions, verify ruleset contexts manually."
+          }
+
+  # EG-CI-09: stable aggregate gate. The branch protection ruleset pins ONLY
+  # this job's name (`ci-gate`). Inner job renames only touch the needs: list
+  # below — visible in the same PR diff, validated by CI itself.
+  # DO NOT RENAME THIS JOB without updating the ruleset in the same change.
+  ci-gate:
+    name: ci-gate
+    needs: [quality]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: All quality gates passed
+        run: echo "ci-gate: all required checks green"

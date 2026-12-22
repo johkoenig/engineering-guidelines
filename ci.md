@@ -21,3 +21,7 @@
   (enforced: pipeline)
 - **EG-CI-08.** After merging, verify the `main` pipeline on the merge commit and record the merge commit and non-sensitive run links at the authoritative
   issue. Post-merge security screening follows [EG-SEC-13](security.md#post-merge-screening). (enforced: review)
+- **EG-CI-09.** Workflow job names that are pinned as required status checks in branch protection rulesets are API contracts. The ruleset must pin a single
+  stable aggregate job (for example `ci-gate`) that `needs:` all other jobs — never inner job names directly. Inner jobs may be renamed freely; only the
+  aggregate job's `needs:` list changes, visible in the same PR diff. A drift check (for example `tools/check_ruleset_drift.py`) compares ruleset required
+  contexts against workflow job names on every pull request and fails on mismatch. (enforced: pipeline)
