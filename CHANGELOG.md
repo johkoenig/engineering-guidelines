@@ -31,8 +31,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
 - PR template: removed redundant checkboxes (exact head SHA, CI green, all review gates, coverage floor); added AI disclosure section, Summary guidance, and
   collapsible agent-only details block ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
-- CI workflow split into small, fast, parallel jobs named `CI / <rule-id> <what is ensured>`; a single aggregate job `CI` aggregates them and is the only pinned
-  required check on pull requests ([#109](https://github.com/johkoenig/engineering-guidelines/pull/109))
+- CI workflow split into small, fast, parallel jobs named `<rule-id> <what is ensured>`; the aggregate job `EG-CI-01 all checks green before merge` aggregates
+  them and is the only pinned required check on pull requests ([#109](https://github.com/johkoenig/engineering-guidelines/pull/109))
 
 ### Deprecated
 
