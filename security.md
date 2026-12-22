@@ -45,3 +45,9 @@ Every rule carries a stable ID (`EG-SEC-<NN>`) and an enforcement annotation (`e
 
 - **EG-SEC-13.** After merging a feature, run a source-first security screening of the changed surface (trust boundaries, credential flow, logging, resource
   caps) in addition to the CI gates. (convention)
+
+## Supply chain
+
+- **EG-SEC-14.** Every `uses:` reference in workflow files is pinned to a full 40-character commit SHA (with the release version in a comment); mutable tags and
+  branches are forbidden, so a compromised action repository cannot silently change the code your pipelines run. Local actions (`./…`) are exempt. (enforced:
+  pipeline)

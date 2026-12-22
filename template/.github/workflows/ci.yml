@@ -4,6 +4,37 @@ name: CI
 
 # Quality gates: run on every pull request and every push to main.
 # Never merge before this run is green.
+#
+# Conventions followed here (engineering-guidelines, EG-CI-09):
+# - Job names state what the job ensures as a verb phrase and reference the
+#   enforced rule ID followed by a colon where a single rule is checked,
+#   for example "EG-GIT-12: branch names are valid". Multi-rule jobs carry no
+#   ID. The workflow name forms the top level in the PR checks list, so job
+#   names do not repeat it.
+# - Issue triage lives in the separate issue.yaml workflow (EG-GIT-17).
+# - Optional mechanical merge gate (EG-CI-01/EG-CI-09 pattern): add one
+#   aggregate job and pin exactly its name in the branch protection ruleset.
+#   Uncomment and adapt the needs list to your jobs:
+#
+#   all-checks:
+#     name: "EG-CI-01: all checks are green before merge"
+#     if: always() && github.event_name == 'pull_request'
+#     needs: [quality, repo-contract, pr-metadata, job-names]
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: Verify all gates green
+#         env:
+#           NEEDS_JSON: ${{ toJSON(needs) }}
+#         run: |
+#           python3 -c '
+#           import json, os, sys
+#           needs = json.loads(os.environ["NEEDS_JSON"])
+#           failed = {k: v["result"] for k, v in needs.items() if v["result"] != "success"}
+#           if failed:
+#               print("Not all checks green before merge: " + ", ".join(f"{k}={v}" for k, v in failed.items()))
+#               sys.exit(1)
+#           print("All checks green before merge")
+#           '
 on:
   pull_request:
   push:
@@ -18,39 +49,39 @@ permissions:
 
 jobs:
   quality:
-    name: lint, format, tests, coverage
+    name: "EG-CI-02: quality gates pass"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      # Pin every action to a full commit SHA (version in comment).
+      # Pin every action to a full commit SHA (version in comment, EG-SEC-14).
       # Dependabot's github-actions ecosystem keeps the pins current.
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af685 # v6.0.1
         with:
           persist-credentials: false
       # TODO Python: setup uv, ruff check, ruff format --check, mypy --strict,
-      # pytest with coverage floor 80 (blocking).
+      # pytest with coverage floor 80 (blocking, EG-TST-05).
       # TODO Java: mvnw verify with Checkstyle, SpotBugs, ArchUnit, coverage floor 80.
       # TODO all: markdownlint-cli2 with .markdownlint.yaml, mdformat --check (with a
       # tight-separator table plugin so table separator rows are |----|-style),
-      # Semgrep and CodeQL as blocking SAST gates.
+      # Semgrep and CodeQL as blocking SAST gates (EG-MKD-01, EG-SEC-04/05).
 
   # Repository contract: file existence, dependabot configuration, Python
   # structure and SPDX headers. Blocking, same rules as the quality job.
   repo-contract:
-    name: repository contract
+    name: repository contracts are met
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # Pin every action to a full commit SHA (version in comment).
+      # Pin every action to a full commit SHA (version in comment, EG-SEC-14).
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af685 # v6.0.1
         with:
           persist-credentials: false
       - name: Check branch name
         if: github.event_name == 'pull_request'
         run: python3 tools/check_branch_name.py "${{ github.head_ref }}"
-      # Existence checks: LICENSE (EG-LIC-01), CONTRIBUTING.md (EG-DOC-05),
-      # AGENTS.md (EG-STR-06), CODEOWNERS (EG-GIT-23), issue and pull request
-      # templates (EG-CI-04), dependabot (EG-DEP-02).
+      # Existence checks: LICENSE (EG-LIC-01), CONTRIBUTING.md, AGENTS.md
+      # (EG-STR-06), CODEOWNERS (EG-GIT-20), issue and pull request templates
+      # (EG-CI-04), dependabot (EG-DEP-02).
       - name: Check required files
         run: |
           set -eu
@@ -62,7 +93,7 @@ jobs:
             fi
           done
           exit "$status"
-      # Weekly update schedule (EG-DEP-03) and update grouping (EG-DEP-04).
+      # Weekly update schedule (EG-DEP-02) and update grouping (EG-DEP-03).
       - name: Check dependabot configuration
         run: |
           set -eu
@@ -79,7 +110,7 @@ jobs:
               exit 1
             }
           fi
-      # SPDX-License-Identifier header in every comment-capable file (EG-LIC-05).
+      # SPDX-License-Identifier header in every comment-capable file (EG-LIC-04).
       # Files with YAML frontmatter carry the header after the frontmatter, so the
       # first 10 lines are checked.
       - name: Check SPDX headers
@@ -95,3 +126,28 @@ jobs:
           done < spdx-files.txt
           rm -f spdx-files.txt
           exit "$status"
+
+  # Pull request metadata: at least one type label (EG-GIT-17).
+  pr-metadata:
+    name: "EG-GIT-17: PR type and label are set"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af685 # v6.0.1
+        with:
+          persist-credentials: false
+      - name: Check pull request metadata
+        run: python3 tools/check_issue_metadata.py
+
+  # Every job sets an explicit name (EG-CI-09).
+  job-names:
+    name: "EG-CI-09: job names are explicit"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af685 # v6.0.1
+        with:
+          persist-credentials: false
+      - name: Check job names
+        run: python3 tools/check_workflow_job_names.py

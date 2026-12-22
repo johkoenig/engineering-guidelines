@@ -44,17 +44,22 @@ class RepositoryContractTests(unittest.TestCase):
                     self.assertEqual(labels, fields.get("labels"))
 
     def test_metadata_workflow_covers_type_and_label_changes(self) -> None:
-        """Both workflows validate relevant issue and pull request events."""
-        workflows = (
-            REPOSITORY_ROOT / ".github" / "workflows" / "issue-metadata.yml",
-            REPOSITORY_ROOT / "template" / ".github" / "workflows" / "issue-metadata.yml",
-        )
-        for workflow in workflows:
-            with self.subTest(workflow=workflow):
-                content = workflow.read_text(encoding="utf-8")
-                self.assertIn("types: [opened, edited, labeled, unlabeled, typed, untyped]", content)
-                self.assertIn("types: [opened, edited, labeled, unlabeled, reopened, synchronize]", content)
-                self.assertIn("run: python3 tools/check_issue_metadata.py", content)
+        """Issue triage and PR metadata validation cover the relevant events."""
+        issue_workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "issue.yaml").read_text(encoding="utf-8")
+        self.assertIn("types: [opened, edited, labeled, unlabeled, typed, untyped]", issue_workflow)
+        self.assertIn("run: python3 tools/issue_triage_bot.py", issue_workflow)
+        root_ci = (REPOSITORY_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        self.assertIn("run: python3 tools/check_issue_metadata.py", root_ci)
+        # Template mirrors the same two-workflow architecture.
+        template_issue = (
+            REPOSITORY_ROOT / "template" / ".github" / "workflows" / "issue.yaml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("types: [opened, edited, labeled, unlabeled, typed, untyped]", template_issue)
+        self.assertIn("run: python3 tools/issue_triage_bot.py", template_issue)
+        template_ci = (
+            REPOSITORY_ROOT / "template" / ".github" / "workflows" / "ci.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("run: python3 tools/check_issue_metadata.py", template_ci)
 
     def test_ci_runs_branch_and_tool_checks(self) -> None:
         """Root and template CI execute the branch check; root CI runs tool tests."""

@@ -3,8 +3,25 @@
 
 name: CI
 
-# Quality gate for this repository: markdown lint + format check + SPDX headers + AI attribution.
-# Runs on every pull request and every push to main. Never merge before green.
+# Quality gates for pull requests in this repository. KISS structure (owner
+# decision), two workflow files: this ci.yml gates pull requests, issue.yaml
+# assists issue triage.
+# - Many small, fast, parallel jobs instead of one monolith.
+# - Job names state what the job ensures (definition of done) as a verb phrase
+#   and reference the enforced guideline rule ID followed by a colon where one
+#   exists (EG-CI-09), for example `EG-GIT-21: AI contributions are attributed`.
+#   The workflow name `CI` already forms the top level in the pull request
+#   checks list (`CI / <job name>`), so job names do not repeat it. Inner job
+#   names are display labels, never pinned — renaming them is a pure display
+#   change.
+# - Exactly one aggregate job named `EG-CI-01: all checks are green before
+#   merge` (first job below) is pinned as the single required check in the
+#   branch protection ruleset. It runs only on pull_request events and fails when any
+#   job in this file is not green, so the pin effectively covers this whole
+#   file. On pushes to main the code is already on main; gates there are
+#   informational only.
+# - All other checks are informational; the required human review judges
+#   holistically (a docs-only change may ignore a red long-running pipeline).
 on:
   pull_request:
   push:
@@ -18,27 +35,72 @@ permissions:
   contents: read
 
 jobs:
-  quality:
-    name: markdown lint, format, headers, AI attribution
+  # Single pinned gate (EG-CI-01, pattern per EG-CI-09): the ruleset requires
+  # exactly this check context on pull requests. Do not rename without
+  # updating the ruleset in the same change. Inner job renames only touch
+  # the needs: list below.
+  ci:
+    name: "EG-CI-01: all checks are green before merge"
+    if: always() && github.event_name == 'pull_request'
+    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, workflow-job-names, pr-metadata, commit-messages, workflow-permissions, workflow-deployments, changelog, coverage, action-pins]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 2
+    steps:
+      - name: Verify all gates green
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: |
+          python3 -c '
+          import json, os, sys
+          needs = json.loads(os.environ["NEEDS_JSON"])
+          failed = {k: v["result"] for k, v in needs.items() if v["result"] != "success"}
+          if failed:
+              print("Not all checks green before merge: " + ", ".join(f"{k}={v}" for k, v in failed.items()))
+              sys.exit(1)
+          print("All checks green before merge")
+          '
+
+  tool-tests:
+    name: "EG-CI-02: tool contract tests pass"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: "22"
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
       - name: Tool contract tests
         run: python3 -m unittest discover -s tools -p 'test_*.py'
-      - name: Install mdformat
-        run: pip install mdformat mdformat-gfm
+
+  markdownlint:
+    name: "EG-MKD-01: markdown files are lint-clean"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
       - name: markdownlint
         run: npx --yes markdownlint-cli2 --config .markdownlint.yaml "**/*.md"
+
+  mdformat:
+    name: "EG-MKD-01: markdown formatting is canonical"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Install mdformat
+        run: pip install mdformat mdformat-gfm
       - name: mdformat + tight table separators, then fail on diff
         # SKILL.md frontmatter and .github templates are not mdformat-managed
         run: |
@@ -46,6 +108,15 @@ jobs:
           mdformat --wrap 160 $FILES
           python3 tools/tighten_table_separators.py $FILES
           git diff --exit-code
+
+  spdx-headers:
+    name: "EG-LIC-04: SPDX headers are present"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - name: SPDX headers
         run: |
           missing=0
@@ -54,10 +125,158 @@ jobs:
             grep -q 'SPDX-FileCopyrightText' "$f" || { echo "missing copyright header: $f"; missing=1; }
           done
           exit $missing
+
+  branch-name:
+    name: "EG-GIT-12: branch names are valid"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
       - name: Branch name check (EG-GIT-12, EG-GIT-13)
-        if: github.event_name == 'pull_request'
         run: python3 tools/check_branch_name.py "${{ github.head_ref }}"
+
+  ai-attribution:
+    name: "EG-GIT-21: AI contributions are attributed"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
       - name: AI attribution check (EG-GIT-21)
-        if: github.event_name == 'pull_request'
         run: |
           python3 tools/check_ai_attribution.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+
+  workflow-job-names:
+    name: "EG-CI-09: job names are explicit"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Every job sets an explicit name (EG-CI-09)
+        run: python3 tools/check_workflow_job_names.py
+
+  pr-metadata:
+    name: "EG-GIT-17: PR type and label are set"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: PR metadata check (EG-GIT-17)
+        run: python3 tools/check_issue_metadata.py
+
+  commit-messages:
+    name: "EG-GIT-01: commit messages are conventional"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
+      - name: Commitlint (EG-GIT-01–03)
+        env:
+          # Grandfather baseline: commits up to this SHA predate scope
+          # enforcement (EG-GIT-01) and are exempt; every newer commit is
+          # linted in full. Remove the baseline once legacy history is gone.
+          BASELINE_SHA: 15c8fd0d34bdc581559dc10832bf473ab1dbc9e6
+        run: npx --yes @commitlint/cli@19.8.1 --from $BASELINE_SHA --to ${{ github.event.pull_request.head.sha }}
+
+  workflow-permissions:
+    name: "EG-CI-03: workflow permissions are least-privilege"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Workflow permission hygiene (EG-CI-03)
+        run: python3 tools/check_workflow_hygiene.py --check permissions
+
+  workflow-deployments:
+    name: "EG-CI-06: deployments trigger only on tags"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Deployment trigger hygiene (EG-CI-06)
+        run: python3 tools/check_workflow_hygiene.py --check deployments
+
+  changelog:
+    name: "EG-DOC-08: changelog follows Keep a Changelog"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Changelog structure (EG-DOC-08)
+        run: python3 tools/check_changelog.py
+
+  coverage:
+    name: "EG-TST-05: tool coverage meets floor"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Tool coverage floor 80 percent (EG-TST-05)
+        run: |
+          pip install coverage
+          coverage run --source=. -m unittest discover -s tools -p 'test_*.py'
+          coverage report --include='tools/*.py' --fail-under=80
+
+  action-pins:
+    name: "EG-SEC-14: actions are pinned to commit SHAs"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Action pinning (EG-SEC-14)
+        run: python3 tools/check_action_pins.py

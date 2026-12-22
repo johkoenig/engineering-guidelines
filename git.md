@@ -59,9 +59,10 @@
   - Status: `duplicate`, `invalid`, `wontfix`
 
   The two layers have no rigid one-to-one mapping. In particular, `Task` does not imply `documentation`; type and area labels retain their own meaning. Issue
-  templates set the native type and an initial type label only where that choice is unambiguous. The
-  [issue-metadata workflow](.github/workflows/issue-metadata.yml) validates both layers after issue changes without inferring one from the other, and validates
-  pull-request type labels after pull-request changes. Examples:
+  templates set the native type and an initial type label only where that choice is unambiguous. Pull-request type labels are validated by the CI workflow after
+  pull-request changes. Issues cannot be gated at creation, so the [issue triage workflow](.github/workflows/issue.yaml) labels untriaged issues with
+  `needs-triage` and posts guidance instead of failing, and removes the label once the metadata is complete — both layers are still never inferred from each
+  other. Examples:
 
   - `Bug` + `bug` + `ci`: a reproducible failure in a CI workflow.
   - `Feature` + `enhancement` + `dependencies`: a new dependency-update capability.
