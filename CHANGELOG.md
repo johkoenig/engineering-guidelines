@@ -13,11 +13,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
+- EG-GIT-22: DCO sign-offs must come from a human, never from an AI agent ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
+- EG-GIT-23: fully AI-authored commits require a human as Author or Co-Author who carries responsibility
+  ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
+- EG-REV-15: PR descriptions and issue texts drafted with AI must be written for human readers; agent-only details belong in a collapsed `<details>` block
+  ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
+
 ### Changed
+
+- EG-GIT-21: hybrid attribution format — Variant A (human Author) uses a single `Assisted-by: <model>` line; Variant B (AI Author) keeps
+  `Co-Authored-By: <human>` + `AI: <model>` ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
+- EG-COD-01 inverted: code comments document the code itself; AI assistance is recorded in the commit per EG-GIT-21, never in code comments
+  ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
+- EG-CI-07, EG-CI-08, EG-REV-01, EG-REV-14: removed exact head SHA specificity; branch protection rulesets enforce up-to-date branches automatically
+  ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
+- PR template: removed redundant checkboxes (exact head SHA, CI green, all review gates, coverage floor); added AI disclosure section, Summary guidance, and
+  collapsible agent-only details block ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
 
 ### Deprecated
 
 ### Removed
+
+- EG-COD-02: redundant; AI attribution is fully covered by EG-GIT-21 ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
 
 ### Fixed
 

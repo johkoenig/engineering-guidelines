@@ -4,13 +4,15 @@
 """Check AI attribution consistency in commits (EG-GIT-21).
 
 Rules checked:
-1. If a commit credits a known AI tool as Co-Author (Co-Authored-By trailer),
-   an "AI: <model>" line must be present in the commit message.
-2. If the commit Author (git metadata) is a known AI tool, an "AI: <model>"
-   line must be present and a Co-Authored-By trailer must name the human
-   operator.
+1. Variant A (human Author): If the commit Author (git metadata) is a human and
+   AI assistance was used, an "Assisted-by: <model>" line must be present.
+2. Variant B (AI Author): If the commit Author (git metadata) is a known AI tool,
+   an "AI: <model>" line must be present and a Co-Authored-By trailer must name
+   the human operator.
 3. If an "AI: <model>" line is present, a known AI tool must be named as
-   Author (metadata) or Co-Author (trailer).
+   Author (metadata).
+4. If an "Assisted-by: <model>" line is present, the Author (metadata) must NOT
+   be a known AI tool (that would be Variant B, which uses "AI: <model>").
 
 Usage:
     python3 tools/check_ai_attribution.py <base-sha> <head-sha>
@@ -87,8 +89,13 @@ def has_any_coauthor(message: str) -> bool:
 
 
 def has_ai_model_line(message: str) -> bool:
-    """Check if message has an 'AI: <model>' line."""
+    """Check if message has an 'AI: <model>' line (Variant B)."""
     return bool(re.search(r"^AI:\s*\S+", message, re.MULTILINE | re.IGNORECASE))
+
+
+def has_assisted_by_line(message: str) -> bool:
+    """Check if message has an 'Assisted-by: <model>' line (Variant A)."""
+    return bool(re.search(r"^Assisted-by:\s*\S+", message, re.MULTILINE | re.IGNORECASE))
 
 
 def main() -> int:
@@ -106,18 +113,34 @@ def main() -> int:
         author_is_ai = matches_ai_tool(author_name, author_email)
         has_coauthor = has_ai_coauthor(msg)
         has_model = has_ai_model_line(msg)
+        has_assisted = has_assisted_by_line(msg)
 
-        if has_coauthor and not has_model:
-            print(f"ERROR: Commit has AI Co-Author but no 'AI: <model>' line: {short_msg}")
+        # Variant B: AI tool as Author
+        if author_is_ai:
+            if not has_model:
+                print(f"ERROR: Commit has AI tool as Author but no 'AI: <model>' line: {short_msg}")
+                errors += 1
+            elif not has_any_coauthor(msg):
+                print(f"ERROR: Commit has AI tool as Author but no Co-Authored-By trailer (human): {short_msg}")
+                errors += 1
+            if has_assisted:
+                print(f"ERROR: Commit has AI tool as Author but uses 'Assisted-by' (Variant A) instead of 'AI:' (Variant B): {short_msg}")
+                errors += 1
+        # Variant A: human Author with AI assistance
+        elif has_assisted:
+            if has_model:
+                print(f"ERROR: Commit has both 'Assisted-by' (Variant A) and 'AI:' (Variant B) lines: {short_msg}")
+                errors += 1
+            if has_coauthor:
+                print(f"ERROR: Commit has 'Assisted-by' (Variant A) but also credits an AI tool as Co-Author: {short_msg}")
+                errors += 1
+        # Legacy format detection: AI Co-Author without Assisted-by or AI: line
+        elif has_coauthor and not has_model:
+            print(f"ERROR: Commit has AI Co-Author but no 'AI: <model>' line (Variant B) or 'Assisted-by: <model>' line (Variant A): {short_msg}")
             errors += 1
-        elif author_is_ai and not has_model:
-            print(f"ERROR: Commit has AI tool as Author but no 'AI: <model>' line: {short_msg}")
-            errors += 1
-        elif author_is_ai and not has_any_coauthor(msg):
-            print(f"ERROR: Commit has AI tool as Author but no Co-Authored-By trailer: {short_msg}")
-            errors += 1
-        elif has_model and not has_coauthor and not author_is_ai:
-            print(f"ERROR: Commit has 'AI: <model>' line but no AI tool as Author or Co-Author: {short_msg}")
+        # AI: line without AI Author
+        elif has_model and not author_is_ai:
+            print(f"ERROR: Commit has 'AI: <model>' line (Variant B) but Author is not a known AI tool: {short_msg}")
             errors += 1
 
     if errors > 0:
