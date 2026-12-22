@@ -43,11 +43,15 @@ token setup below, merging a release pull request is the only regular human step
 
 ### Automatic finalization
 
-1. Merge a reviewed, green release pull request containing matching `.guidelines-version` (`vX.Y.Z`), plugin `version` (`X.Y.Z`), and exactly one `CHANGELOG.md`
-   heading `## [X.Y.Z] - YYYY-MM-DD` with non-empty notes. SemVer pre-release and build suffixes are supported when all values match.
+Between releases, `main` carries the intended next version as a SemVer development prerelease: `.guidelines-version` holds `vX.Y.Z-dev.0` and the plugin
+`version` holds `X.Y.Z-dev.0` (EG-GIT-06). The `-dev.N` marker means "work in progress toward X.Y.Z" and is never tagged.
+
+1. Merge a reviewed, green release pull request that strips the development suffix: matching `.guidelines-version` (`vX.Y.Z`), plugin `version` (`X.Y.Z`), and
+   exactly one `CHANGELOG.md` heading `## [X.Y.Z] - YYYY-MM-DD` with non-empty notes. SemVer pre-release and build suffixes are supported when all values match.
 1. The push to `main` triggers **Release tag** when a version file or the changelog changes. The workflow waits a bounded time for the required CI check on the
    exact merge commit. An unchanged version skips finalization; a new version must have higher SemVer precedence than the previous `main` version and every
-   other SemVer tag.
+   other SemVer tag. A `-dev.N` development version never finalizes a release; after each release a follow-up bump pull request sets the next development
+   version (for example `v1.4.1-dev.0`) and refreshes the `Unreleased` changelog section.
 1. Before any write, the finalize step verifies the exact commit, all metadata, release notes, and existing tag/release state. Conflicting tags, targets, or
    metadata fail closed. It then creates or normalizes the draft to the full commit SHA and authoritative changelog notes, creates a missing lightweight tag on
    that exact commit, publishes the release, and verifies tag identity, target, notes, publication state, and prerelease flag. Every create or PATCH sends the
