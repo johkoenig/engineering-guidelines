@@ -20,6 +20,7 @@ name: CI
 #
 #   all-checks:
 #     name: "EG-CI-01: all checks are green before merge"
+#     if: always()
 #     needs: [quality, repo-contract, pr-metadata, job-names]
 #     runs-on: ubuntu-latest
 #     steps:
@@ -38,6 +39,7 @@ name: CI
 #           '
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
 
