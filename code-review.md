@@ -12,8 +12,8 @@ Every rule carries a stable ID (`EG-REV-<NN>`) and an enforcement annotation (`e
 - **EG-REV-01.** Every pull request receives at least one human review before merge (EG-CI-05, EG-GIT-19). This document defines what that review checks. In a
   single-maintainer repository where no other contributor is available to cross-check the change, the owner's functional acceptance may be documented as a
   visible pull request comment if the platform prevents the author from submitting an approving review. The comment must record the owner's standing
-  instruction, the checked issue acceptance criteria, each review gate judged not applicable with its reason, and the CI status for the exact head SHA. Team
-  repositories and changes with an available cross-checker still require a separate human approving review. (enforced: review)
+  instruction, the checked issue acceptance criteria, and each review gate judged not applicable with its reason. Team repositories and changes with an
+  available cross-checker still require a separate human approving review. (enforced: review)
 - **EG-REV-02.** The review is anchored in the linked issue: the change must fulfill the issue's acceptance criteria, nothing more, nothing less (EG-GIT-16).
   (enforced: review)
 - **EG-REV-03.** The review checks the change, not the person: comments are factual, actionable, and about the code. (convention)
@@ -46,4 +46,10 @@ Every rule carries a stable ID (`EG-REV-<NN>`) and an enforcement annotation (`e
 ## Final revision review
 
 - **EG-REV-14.** After iterative fixes, the reviewer inspects the final diff again, including discarded or replaced approaches. Evidence from an earlier
-  revision is not evidence for the final head SHA (EG-CI-07). (enforced: review)
+  revision is not evidence for the final state. (enforced: review)
+
+## Communication
+
+- **EG-REV-15.** Pull request descriptions and issue texts drafted with AI assistance must be written for human readers: they state the problem solved, what
+  changed at a high level, and how to verify the change. Raw tool output, file-by-file diff restatements, and agent-only details (prompts, plans, logs) are
+  forbidden in the visible text; agent-only details belong in a collapsed `<details>` block. (enforced: review)

@@ -85,10 +85,14 @@
 - **EG-GIT-21.** The commit message follows the standard structure: headline (`<type>(<scope>): <subject>`), one blank line, body, one blank line, then trailers
   at the very bottom in standard git trailer format (`Token: Value`, one per line, parsed by `git interpret-trailers`). The commit **Author** is git metadata
   only and never a line in the message text. **Without AI assistance**, the human developer is the Author (metadata) and no authorship trailers are added; the
-  message ends after the body. **With AI assistance**, both authorship variants are allowed and both name the same two parties: either the human developer is
-  the **Author** (metadata) and the **AI tool** is the **Co-Author**, or the **AI tool** is the Author (metadata) and the human developer is the **Co-Author**.
-  The Co-Author is credited via `Co-Authored-By: <Name> <Email>`, followed directly by the specific **model** on its own line: `AI: <model>`. Both lines sit at
-  the bottom, after headline and body. (convention)
+  message ends after the body. **With AI assistance**, two authorship variants are allowed:
+
+  - **Variant A — human developer is the Author** (metadata): a single `Assisted-by: <model>` line at the bottom, after headline and body. The tool name and
+    email are omitted (Nextcloud AI Policy compatible).
+  - **Variant B — AI tool is the Author** (metadata): the human developer is credited via `Co-Authored-By: <Name> <Email>`, followed directly by the specific
+    **model** on its own line: `AI: <model>`. Both lines sit at the bottom, after headline and body.
+
+  (convention)
 
 Example without AI assistance (Author metadata: `Example Developer <dev@example.com>`, no trailers):
 
@@ -98,18 +102,17 @@ feat(scope): add login endpoint
 Body text explaining the change.
 ```
 
-Example with AI assistance, human developer as Author (Author metadata: `Example Developer <dev@example.com>`):
+Example with AI assistance, Variant A — human developer as Author (Author metadata: `Example Developer <dev@example.com>`):
 
 ```text
 feat(scope): add login endpoint
 
 Body text explaining the change.
 
-Co-Authored-By: Example Tool <tool@example.com>
-AI: example-model-1-0
+Assisted-by: example-model-1-0
 ```
 
-Example with AI assistance, AI tool as Author (Author metadata: `Example Tool <tool@example.com>`):
+Example with AI assistance, Variant B — AI tool as Author (Author metadata: `Example Tool <tool@example.com>`):
 
 ```text
 feat(scope): add login endpoint
@@ -119,3 +122,9 @@ Body text explaining the change.
 Co-Authored-By: Example Developer <dev@example.com>
 AI: example-model-1-0
 ```
+
+- **EG-GIT-22.** `Signed-off-by` tags (DCO sign-offs) must come from a human, never from an AI agent. Only humans can legally certify the Developer Certificate
+  of Origin. (enforced: review)
+
+- **EG-GIT-23.** Fully AI-authored commits are permitted, but a human must always appear in the commit (as Author or Co-Author) and in the pull request, and
+  carries responsibility for everything submitted. AI agents must not act on their own. (enforced: review)
