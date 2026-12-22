@@ -6,8 +6,9 @@
 GitHub cannot require native types or labels at issue creation, so a failing
 metadata check only produces confusing failure emails. Instead this bot labels
 untriaged issues with `needs-triage` and posts an explanatory comment, and
-removes the label again once the metadata is complete. It never fails: API
-errors are reported as warnings and the run stays green.
+removes the label again once the metadata is complete. Triage never fails on
+content or API errors (warnings only, no failure emails); a missing GitHub
+token is a configuration error and fails fast with the required permission.
 
 Usage (GitHub Actions, issues events):
     GITHUB_TOKEN=... python3 tools/issue_triage_bot.py
@@ -81,13 +82,23 @@ def api(method: str, path: str, token: str, repo: str, payload: dict | None = No
 
 
 def main() -> int:
-    """Run the triage bot against the current issues event payload."""
+    """Run the triage bot against the current issues event payload.
+
+    Configuration errors (missing token or event context) fail fast with a
+    clear message naming the required permission; triage itself never fails.
+    """
     token = os.environ.get("GITHUB_TOKEN", "")
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     event_path = os.environ.get("GITHUB_EVENT_PATH", "")
-    if not token or not repo or not event_path:
-        print("SKIP: GITHUB_TOKEN, GITHUB_REPOSITORY and GITHUB_EVENT_PATH are required.")
-        return 0
+    if not token or not repo:
+        print(
+            "ERROR: GitHub token missing. Set GITHUB_TOKEN with 'issues: write' permission "
+            "(workflow permissions: issues: write) and GITHUB_REPOSITORY in this project."
+        )
+        return 2
+    if not event_path:
+        print("ERROR: GITHUB_EVENT_PATH is not set; run this bot from a GitHub Actions issues event.")
+        return 2
     try:
         with open(event_path, encoding="utf-8") as event_file:
             event = json.load(event_file)

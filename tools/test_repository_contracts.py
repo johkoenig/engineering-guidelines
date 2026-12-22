@@ -50,13 +50,16 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("run: python3 tools/issue_triage_bot.py", issue_workflow)
         root_ci = (REPOSITORY_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
         self.assertIn("run: python3 tools/check_issue_metadata.py", root_ci)
-        # Template still ships the previous combined metadata workflow until synced.
-        template_workflow = (
-            REPOSITORY_ROOT / "template" / ".github" / "workflows" / "issue-metadata.yml"
+        # Template mirrors the same two-workflow architecture.
+        template_issue = (
+            REPOSITORY_ROOT / "template" / ".github" / "workflows" / "issue.yaml"
         ).read_text(encoding="utf-8")
-        self.assertIn("types: [opened, edited, labeled, unlabeled, typed, untyped]", template_workflow)
-        self.assertIn("types: [opened, edited, labeled, unlabeled, reopened, synchronize]", template_workflow)
-        self.assertIn("run: python3 tools/check_issue_metadata.py", template_workflow)
+        self.assertIn("types: [opened, edited, labeled, unlabeled, typed, untyped]", template_issue)
+        self.assertIn("run: python3 tools/issue_triage_bot.py", template_issue)
+        template_ci = (
+            REPOSITORY_ROOT / "template" / ".github" / "workflows" / "ci.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("run: python3 tools/check_issue_metadata.py", template_ci)
 
     def test_ci_runs_branch_and_tool_checks(self) -> None:
         """Root and template CI execute the branch check; root CI runs tool tests."""

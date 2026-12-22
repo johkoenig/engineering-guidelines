@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   triage:
-    name: "EG-GIT-17: untriaged issues labeled"
+    name: "EG-GIT-17: untriaged issues are labeled"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

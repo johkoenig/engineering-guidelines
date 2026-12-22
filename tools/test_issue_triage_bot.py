@@ -86,13 +86,13 @@ class MainTests(unittest.TestCase):
             status = issue_triage_bot.main()
         return status, output.getvalue(), calls
 
-    def test_skip_without_environment(self) -> None:
-        """Missing environment variables skip gracefully."""
+    def test_missing_token_fails_with_permission_message(self) -> None:
+        """A missing token is a configuration error and fails with guidance."""
         output = io.StringIO()
         with patch.dict(os.environ, {}, clear=True), redirect_stdout(output):
             status = issue_triage_bot.main()
-        self.assertEqual(0, status)
-        self.assertIn("SKIP", output.getvalue())
+        self.assertEqual(2, status)
+        self.assertIn("issues: write", output.getvalue())
 
     def test_add_flow_labels_and_comments(self) -> None:
         """An untriaged issue triggers label creation, label add, and comment."""
