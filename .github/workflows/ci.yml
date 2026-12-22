@@ -16,10 +16,11 @@ name: CI
 #   change.
 # - Exactly one aggregate job named `EG-CI-01: all checks are green before
 #   merge` (first job below) is pinned as the single required check in the
-#   branch protection ruleset. It runs only on pull_request events and fails when any
-#   job in this file is not green, so the pin effectively covers this whole
-#   file. On pushes to main the code is already on main; gates there are
-#   informational only.
+#   branch protection ruleset. It runs on every event and fails when any job
+#   in this file is not green (pull-request-only jobs report "skipped" on
+#   pushes, which is tolerated), so the pin effectively covers this whole
+#   file. The pin blocks only pull request merges; on pushes to main the gate
+#   is the signal for the release automation and otherwise informational.
 # - All other checks are informational; the required human review judges
 #   holistically (a docs-only change may ignore a red long-running pipeline).
 on:
@@ -38,10 +39,11 @@ jobs:
   # Single pinned gate (EG-CI-01, pattern per EG-CI-09): the ruleset requires
   # exactly this check context on pull requests. Do not rename without
   # updating the ruleset in the same change. Inner job renames only touch
-  # the needs: list below.
+  # the needs: list below. The gate runs on every event: on pushes to main it
+  # is the signal for the release automation (rollout.md), and pull-request-
+  # only jobs report "skipped" there, which the verification tolerates.
   ci:
     name: "EG-CI-01: all checks are green before merge"
-    if: always() && github.event_name == 'pull_request'
     needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, workflow-job-names, pr-metadata, commit-messages, workflow-permissions, workflow-deployments, changelog, coverage, action-pins]
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -53,7 +55,7 @@ jobs:
           python3 -c '
           import json, os, sys
           needs = json.loads(os.environ["NEEDS_JSON"])
-          failed = {k: v["result"] for k, v in needs.items() if v["result"] != "success"}
+          failed = {k: v["result"] for k, v in needs.items() if v["result"] not in ("success", "skipped")}
           if failed:
               print("Not all checks green before merge: " + ", ".join(f"{k}={v}" for k, v in failed.items()))
               sys.exit(1)

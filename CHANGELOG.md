@@ -42,6 +42,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - CI workflow split into small, fast, parallel jobs named `<rule-id>: <subject> <verb phrase>`; the aggregate job `EG-CI-01: all checks are green before merge`
   aggregates them and is the only pinned required check on pull requests ([#110](https://github.com/johkoenig/engineering-guidelines/issues/110))
 - EG-CI-03 and EG-DOC-08 upgraded from review/convention to pipeline enforcement ([#110](https://github.com/johkoenig/engineering-guidelines/issues/110))
+- The aggregate CI gate runs on all events and tolerates skipped pull-request-only jobs on pushes, so the release automation receives its signal on merge
+  commits; the required pin still blocks only pull request merges ([#111](https://github.com/johkoenig/engineering-guidelines/issues/111))
 
 ### Deprecated
 
