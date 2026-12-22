@@ -3,15 +3,17 @@
 
 name: CI
 
-# Quality gates for this repository. KISS structure (owner decision):
+# Quality gates for pull requests in this repository. KISS structure (owner
+# decision), two workflow files: this ci.yml gates pull requests, issue.yaml
+# assists issue triage.
 # - Many small, fast, parallel jobs instead of one monolith.
 # - Job names state what the job ensures (definition of done) and reference
-#   the enforced guideline rule ID where one exists (EG-CI-09), for example
-#   `EG-GIT-21 AI attribution complete`. The workflow name `CI` already forms
-#   the top level in the pull request checks list (`CI / <job name>`), so job
-#   names do not repeat it. Inner job names are display labels, never pinned —
-#   renaming them is a pure display change.
-# - Exactly one aggregate job named `EG-CI-01 all checks green before merge`
+#   the enforced guideline rule ID followed by a colon where one exists
+#   (EG-CI-09), for example `EG-GIT-21: AI attribution complete`. The workflow
+#   name `CI` already forms the top level in the pull request checks list
+#   (`CI / <job name>`), so job names do not repeat it. Inner job names are
+#   display labels, never pinned — renaming them is a pure display change.
+# - Exactly one aggregate job named `EG-CI-01: all checks green before merge`
 #   (first job below) is pinned as the single required check in the branch
 #   protection ruleset. It runs only on pull_request events and fails when any
 #   job in this file is not green, so the pin effectively covers this whole
@@ -37,9 +39,9 @@ jobs:
   # updating the ruleset in the same change. Inner job renames only touch
   # the needs: list below.
   ci:
-    name: EG-CI-01 all checks green before merge
+    name: "EG-CI-01: all checks green before merge"
     if: always() && github.event_name == 'pull_request'
-    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, workflow-job-names]
+    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, workflow-job-names, pr-metadata]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -72,7 +74,7 @@ jobs:
         run: python3 -m unittest discover -s tools -p 'test_*.py'
 
   markdownlint:
-    name: EG-MKD-01 markdown lint clean
+    name: "EG-MKD-01: markdown lint clean"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -86,7 +88,7 @@ jobs:
         run: npx --yes markdownlint-cli2 --config .markdownlint.yaml "**/*.md"
 
   mdformat:
-    name: EG-MKD-01 markdown format canonical
+    name: "EG-MKD-01: markdown format canonical"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -107,7 +109,7 @@ jobs:
           git diff --exit-code
 
   spdx-headers:
-    name: EG-LIC-04 SPDX headers present
+    name: "EG-LIC-04: SPDX headers present"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -124,7 +126,7 @@ jobs:
           exit $missing
 
   branch-name:
-    name: EG-GIT-12 branch name valid
+    name: "EG-GIT-12: branch name valid"
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -139,7 +141,7 @@ jobs:
         run: python3 tools/check_branch_name.py "${{ github.head_ref }}"
 
   ai-attribution:
-    name: EG-GIT-21 AI attribution complete
+    name: "EG-GIT-21: AI attribution complete"
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -156,7 +158,7 @@ jobs:
           python3 tools/check_ai_attribution.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
 
   workflow-job-names:
-    name: EG-CI-09 job names explicit
+    name: "EG-CI-09: job names explicit"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -168,3 +170,18 @@ jobs:
           python-version: "3.13"
       - name: Every job sets an explicit name (EG-CI-09)
         run: python3 tools/check_workflow_job_names.py
+
+  pr-metadata:
+    name: "EG-GIT-17: PR type and label set"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: PR metadata check (EG-GIT-17)
+        run: python3 tools/check_issue_metadata.py

@@ -18,8 +18,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
 - EG-REV-15: PR descriptions and issue texts drafted with AI must be written for human readers; agent-only details belong in a collapsed `<details>` block
   ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
-- EG-CI-09: every workflow job sets an explicit `name:` attribute stating what it ensures, with the enforced rule ID as prefix; inner job names are never
-  pinned, a single stable aggregate job per workflow may be ([#109](https://github.com/johkoenig/engineering-guidelines/pull/109))
+- EG-CI-09: every workflow job sets an explicit `name:` attribute stating what it ensures, with the enforced rule ID and a colon as prefix; inner job names are
+  never pinned, a single stable aggregate job per workflow may be ([#109](https://github.com/johkoenig/engineering-guidelines/pull/109))
+- Issue triage workflow `issue.yaml` labels untriaged issues with `needs-triage` and posts guidance instead of a failing metadata check; pull request metadata
+  validation moved into the CI workflow as job `EG-GIT-17: PR type and label set` ([#109](https://github.com/johkoenig/engineering-guidelines/pull/109))
 
 ### Changed
 
@@ -31,7 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
 - PR template: removed redundant checkboxes (exact head SHA, CI green, all review gates, coverage floor); added AI disclosure section, Summary guidance, and
   collapsible agent-only details block ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
-- CI workflow split into small, fast, parallel jobs named `<rule-id> <what is ensured>`; the aggregate job `EG-CI-01 all checks green before merge` aggregates
+- CI workflow split into small, fast, parallel jobs named `<rule-id>: <what is ensured>`; the aggregate job `EG-CI-01: all checks green before merge` aggregates
   them and is the only pinned required check on pull requests ([#109](https://github.com/johkoenig/engineering-guidelines/pull/109))
 
 ### Deprecated
@@ -39,6 +41,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Removed
 
 - EG-COD-02: redundant; AI attribution is fully covered by EG-GIT-21 ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
+- `issue-metadata.yml` workflow: replaced by the `issue.yaml` triage bot and the CI-integrated pull request metadata check
+  ([#109](https://github.com/johkoenig/engineering-guidelines/pull/109))
 
 ### Fixed
 
