@@ -20,7 +20,6 @@ concurrency:
 
 permissions:
   contents: read
-  administration: read
 
 jobs:
   quality:
@@ -68,13 +67,10 @@ jobs:
           python3 tools/check_ai_attribution.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
       - name: Ruleset drift check (EG-CI-09)
         if: github.event_name == 'pull_request'
+        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python3 tools/check_ruleset_drift.py || {
-            echo "NOTE: drift check requires administration:read on GITHUB_TOKEN."
-            echo "If it skipped due to missing permissions, verify ruleset contexts manually."
-          }
+        run: python3 tools/check_ruleset_drift.py
 
   # EG-CI-09: stable aggregate gate. The branch protection ruleset pins ONLY
   # this job's name (`ci-gate`). Inner job renames only touch the needs: list
