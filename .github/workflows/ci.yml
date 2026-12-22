@@ -3,8 +3,15 @@
 
 name: CI
 
-# Quality gate for this repository: markdown lint + format check + SPDX headers + AI attribution.
-# Runs on every pull request and every push to main. Never merge before green.
+# Quality gates for this repository. KISS structure (owner decision):
+# - Many small, fast, parallel jobs with clear names instead of one monolith.
+# - All checks are informational: no required status checks are pinned in the
+#   branch protection ruleset. The required human review is the merge gate and
+#   judges holistically (a docs-only change may legitimately ignore a red or
+#   cancelled long-running pipeline).
+# - EG-CI-09: every job sets an explicit `name:` attribute (checked by the
+#   `workflow job names` job below). Job names are display labels, not API
+#   contracts — renaming a job has no effect outside this file.
 on:
   pull_request:
   push:
@@ -18,27 +25,47 @@ permissions:
   contents: read
 
 jobs:
-  quality:
-    name: markdown lint, format, headers, AI attribution
+  tool-tests:
+    name: tool tests
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-          fetch-depth: 0
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: "22"
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
       - name: Tool contract tests
         run: python3 -m unittest discover -s tools -p 'test_*.py'
-      - name: Install mdformat
-        run: pip install mdformat mdformat-gfm
+
+  markdownlint:
+    name: markdownlint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22"
       - name: markdownlint
         run: npx --yes markdownlint-cli2 --config .markdownlint.yaml "**/*.md"
+
+  mdformat:
+    name: mdformat
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Install mdformat
+        run: pip install mdformat mdformat-gfm
       - name: mdformat + tight table separators, then fail on diff
         # SKILL.md frontmatter and .github templates are not mdformat-managed
         run: |
@@ -46,6 +73,15 @@ jobs:
           mdformat --wrap 160 $FILES
           python3 tools/tighten_table_separators.py $FILES
           git diff --exit-code
+
+  spdx-headers:
+    name: SPDX headers
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - name: SPDX headers
         run: |
           missing=0
@@ -54,10 +90,49 @@ jobs:
             grep -q 'SPDX-FileCopyrightText' "$f" || { echo "missing copyright header: $f"; missing=1; }
           done
           exit $missing
+
+  branch-name:
+    name: branch name
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
       - name: Branch name check (EG-GIT-12, EG-GIT-13)
-        if: github.event_name == 'pull_request'
         run: python3 tools/check_branch_name.py "${{ github.head_ref }}"
+
+  ai-attribution:
+    name: AI attribution
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
       - name: AI attribution check (EG-GIT-21)
-        if: github.event_name == 'pull_request'
         run: |
           python3 tools/check_ai_attribution.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+
+  workflow-job-names:
+    name: workflow job names
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Every job sets an explicit name (EG-CI-09)
+        run: python3 tools/check_workflow_job_names.py

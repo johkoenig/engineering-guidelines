@@ -21,3 +21,6 @@
   (enforced: pipeline)
 - **EG-CI-08.** After merging, verify the `main` pipeline on the merge commit and record the merge commit and non-sensitive run links at the authoritative
   issue. Post-merge security screening follows [EG-SEC-13](security.md#post-merge-screening). (enforced: review)
+- **EG-CI-09.** Every workflow job sets an explicit `name:` attribute: the job name is the display label reviewers see on the pull request, and a job without
+  one shows its cryptic technical ID instead. Job names are display labels, not API contracts — they are never pinned as required status checks, so renaming a
+  job is a pure display change. The convention is enforced by a pipeline check (for example `tools/check_workflow_job_names.py`). (enforced: pipeline)
