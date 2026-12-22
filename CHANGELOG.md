@@ -18,8 +18,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
 - EG-REV-15: PR descriptions and issue texts drafted with AI must be written for human readers; agent-only details belong in a collapsed `<details>` block
   ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
-- EG-CI-09: every workflow job sets an explicit `name:` attribute, enforced by a pipeline check; job names are display labels, never pinned required checks
-  ([#109](https://github.com/johkoenig/engineering-guidelines/pull/109))
+- EG-CI-09: every workflow job sets an explicit `name:` attribute stating what it ensures, with the enforced rule ID as prefix; inner job names are never
+  pinned, a single stable aggregate job per workflow may be ([#109](https://github.com/johkoenig/engineering-guidelines/pull/109))
 
 ### Changed
 
@@ -31,8 +31,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
 - PR template: removed redundant checkboxes (exact head SHA, CI green, all review gates, coverage floor); added AI disclosure section, Summary guidance, and
   collapsible agent-only details block ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
-- CI workflow split into small, fast, parallel jobs with clear names; all checks are informational, the required human review is the merge gate
-  ([#109](https://github.com/johkoenig/engineering-guidelines/pull/109))
+- CI workflow split into small, fast, parallel jobs named `CI / <rule-id> <what is ensured>`; a single aggregate job `CI` aggregates them and is the only pinned
+  required check on pull requests ([#109](https://github.com/johkoenig/engineering-guidelines/pull/109))
 
 ### Deprecated
 

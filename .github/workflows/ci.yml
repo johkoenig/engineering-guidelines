@@ -4,14 +4,18 @@
 name: CI
 
 # Quality gates for this repository. KISS structure (owner decision):
-# - Many small, fast, parallel jobs with clear names instead of one monolith.
-# - All checks are informational: no required status checks are pinned in the
-#   branch protection ruleset. The required human review is the merge gate and
-#   judges holistically (a docs-only change may legitimately ignore a red or
-#   cancelled long-running pipeline).
-# - EG-CI-09: every job sets an explicit `name:` attribute (checked by the
-#   `workflow job names` job below). Job names are display labels, not API
-#   contracts — renaming a job has no effect outside this file.
+# - Many small, fast, parallel jobs instead of one monolith.
+# - Job names follow the schema `CI / <rule-id> <what is ensured>` (EG-CI-09):
+#   the name states the definition of done and references the enforced
+#   guideline rule where one exists. Inner job names are display labels,
+#   never pinned — renaming them is a pure display change.
+# - Exactly one aggregate job named `CI` (first job below) is pinned as the
+#   single required check in the branch protection ruleset. It runs only on
+#   pull_request events and fails when any job in this file is not green,
+#   so the pin effectively covers this whole file. On pushes to main the
+#   code is already on main; gates there are informational only.
+# - All other checks are informational; the required human review judges
+#   holistically (a docs-only change may ignore a red long-running pipeline).
 on:
   pull_request:
   push:
@@ -25,8 +29,32 @@ permissions:
   contents: read
 
 jobs:
+  # Single pinned gate (EG-CI-09): the ruleset requires exactly this check
+  # context on pull requests. Do not rename without updating the ruleset in
+  # the same change. Inner job renames only touch the needs: list below.
+  ci:
+    name: CI
+    if: always() && github.event_name == 'pull_request'
+    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, workflow-job-names]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify all gates green
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: |
+          python3 -c '
+          import json, os, sys
+          needs = json.loads(os.environ["NEEDS_JSON"])
+          failed = {k: v["result"] for k, v in needs.items() if v["result"] != "success"}
+          if failed:
+              print("CI gate not green: " + ", ".join(f"{k}={v}" for k, v in failed.items()))
+              sys.exit(1)
+          print("CI: all gates green")
+          '
+
   tool-tests:
-    name: tool tests
+    name: CI / tool contract tests pass
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -40,7 +68,7 @@ jobs:
         run: python3 -m unittest discover -s tools -p 'test_*.py'
 
   markdownlint:
-    name: markdownlint
+    name: CI / EG-MKD-01 markdown lint clean
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -54,7 +82,7 @@ jobs:
         run: npx --yes markdownlint-cli2 --config .markdownlint.yaml "**/*.md"
 
   mdformat:
-    name: mdformat
+    name: CI / EG-MKD-01 markdown format canonical
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -75,7 +103,7 @@ jobs:
           git diff --exit-code
 
   spdx-headers:
-    name: SPDX headers
+    name: CI / EG-LIC-04 SPDX headers present
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -92,7 +120,7 @@ jobs:
           exit $missing
 
   branch-name:
-    name: branch name
+    name: CI / EG-GIT-12 branch name valid
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -107,7 +135,7 @@ jobs:
         run: python3 tools/check_branch_name.py "${{ github.head_ref }}"
 
   ai-attribution:
-    name: AI attribution
+    name: CI / EG-GIT-21 AI attribution complete
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -124,7 +152,7 @@ jobs:
           python3 tools/check_ai_attribution.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
 
   workflow-job-names:
-    name: workflow job names
+    name: CI / EG-CI-09 job names explicit
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
