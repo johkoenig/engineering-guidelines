@@ -13,9 +13,9 @@ from unittest.mock import mock_open, patch
 import issue_triage_bot
 
 
-def make_issue(labels: list[str], native_type: str | None = None) -> dict:
+def make_issue(labels: list[str], native_type: str | None = None, number: int = 42) -> dict:
     """Build a synthetic issue payload."""
-    issue: dict = {"number": 42, "labels": [{"name": name} for name in labels]}
+    issue: dict = {"number": number, "labels": [{"name": name} for name in labels]}
     if native_type is not None:
         issue["type"] = {"name": native_type}
     return issue
@@ -57,34 +57,50 @@ class PlanTests(unittest.TestCase):
 
 
 class MainTests(unittest.TestCase):
-    """Exercise the entry point with mocked environment and API."""
+    """Exercise the entry point with a stale payload and a mocked API re-fetch."""
 
-    def run_main(self, issue: dict, api_side_effect=None) -> tuple[int, str, list]:
-        """Run main() against a synthetic event payload and mocked API."""
-        event = json.dumps({"issue": issue})
+    def run_main(
+        self,
+        current_issue: dict,
+        payload_issue: dict | None = None,
+        api_side_effect: Exception | None = None,
+        env_extra: dict | None = None,
+    ) -> tuple[int, str, list, list]:
+        """Run main() with an event snapshot and a mocked API re-fetch.
+
+        Returns (status, output, api_calls, sleeps). The event payload may
+        deliberately disagree with current_issue to prove the re-fetch wins.
+        """
+        payload_issue = payload_issue or current_issue
+        event = json.dumps({"issue": payload_issue})
         calls: list = []
+        sleeps: list = []
 
         def fake_api(method, path, token, repo, payload=None):
             calls.append((method, path, payload))
             if api_side_effect is not None:
                 raise api_side_effect
+            if method == "GET" and path == f"/issues/{current_issue['number']}":
+                return current_issue
+            return None
 
+        env = {
+            "GITHUB_TOKEN": "fake",
+            "GITHUB_REPOSITORY": "owner/repo",
+            "GITHUB_EVENT_PATH": "event.json",
+        }
+        if env_extra:
+            env.update(env_extra)
         output = io.StringIO()
         with (
-            patch.dict(
-                os.environ,
-                {
-                    "GITHUB_TOKEN": "fake",
-                    "GITHUB_REPOSITORY": "owner/repo",
-                    "GITHUB_EVENT_PATH": "event.json",
-                },
-            ),
+            patch.dict(os.environ, env),
             patch("builtins.open", mock_open(read_data=event)),
             patch.object(issue_triage_bot, "api", side_effect=fake_api),
+            patch.object(issue_triage_bot.time, "sleep", side_effect=lambda seconds: sleeps.append(seconds)),
             redirect_stdout(output),
         ):
             status = issue_triage_bot.main()
-        return status, output.getvalue(), calls
+        return status, output.getvalue(), calls, sleeps
 
     def test_missing_token_fails_with_permission_message(self) -> None:
         """A missing token is a configuration error and fails with guidance."""
@@ -94,33 +110,74 @@ class MainTests(unittest.TestCase):
         self.assertEqual(2, status)
         self.assertIn("issues: write", output.getvalue())
 
+    def test_invalid_delay_fails_config(self) -> None:
+        """A non-numeric delay is a configuration error."""
+        status, output, _, _ = self.run_main(make_issue([]), env_extra={"TRIAGE_DELAY_SECONDS": "abc"})
+        self.assertEqual(2, status)
+        self.assertIn("TRIAGE_DELAY_SECONDS", output)
+
+    def test_negative_delay_fails_config(self) -> None:
+        """A negative delay is a configuration error."""
+        status, output, _, _ = self.run_main(make_issue([]), env_extra={"TRIAGE_DELAY_SECONDS": "-5"})
+        self.assertEqual(2, status)
+        self.assertIn("TRIAGE_DELAY_SECONDS", output)
+
+    def test_delay_sleeps_before_refetch(self) -> None:
+        """The configured delay is slept before the current state is fetched."""
+        status, _, calls, sleeps = self.run_main(
+            make_issue(["bug"], "Bug"), env_extra={"TRIAGE_DELAY_SECONDS": "30"}
+        )
+        self.assertEqual(0, status)
+        self.assertEqual([30.0], sleeps)
+        self.assertEqual("GET", calls[0][0])
+
     def test_add_flow_labels_and_comments(self) -> None:
         """An untriaged issue triggers label creation, label add, and comment."""
-        status, output, calls = self.run_main(make_issue([]))
+        status, output, calls, _ = self.run_main(make_issue([]))
         self.assertEqual(0, status)
-        methods = [call[0] for call in calls]
-        self.assertEqual(["POST", "POST", "POST"], methods)
-        self.assertEqual("/labels", calls[0][1])
-        self.assertEqual("/issues/42/labels", calls[1][1])
-        self.assertEqual("/issues/42/comments", calls[2][1])
+        self.assertEqual(["GET", "POST", "POST", "POST"], [call[0] for call in calls])
+        self.assertEqual("/labels", calls[1][1])
+        self.assertEqual("/issues/42/labels", calls[2][1])
+        self.assertEqual("/issues/42/comments", calls[3][1])
         self.assertIn("needs-triage", output)
 
     def test_remove_flow_deletes_label_without_comment(self) -> None:
         """A completed issue only loses the triage label."""
-        status, _, calls = self.run_main(make_issue(["needs-triage", "bug"], "Bug"))
+        status, _, calls, _ = self.run_main(make_issue(["needs-triage", "bug"], "Bug"))
         self.assertEqual(0, status)
-        self.assertEqual([("DELETE", "/issues/42/labels/needs-triage", None)], calls)
+        self.assertEqual(
+            [("GET", "/issues/42", None), ("DELETE", "/issues/42/labels/needs-triage", None)], calls
+        )
 
-    def test_noop_flow_calls_no_api(self) -> None:
-        """A complete unmarked issue triggers no API calls."""
-        status, output, calls = self.run_main(make_issue(["bug"], "Bug"))
+    def test_noop_flow_only_refetches(self) -> None:
+        """A complete unmarked issue triggers only the state re-fetch."""
+        status, output, calls, _ = self.run_main(make_issue(["bug"], "Bug"))
         self.assertEqual(0, status)
-        self.assertEqual([], calls)
+        self.assertEqual([("GET", "/issues/42", None)], calls)
         self.assertIn("nothing to do", output)
+
+    def test_stale_payload_is_ignored(self) -> None:
+        """An incomplete snapshot must not stamp a now-complete issue."""
+        status, output, calls, _ = self.run_main(
+            current_issue=make_issue(["bug"], "Bug"),
+            payload_issue=make_issue([]),
+        )
+        self.assertEqual(0, status)
+        self.assertEqual([("GET", "/issues/42", None)], calls)
+        self.assertIn("nothing to do", output)
+
+    def test_refetch_state_wins_for_add(self) -> None:
+        """A complete snapshot must not suppress a now-incomplete issue."""
+        status, _, calls, _ = self.run_main(
+            current_issue=make_issue([]),
+            payload_issue=make_issue(["bug"], "Bug"),
+        )
+        self.assertEqual(0, status)
+        self.assertEqual(["GET", "POST", "POST", "POST"], [call[0] for call in calls])
 
     def test_api_error_never_fails_the_run(self) -> None:
         """API errors produce a warning but exit code 0 (no failure emails)."""
-        status, output, _ = self.run_main(make_issue([]), api_side_effect=RuntimeError("boom"))
+        status, output, _, _ = self.run_main(make_issue([]), api_side_effect=RuntimeError("boom"))
         self.assertEqual(0, status)
         self.assertIn("WARNING", output)
 
