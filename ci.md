@@ -17,7 +17,7 @@
   [Code review conventions](code-review.md). Enforced by the required-approvals ruleset. (enforced: pipeline)
 - **EG-CI-06.** Deployment pipelines trigger only on release tags (`vX.Y.Z`), never on pushes to `main`. (enforced: pipeline)
 - **EG-CI-07.** Before every push, run the applicable repository-wide CI gates with their pinned tooling; a subset of checks is not evidence of equivalence.
-  After every push, verify that all required runs exist and are green. Missing or stale runs are reported as missing evidence, never as successful
-  verification. (enforced: pipeline)
+  After every push, verify that all required runs exist and are green. Missing or stale runs are reported as missing evidence, never as successful verification.
+  (enforced: pipeline)
 - **EG-CI-08.** After merging, verify the `main` pipeline on the merge commit and record the merge commit and non-sensitive run links at the authoritative
   issue. Post-merge security screening follows [EG-SEC-13](security.md#post-merge-screening). (enforced: review)
