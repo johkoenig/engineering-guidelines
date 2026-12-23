@@ -1,9 +1,9 @@
 ---
 id: EG-DOC-10
 title: Documentation has exactly one authoritative location
-subject: docs
 enforcement: review
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

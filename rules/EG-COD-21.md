@@ -1,9 +1,9 @@
 ---
 id: EG-COD-21
 title: The core is free of side effects
-subject: code
 enforcement: review
 binding: SHOULD
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

@@ -1,9 +1,9 @@
 ---
 id: EG-COD-52
 title: Every test asserts a defined expectation
-subject: code
 enforcement: review
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

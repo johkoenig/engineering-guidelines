@@ -1,9 +1,9 @@
 ---
 id: EG-COD-50
 title: Tests are scoped to their own unit's responsibility
-subject: code
 enforcement: review
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

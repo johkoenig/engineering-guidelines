@@ -1,9 +1,9 @@
 ---
 id: EG-COD-22
 title: Builds are deterministic
-subject: code
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

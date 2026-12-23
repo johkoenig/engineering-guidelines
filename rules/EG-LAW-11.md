@@ -1,9 +1,9 @@
 ---
 id: EG-LAW-11
 title: Commentable files carry SPDX headers
-subject: law
 enforcement: pipeline
 binding: SHOULD
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

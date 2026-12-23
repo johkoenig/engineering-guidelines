@@ -1,9 +1,9 @@
 ---
 id: EG-SEC-30
 title: Vulnerabilities have a confidential reporting channel
-subject: sec
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

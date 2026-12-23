@@ -1,9 +1,9 @@
 ---
 id: EG-SEC-10
 title: Secrets are provided only via secured channels
-subject: sec
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

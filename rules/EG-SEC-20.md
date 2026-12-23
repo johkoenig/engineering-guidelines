@@ -1,9 +1,9 @@
 ---
 id: EG-SEC-20
 title: State-of-the-art security scanning runs in the pipeline
-subject: sec
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

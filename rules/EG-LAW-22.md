@@ -1,9 +1,9 @@
 ---
 id: EG-LAW-22
 title: Third-party licenses are compatible with the repository license
-subject: law
 enforcement: review
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

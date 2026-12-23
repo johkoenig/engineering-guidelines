@@ -1,9 +1,9 @@
 ---
 id: EG-DEV-51
 title: Issue and pull request templates are provided
-subject: dev
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

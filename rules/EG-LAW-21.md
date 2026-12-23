@@ -1,9 +1,9 @@
 ---
 id: EG-LAW-21
 title: THIRD-PARTY-LICENSES.md lists all third-party licenses
-subject: law
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

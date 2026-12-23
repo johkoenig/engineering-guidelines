@@ -1,9 +1,9 @@
 ---
 id: EG-DEV-21
 title: Branch names are lowercase and carry a prefix
-subject: dev
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

@@ -1,9 +1,9 @@
 ---
 id: EG-COD-51
 title: Code coverage is at least 80 percent
-subject: code
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

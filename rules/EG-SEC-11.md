@@ -1,9 +1,9 @@
 ---
 id: EG-SEC-11
 title: Only synthetic data is used
-subject: sec
 enforcement: review
 binding: SHOULD
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

@@ -2,31 +2,44 @@
 
 <!-- SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors -->
 
-# Engineering guidelines
+# Engineering guidelines 💻
 
-The golden master for how I build software: rules that apply across all my repositories, written so that humans and AI agents can work with them. This
-repository applies its own rules to itself (dogfooding), pinned via [`.guidelines-version`](.guidelines-version).
+The golden master for how I build software: a small, checkable rule catalog that applies across all my repositories — written so that humans *and* AI agents can
+work with them. This repository applies its own rules to itself (dogfooding), pinned via [`.guidelines-version`](.guidelines-version).
 
-## Rule catalog
+## 🧭 Quick tour
 
-Every rule carries a stable ID (`EG-<SUBJECT>-<NN>`) and belongs to exactly one subject: code (`EG-COD`), docs (`EG-DOC`), dev (`EG-DEV`), sec (`EG-SEC`), or
-law (`EG-LAW`). Each rule states its enforcement (`pipeline` or `review`) and its binding (`MUST` or `SHOULD`). IDs are never renumbered, and deleted IDs are
-never reused.
+- **New here?** Start with the [rule index](rules/index.md): every rule is one short file with a stable ID, a one-line rationale, and its enforcement.
+- **Curious about the why?** Design decisions live as ADRs in [docs/adr/](docs/adr/) — currently [ADR-0001](docs/adr/0001-rule-catalog-v2.md), which also
+  carries a step-by-step guide for extending the catalog.
+- **Want to join in?** See [CONTRIBUTING.md](CONTRIBUTING.md): how we work is identical for humans and AI agents; agent-specific working rules live in
+  [AGENTS.md](AGENTS.md).
 
-Version 2 is a complete redesign and is being finalized on branch `djk/v2` (tracking issue
-[#115](https://github.com/johkoenig/engineering-guidelines/issues/115)). The rule catalog lives under [`rules/`](rules/index.md); the design decisions and the
-guide for extending the catalog are recorded in [ADR-0001](docs/adr/0001-rule-catalog-v2.md).
+## 📚 The catalog
 
-## Usage
+Every rule carries a stable ID (`EG-<SUBJECT>-<NN>`) and belongs to exactly one subject. Each rule states its enforcement (`pipeline` or `review`) and its
+binding (`MUST` or `SHOULD`). IDs are never renumbered, and deleted IDs are never reused.
 
-Reference the rules from your own repositories, or generate a new project from this template repository ("Use this template"): the `template/` directory is the
-file blueprint every new project starts with.
+| Subject | Prefix | Covers |
+|---|---|---|
+| 💻 code | `EG-COD` | How code is written: structure, typing, APIs, tests, code documentation |
+| 📖 docs | `EG-DOC` | Documentation, Markdown, links, changelog, ADRs |
+| 🌿 dev | `EG-DEV` | How code emerges: commits, versions, branches, pull requests, CI gates |
+| 🛡️ sec | `EG-SEC` | Secrets, synthetic data, scanning, workflow hardening, dependencies |
+| ⚖️ law | `EG-LAW` | License, SPDX headers, authors, third-party licenses |
 
-## How to contribute
+All rules with their titles and enforcement: [rules/index.md](rules/index.md). Version 2 is a complete redesign and is being finalized on branch `djk/v2`
+(tracking issue [#115](https://github.com/johkoenig/engineering-guidelines/issues/115)).
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how we work — identical for humans and AI agents. Agent-specific working rules live in [AGENTS.md](AGENTS.md).
+## 🚀 Use it in your repository
 
-## Inspired by
+1. Pin the version you apply via [`.guidelines-version`](.guidelines-version).
+2. Start new projects from this template repository ("Use this template"): the `template/` directory carries the file blueprint and the CI gates.
+3. Check your repository against the rules: pipeline rules are enforced by CI, review rules by human review.
+4. After pulling a newer version, re-check only the rules whose `last-change` is newer than your pin — the index view
+   [By last change](rules/index.md#by-last-change) lists them newest first (ADR-0002).
+
+## 🙌 Inspired by
 
 Some structural guidance and general ideas were taken over from these guideline repos; the full license inventory is in
 [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md):
@@ -35,9 +48,9 @@ Some structural guidance and general ideas were taken over from these guideline 
 - [18F development guide](https://github.com/18F/development-guide)
 - [JetBrains Go modern guidelines](https://github.com/JetBrains/go-modern-guidelines)
 
-## Meta
+## 🗂️ Meta
 
-- [Authors](AUTHORS.md) — named contributors
-- [Changelog](CHANGELOG.md) — notable changes
-- [Security policy](SECURITY.md) — confidential vulnerability reporting
-- [`.markdownlint.yaml`](.markdownlint.yaml) and [`.mdformat.toml`](.mdformat.toml) — pinned Markdown lint and format configs
+- 🙋 [Authors](AUTHORS.md) — named contributors
+- 📜 [Changelog](CHANGELOG.md) — notable changes
+- 🔒 [Security policy](SECURITY.md) — confidential vulnerability reporting
+- 📋 [`.markdownlint.yaml`](.markdownlint.yaml) and 🎨 [`.mdformat.toml`](.mdformat.toml) — pinned Markdown lint and format configs

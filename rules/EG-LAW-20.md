@@ -1,9 +1,9 @@
 ---
 id: EG-LAW-20
 title: AUTHORS.md names every contributor
-subject: law
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

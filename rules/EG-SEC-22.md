@@ -1,9 +1,9 @@
 ---
 id: EG-SEC-22
 title: Workflow permissions are least privilege
-subject: sec
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

@@ -1,9 +1,9 @@
 ---
 id: EG-LAW-10
 title: Every repository carries a LICENSE file
-subject: law
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

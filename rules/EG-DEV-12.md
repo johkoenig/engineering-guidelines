@@ -1,9 +1,9 @@
 ---
 id: EG-DEV-12
 title: Each branch addresses one topic and each commit is one step
-subject: dev
 enforcement: review
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

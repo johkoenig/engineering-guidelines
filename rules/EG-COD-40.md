@@ -1,9 +1,9 @@
 ---
 id: EG-COD-40
 title: Exceptions are never swallowed
-subject: code
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

@@ -48,7 +48,7 @@ jobs:
   ci:
     name: "EG-DEV-50: all checks are green before merge"
     if: always()
-    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, pr-metadata, commit-messages, workflow-permissions, changelog, coverage, action-pins, rule-index]
+    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, pr-metadata, commit-messages, workflow-permissions, changelog, coverage, action-pins, rule-index, rule-last-change]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -274,3 +274,19 @@ jobs:
           python-version: "3.13"
       - name: Rule index freshness (EG-DOC-10)
         run: python3 tools/generate_rule_index.py --check
+
+  rule-last-change:
+    name: "rule changes bump their last-change date"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Last-change bump check (ADR-0002)
+        run: python3 tools/check_rule_last_change.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"

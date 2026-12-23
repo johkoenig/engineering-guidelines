@@ -1,9 +1,9 @@
 ---
 id: EG-SEC-31
 title: Dependency updates are automated
-subject: sec
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

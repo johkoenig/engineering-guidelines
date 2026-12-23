@@ -4,7 +4,7 @@
 
 # ADR-0001: Engineering Guidelines V2 rule catalog
 
-- Status: accepted
+- Status: accepted (rule metadata superseded by [ADR-0002](0002-rule-metadata-last-change.md))
 - Deciders: Johannes König (project owner)
 - Date: 2026-12-23
 - Technical Story: tracking issue [#115](https://github.com/johkoenig/engineering-guidelines/issues/115)
@@ -52,8 +52,8 @@ Indexes are generated views (`rules/index.md`) that contain only links and title
 ## Extending the Rule Catalog
 
 1. Open an issue that describes the problem the rule solves; every pull request references its issue.
-2. Create exactly one file `rules/EG-<SUBJECT>-<NN>.md` with the five frontmatter fields and a normative English body whose first sentence states the rationale;
-   carry SPDX headers and one H1.
+2. Create exactly one file `rules/EG-<SUBJECT>-<NN>.md` with the frontmatter fields defined in [ADR-0002](0002-rule-metadata-last-change.md) and a normative
+   English body whose first sentence states the rationale; carry SPDX headers and one H1, and set `last-change` to the change date.
 3. Take the ID from the subject prefix; keep 01–09 empty and start new groups at 10, 20, 30, …; never renumber or reuse an ID.
 4. Choose `enforcement: pipeline` by default and `review` only when a machine check is infeasible; choose `binding: MUST` by default and `SHOULD` only with
    defined exceptions named in the body.

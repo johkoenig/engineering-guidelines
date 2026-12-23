@@ -1,9 +1,9 @@
 ---
 id: EG-COD-24
 title: Data is immutable by default
-subject: code
 enforcement: review
 binding: SHOULD
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

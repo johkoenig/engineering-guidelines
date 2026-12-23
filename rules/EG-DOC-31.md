@@ -1,9 +1,9 @@
 ---
 id: EG-DOC-31
 title: Tables are compact
-subject: docs
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

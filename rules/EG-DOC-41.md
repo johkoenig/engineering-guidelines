@@ -1,9 +1,9 @@
 ---
 id: EG-DOC-41
 title: Changelog entries are short and link to their ticket
-subject: docs
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

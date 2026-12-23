@@ -1,9 +1,9 @@
 ---
 id: EG-DEV-30
 title: Every pull request references an issue
-subject: dev
 enforcement: pipeline
 binding: SHOULD
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

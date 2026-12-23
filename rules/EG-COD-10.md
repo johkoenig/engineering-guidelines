@@ -1,9 +1,9 @@
 ---
 id: EG-COD-10
 title: Code is organized in clear layers
-subject: code
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

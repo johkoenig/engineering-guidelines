@@ -1,9 +1,9 @@
 ---
 id: EG-DOC-11
 title: Developer documentation is in English
-subject: docs
 enforcement: review
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

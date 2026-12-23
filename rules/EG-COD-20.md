@@ -1,9 +1,9 @@
 ---
 id: EG-COD-20
 title: Strict typing is enforced
-subject: code
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

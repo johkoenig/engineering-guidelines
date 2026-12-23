@@ -1,9 +1,9 @@
 ---
 id: EG-COD-13
 title: Existing code is reused whenever possible
-subject: code
 enforcement: review
 binding: SHOULD
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

@@ -1,9 +1,9 @@
 ---
 id: EG-SEC-12
 title: Authorship appears only in SPDX headers and AUTHORS.md
-subject: sec
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

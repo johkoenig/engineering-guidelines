@@ -1,9 +1,9 @@
 ---
 id: EG-COD-12
 title: Names are descriptive and consistent
-subject: code
 enforcement: review
 binding: SHOULD
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

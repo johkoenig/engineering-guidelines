@@ -1,9 +1,9 @@
 ---
 id: EG-DEV-10
 title: Commit messages follow Conventional Commits
-subject: dev
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

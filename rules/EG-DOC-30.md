@@ -1,9 +1,9 @@
 ---
 id: EG-DOC-30
 title: Markdown documents are formatted and uniform
-subject: docs
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

@@ -1,9 +1,9 @@
 ---
 id: EG-DEV-32
 title: Pull requests are reviewed by humans
-subject: dev
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

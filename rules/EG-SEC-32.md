@@ -1,9 +1,9 @@
 ---
 id: EG-SEC-32
 title: Known dependency vulnerabilities are handled by state
-subject: sec
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

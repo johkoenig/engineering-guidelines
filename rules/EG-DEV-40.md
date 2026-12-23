@@ -1,9 +1,9 @@
 ---
 id: EG-DEV-40
 title: AI involvement is disclosed and has a human operator
-subject: dev
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

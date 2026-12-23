@@ -1,9 +1,9 @@
 ---
 id: EG-DOC-20
 title: Each audience has its authoritative document
-subject: docs
 enforcement: review
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

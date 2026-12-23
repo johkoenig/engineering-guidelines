@@ -1,9 +1,9 @@
 ---
 id: EG-DOC-32
 title: Links in documentation are valid
-subject: docs
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

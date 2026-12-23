@@ -1,9 +1,9 @@
 ---
 id: EG-COD-11
 title: Projects follow the standard layout of their framework or language
-subject: code
 enforcement: pipeline
 binding: MUST
+last-change: 2026-12-23
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
