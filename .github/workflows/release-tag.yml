@@ -9,7 +9,6 @@ on:
       - main
     paths:
       - .guidelines-version
-      - plugins/engineering-guidelines/plugin.json
       - CHANGELOG.md
   workflow_dispatch:
     inputs:

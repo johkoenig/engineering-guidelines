@@ -15,7 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
-- Complete Redesign (V2): all previous rules were replaced, merged, or struck — the catalog now lives in five subjects (code, docs, dev, sec, law). The development-version flow (`-dev.N` prereleases on `main`, automatic release finalization) is adopted in EG-DEV-11.
+- Complete Redesign (V2): the rule catalog now lives in five subjects (code, docs, dev, sec, law); the development-version flow is adopted in EG-DEV-11.
+  ([#115](https://github.com/johkoenig/engineering-guidelines/issues/115))
 
 ### Deprecated
 

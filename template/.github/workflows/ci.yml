@@ -54,7 +54,7 @@ jobs:
     timeout-minutes: 30
     steps:
       # Pin every action to a full commit SHA (version in comment, EG-SEC-21).
-      # Dependabot's github-actions ecosystem keeps the pins current (EG-SEC-80).
+      # Dependabot's github-actions ecosystem keeps the pins current (EG-SEC-31).
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af685 # v6.0.1
         with:
           persist-credentials: false
@@ -81,8 +81,8 @@ jobs:
         run: python3 tools/check_branch_name.py "${{ github.head_ref }}"
       # Existence checks: LICENSE (EG-LAW-10), CONTRIBUTING.md, AGENTS.md
       # (EG-DOC-20), AUTHORS.md (EG-LAW-20), THIRD-PARTY-LICENSES.md (EG-LAW-21),
-      # SECURITY.md (EG-SEC-10), issue and pull request templates (EG-DEV-51),
-      # dependabot (EG-SEC-80).
+      # SECURITY.md (EG-SEC-30), issue and pull request templates (EG-DEV-51),
+      # dependabot (EG-SEC-31).
       - name: Check required files
         run: |
           set -eu
@@ -94,7 +94,7 @@ jobs:
             fi
           done
           exit "$status"
-      # Weekly update schedule and update grouping (EG-SEC-80).
+      # Weekly update schedule and update grouping (EG-SEC-31).
       - name: Check dependabot configuration
         run: |
           set -eu

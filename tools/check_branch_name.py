@@ -15,7 +15,7 @@ import sys
 
 CONFIG_PATH = "commitlint.config.mjs"
 ADDITIONAL_PREFIXES = ("dependabot", "vibe")
-INITIALS_PATTERN = r"(?!feat/)[a-z]{1,4}"  # "feat" bleibt der ausgeschriebenen Form "feature" vorbehalten
+INITIALS_PATTERN = r"(?!feat/)[a-z]{1,4}"  # "feat" is reserved for the written-out form "feature"
 DESCRIPTION_PATTERN = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 
 

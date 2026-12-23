@@ -25,6 +25,34 @@ def read_frontmatter(path: Path) -> dict[str, str]:
 class RepositoryContractTests(unittest.TestCase):
     """Keep templates, workflows, and CI aligned with the metadata rules."""
 
+    REQUIRED_FILES = (
+        "LICENSE",
+        "CONTRIBUTING.md",
+        "AGENTS.md",
+        "README.md",
+        "AUTHORS.md",
+        "THIRD-PARTY-LICENSES.md",
+        "SECURITY.md",
+        ".github/PULL_REQUEST_TEMPLATE.md",
+        ".github/ISSUE_TEMPLATE",
+        ".github/dependabot.yml",
+    )
+
+    def test_required_files_exist(self) -> None:
+        """Required repository files exist (EG-LAW-10, EG-LAW-20, EG-LAW-21, EG-SEC-30, EG-SEC-31, EG-DOC-20, EG-DEV-51)."""
+        for relative in self.REQUIRED_FILES:
+            with self.subTest(file=relative):
+                self.assertTrue(
+                    (REPOSITORY_ROOT / relative).exists(),
+                    f"missing required file: {relative}",
+                )
+
+    def test_dependabot_is_weekly_and_grouped(self) -> None:
+        """Dependabot runs at least weekly and groups updates per ecosystem (EG-SEC-31)."""
+        config = (REPOSITORY_ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8")
+        self.assertIn("interval: weekly", config)
+        self.assertIn("groups:", config)
+
     def test_issue_templates_set_native_types_and_labels(self) -> None:
         """Root and template copies declare the expected independent metadata."""
         expected = {

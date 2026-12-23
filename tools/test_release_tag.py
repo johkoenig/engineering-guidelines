@@ -94,7 +94,6 @@ class FakeGitHub:
         release: object,
         current_tag: str = TAG,
         previous_tag: str = "v1.2.2",
-        plugin_version: str | None = None,
         tag_type: str = "commit",
         other_tags: list[str] | None = None,
     ) -> None:
@@ -103,7 +102,6 @@ class FakeGitHub:
         self.release = release
         self.current_tag = current_tag
         self.previous_tag = previous_tag
-        self.plugin_version = plugin_version or current_tag[1:]
         self.tag_type = tag_type
         self.other_tags = other_tags or ["v1.2.2", "not-semver"]
         self.changelog = make_changelog(current_tag[1:])
@@ -136,8 +134,6 @@ class FakeGitHub:
             ref = endpoint.split("?ref=", 1)[1]
             if path == ".guidelines-version":
                 content = self.previous_tag if ref == PREVIOUS_COMMIT else self.current_tag
-            elif path == "plugins/engineering-guidelines/plugin.json":
-                content = json.dumps({"version": self.plugin_version})
             elif path == "CHANGELOG.md":
                 content = self.changelog
             else:
@@ -269,28 +265,24 @@ class MetadataTests(unittest.TestCase):
         for tag in (TAG, "v1.2.3-rc.1", "v1.2.3+build.5"):
             with self.subTest(tag=tag):
                 version = tag[1:]
-                release_tag.validate_metadata(
+                result = release_tag.validate_metadata(
                     tag,
                     version,
                     tag,
-                    json.dumps({"version": version}),
                     f"## [{version}] - 2026-12-21",
                 )
+                self.assertIsNone(result)
 
     def test_metadata_mismatches_fail(self) -> None:
-        """Version-file, plugin, changelog, and date mismatches are blocking."""
+        """Version-file, changelog, and date mismatches are blocking."""
         valid = {
             "tag": TAG,
             "version": "1.2.3",
             "guidelines_version": TAG,
-            "plugin_metadata": json.dumps({"version": "1.2.3"}),
             "changelog": "## [1.2.3] - 2026-12-21",
         }
         invalid_values = (
             ("guidelines_version", "v1.2.4"),
-            ("plugin_metadata", json.dumps({"version": "1.2.4"})),
-            ("plugin_metadata", "not-json"),
-            ("plugin_metadata", "[]"),
             ("changelog", "## [1.2.4] - 2026-12-21"),
             ("changelog", "## [1.2.3] - 2026-02-30"),
             ("changelog", "## [1.2.3] - 2026-12-21\n## [1.2.3] - 2026-12-21"),
@@ -718,14 +710,12 @@ class AutomaticReleaseTests(unittest.TestCase):
         self.assertEqual([], fake.writes)
 
     def test_metadata_and_notes_mismatches_fail_without_writes(self) -> None:
-        """Invalid plugin metadata and empty notes block all writes."""
-        for fake in (
-            FakeGitHub(None, make_release(), plugin_version="1.2.4"),
-            FakeGitHub(None, make_release()),
-        ):
-            if fake.plugin_version == "1.2.3":
-                fake.changelog = "## [1.2.3] - 2026-12-21\n"
-            with self.subTest(plugin_version=fake.plugin_version):
+        """Metadata mismatches and empty notes block all writes."""
+        mismatched = FakeGitHub(None, make_release(), current_tag="v1.2.4")
+        empty_notes = FakeGitHub(None, make_release())
+        empty_notes.changelog = "## [1.2.3] - 2026-12-21\n"
+        for fake in (mismatched, empty_notes):
+            with self.subTest(current_tag=fake.current_tag):
                 code, _ = self.run_main(fake)
                 self.assertEqual(1, code)
                 self.assertEqual([], fake.writes)
@@ -886,7 +876,6 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
         self.assertIn("  push:\n    branches:\n      - main", self.workflow)
         self.assertIn("workflow_dispatch:", self.workflow)
         self.assertIn("      - .guidelines-version", self.workflow)
-        self.assertIn("      - plugins/engineering-guidelines/plugin.json", self.workflow)
         self.assertIn("      - CHANGELOG.md", self.workflow)
         self.assertNotIn("\n  pull_request:", self.workflow)
 

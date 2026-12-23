@@ -1,10 +1,13 @@
-> STATUS: Discussion draft (German), committed as working state.
-> Stand: 5 Regeln in 2 Gruppen (EG-LAW-10…22: Release-Bedingungen 10–11,
-> Attribution 20–22). Frisch nummeriert. Bodies auf Englisch.
-> Owner-Rahmen: Law läuft unter zwei Gesichtspunkten — Release-Bedingungen
-> (unter welchen Bedingungen wir rausgeben) und Attribution (Ehre, wem Ehre
-> gebührt: wer mitgearbeitet hat und auf welche Quellen wir uns stützen).
-> Strenge-Prinzip gilt: Binding-Default MUST, pipeline vor review.
+<!-- SPDX-License-Identifier: MIT -->
+
+<!-- SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors -->
+
+# Engineering Guidelines V2 — Rules: law (discussion draft)
+
+> STATUS: Discussion draft (German), committed as working state. Stand: 5 Regeln in 2 Gruppen (EG-LAW-10…22: Release-Bedingungen 10–11, Attribution 20–22).
+> Frisch nummeriert. Bodies auf Englisch. Owner-Rahmen: Law läuft unter zwei Gesichtspunkten — Release-Bedingungen (unter welchen Bedingungen wir rausgeben) und
+> Attribution (Ehre, wem Ehre gebührt: wer mitgearbeitet hat und auf welche Quellen wir uns stützen). Strenge-Prinzip gilt: Binding-Default MUST, pipeline vor
+> review.
 
 ## Struktur
 
@@ -28,8 +31,7 @@ Gruppen: Release-Bedingungen (10–11), Attribution (20–22).
 | EG-LAW-21 Third-Party-Listing | Alle Fremdinhalte und ihre Lizenzen sind an einem Ort dokumentiert |
 | EG-LAW-22 Kompatibilität | Nur lizenzkompatible Fremdinhalte kommen ins Repo — kein rechtliches Risiko |
 
-*Die Warum-Sätze werden bei der Erstellung der Regel-Dateien als erster Satz in
-den Body integriert (auf Englisch).*
+*Die Warum-Sätze werden bei der Erstellung der Regel-Dateien als erster Satz in den Body integriert (auf Englisch).*
 
 ## EG-LAW-10 — Every repository carries a LICENSE file
 
@@ -43,8 +45,8 @@ binding: MUST
 ---
 ```
 
-Every repository carries a LICENSE file at its root that states the project's
-license in full. Existence is enforced by the repository-contract check (tools/test_repository_contracts.py) in CI.
+Every repository carries a LICENSE file at its root that states the project's license in full. Existence is enforced by the repository-contract check
+(tools/test_repository_contracts.py) in CI.
 
 ## EG-LAW-11 — Commentable files carry SPDX headers
 
@@ -58,10 +60,8 @@ binding: SHOULD
 ---
 ```
 
-Every file whose format supports comments carries two SPDX headers naming the
-repository's license and its copyright holder. Formats without comment syntax
-and the LICENSE file itself are exempt. Enforced by the pinned header check
-in CI.
+Every file whose format supports comments carries two SPDX headers naming the repository's license and its copyright holder. Formats without comment syntax and
+the LICENSE file itself are exempt. Enforced by the pinned header check in CI.
 
 ## EG-LAW-20 — AUTHORS.md names every contributor
 
@@ -75,12 +75,10 @@ binding: MUST
 ---
 ```
 
-Every contributor is named in AUTHORS.md at the repository root. A pipeline
-check compares the git author history against AUTHORS.md.
+Every contributor is named in AUTHORS.md at the repository root. A pipeline check compares the git author history against AUTHORS.md.
 
-*Owner: neu — „alle Autoren sauber in Authors genannt“. Komplementär zu
-  EG-SEC-12: SEC-12 schränkt ein, WO Autorenschaft erscheinen darf (nur
-  SPDX-Header + AUTHORS.md), LAW-20 fordert, DASS alle dort stehen.*
+*Owner: neu — „alle Autoren sauber in Authors genannt“. Komplementär zu EG-SEC-12: SEC-12 schränkt ein, WO Autorenschaft erscheinen darf (nur SPDX-Header +
+AUTHORS.md), LAW-20 fordert, DASS alle dort stehen.*
 
 ## EG-LAW-21 — THIRD-PARTY-LICENSES.md lists all third-party licenses
 
@@ -94,10 +92,9 @@ binding: MUST
 ---
 ```
 
-THIRD-PARTY-LICENSES.md at the repository root lists all third-party content
-the project relies on — dependencies and external sources — each with its
-license and provenance. Adapted third-party text carries an attribution with
-source and license. Existence is enforced by the repository-contract check (tools/test_repository_contracts.py) in CI.
+THIRD-PARTY-LICENSES.md at the repository root lists all third-party content the project relies on — dependencies and external sources — each with its license
+and provenance. Adapted third-party text carries an attribution with source and license. Existence is enforced by the repository-contract check
+(tools/test_repository_contracts.py) in CI.
 
 ## EG-LAW-22 — Third-party licenses are compatible with the repository license
 
@@ -111,32 +108,23 @@ binding: MUST
 ---
 ```
 
-All third-party licenses listed in THIRD-PARTY-LICENSES.md are compatible with
-the repository license. Vendored third-party fixtures are only committed when
-their license is verifiably compatible; per-file provenance (source URL,
-upstream file, license) is recorded next to the fixtures.
+All third-party licenses listed in THIRD-PARTY-LICENSES.md are compatible with the repository license. Vendored third-party fixtures are only committed when
+their license is verifiably compatible; per-file provenance (source URL, upstream file, license) is recorded next to the fixtures.
 
 ## Qualitätsprüfung
 
 ### Überlappungen (geprüft)
 
-- **EG-LAW-20 vs. EG-SEC-12:** komplementär — SEC-12 schränkt ein, WO
-  Autorenschaft erscheinen darf, LAW-20 fordert, DASS alle Autoren in
-  AUTHORS.md stehen.
-- **EG-LAW-11 vs. EG-SEC-12:** SPDX-Header sind eine der zwei erlaubten
-  Autorenschafts-Stellen — SEC-12 erlaubt sie, LAW-11 fordert sie.
-- **EG-LAW-21 vs. EG-LAW-22:** bewusste Aufteilung auf Owner-Wunsch —
-  Listing (pipeline) vs. Kompatibilitätsurteil (review).
-- **EG-LAW-10 vs. EG-LAW-11:** LICENSE-Datei (Gesamttext) vs. pro-Datei-
-  Header — komplementär.
+- **EG-LAW-20 vs. EG-SEC-12:** komplementär — SEC-12 schränkt ein, WO Autorenschaft erscheinen darf, LAW-20 fordert, DASS alle Autoren in AUTHORS.md stehen.
+- **EG-LAW-11 vs. EG-SEC-12:** SPDX-Header sind eine der zwei erlaubten Autorenschafts-Stellen — SEC-12 erlaubt sie, LAW-11 fordert sie.
+- **EG-LAW-21 vs. EG-LAW-22:** bewusste Aufteilung auf Owner-Wunsch — Listing (pipeline) vs. Kompatibilitätsurteil (review).
+- **EG-LAW-10 vs. EG-LAW-11:** LICENSE-Datei (Gesamttext) vs. pro-Datei- Header — komplementär.
 
 ### Strenge-Prüfung
 
-Bindung: alle MUST außer EG-LAW-11 SHOULD (Format-Ausnahmen definiert,
-Owner Qualitätsrunde) und EG-LAW-22 MUST. EG-LAW-22 review (Rechtsurteil,
-nicht maschinenprüfbar), alle übrigen pipeline (stärkste machbare Form).
+Bindung: alle MUST außer EG-LAW-11 SHOULD (Format-Ausnahmen definiert, Owner Qualitätsrunde) und EG-LAW-22 MUST. EG-LAW-22 review (Rechtsurteil, nicht
+maschinenprüfbar), alle übrigen pipeline (stärkste machbare Form).
 
 ### Offene Fragen (Owner-Entscheidung ausstehend)
 
-- **Qualitätsschleifen:** Owner kündigt mehrere Qualitäts-Pässe vor dem
-  Endspurt an.
+- **Qualitätsschleifen:** Owner kündigt mehrere Qualitäts-Pässe vor dem Endspurt an.

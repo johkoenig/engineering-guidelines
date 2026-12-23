@@ -107,12 +107,12 @@ jobs:
           python-version: "3.13"
       - name: Install mdformat
         run: pip install mdformat mdformat-gfm
-      - name: mdformat + tight table separators, then fail on diff
+      - name: mdformat + compact tables, then fail on diff
         # SKILL.md frontmatter and .github templates are not mdformat-managed
         run: |
           FILES=$(git ls-files '*.md' | grep -v -e '/.github/' -e '^.github/' -e 'SKILL.md')
           mdformat --wrap 160 $FILES
-          python3 tools/tighten_table_separators.py $FILES
+          python3 tools/compact_tables.py $FILES
           git diff --exit-code
 
   spdx-headers:
@@ -243,7 +243,7 @@ jobs:
         run: |
           pip install coverage
           coverage run --source=. -m unittest discover -s tools -p 'test_*.py'
-          coverage report --include='tools/*.py' --fail-under=80
+          coverage report --include='tools/*.py' --omit='tools/test_*.py' --fail-under=80
 
   action-pins:
     name: "EG-SEC-21: actions are pinned to commit SHAs"

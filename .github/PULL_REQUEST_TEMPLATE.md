@@ -32,7 +32,7 @@ resolves, EG-DEV-30)
 
 - [ ] Tests added or updated where applicable (EG-COD-50)
 - [ ] Documentation and changelog updated where applicable (EG-COD-60, EG-DOC-41)
-- [ ] No secrets, tokens, or personal data included (EG-SEC-30, EG-SEC-11)
+- [ ] No secrets, tokens, or personal data included (EG-SEC-10, EG-SEC-11)
 - [ ] Diagnostics use structured field selection and synthetic data (EG-COD-23, EG-SEC-11)
 - [ ] Commit messages follow Conventional Commits (EG-DEV-10) with AI attribution (EG-DEV-40)
 - [ ] PR description is written for human readers: problem, high-level change, and verification are clear without reading the diff

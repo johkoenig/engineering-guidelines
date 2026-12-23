@@ -52,8 +52,12 @@ def main() -> int:
     if len(sys.argv) != 3 or sys.argv[1] != "--check" or sys.argv[2] != "permissions":
         print("Usage: check_workflow_hygiene.py --check permissions")
         return 2
+    files = workflow_files()
+    if not files:
+        print(f"SKIP: no workflow files found in {WORKFLOWS_DIR} — check did not run (EG-COD-54).")
+        return 2
     errors = 0
-    for path in workflow_files():
+    for path in files:
         with open(path, encoding="utf-8") as workflow_file:
             content = workflow_file.read()
         for error in permissions_errors(content):

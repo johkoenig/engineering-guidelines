@@ -6,19 +6,22 @@
 
 Thanks for your interest in improving these guidelines.
 
-## Project status
-
-The authoritative project-status policy is in [Repository status](README.md#repository-status).
-
 ## Ground rules
 
 - **No pull request without an issue.** Every pull request references the issue it resolves (for example `Closes #42`). The only exceptions are trivial fixes
   that cannot reasonably be discussed first (typos, link repairs) — state the reason in the pull request.
 - **One branch solves one problem. One commit makes one step.**
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/) with a mandatory scope, for example `docs(git): clarify branch naming`. Subjects
-  are in English, imperative mood, max. 72 characters.
+  are in English and imperative mood; the binding limits are pinned in `commitlint.config.mjs`.
 - Every pull request requires green CI and at least one human review before merge.
-- Rule conflicts follow the [rule-conflict resolution policy](README.md#rule-conflict-resolution).
+- **Rule conflicts** follow the [rule-conflict policy](#rule-conflicts).
+
+## Rule conflicts
+
+Rule conflicts must not be resolved silently through individual interpretation. Open an issue that records the conflicting rules, available options, and
+affected enforcement artifacts. While the conflict is escalated, apply higher-priority instructions; obtain the owner's decision when the hierarchy does not
+resolve it. The resolving issue or pull request identifies the decision and the authoritative rule; update all affected documents, examples, templates, and
+checks in the same change.
 
 ## AI-assisted contributions
 
