@@ -399,12 +399,12 @@ check in CI.
 |---|---|
 | EG-CI-01 | → EG-DEV-50 (PR-Gates); Main-Anteil: nur Build (Owner) |
 | EG-CI-02 | → EG-DEV-50 (alle Pipeline-Regeln laufen in der Pipeline) |
-| EG-CI-03 | → **sec** (Owner: „Least Privilege ist ein Security-Thema“) — in V2-REGELN-SEC.md geparkt |
+| EG-CI-03 | → EG-SEC-22 (Least Privilege als sec-Regel, Owner) |
 | EG-CI-04 | → EG-DEV-51 (Templates, Repo-Contract-Check) |
 | EG-CI-05 | → EG-DEV-32 (Human Review existiert bereits; keine Doppelregel) |
 | EG-CI-06 | **gestrichen** (Owner: Deployment entscheidet der Nutzer des Codes, nicht der Developer) |
 | EG-CI-07 | **gestrichen** als CI-Eigenregel; Verweis auf EG-COD-54 (Evidenz-Ehrlichkeit) |
-| EG-CI-08 | **gestrichen** (Owner: Post-Merge-Runs nicht wichtig; Main-Build in EG-DEV-50); Sec-Verweis EG-SEC-13 wandert ins sec-Block |
+| EG-CI-08 | **gestrichen** (Owner: Post-Merge-Runs nicht wichtig; Main-Build in EG-DEV-50); Sec-Verweis EG-SEC-13 mit gestrichen (Owner) |
 | EG-CI-09 | **gestrichen** (Owner: Feinheiten wie Pipeline-Namen raus) |
 
 ## Migrationsstand V1 code-review.md (15 Regeln) — beerdigt (Owner, Runde 3)
@@ -421,7 +421,7 @@ eigener Review-Regelblock; Human Review existiert als EG-DEV-32.
 | EG-REV-03 | **gestrichen** (Convention; Owner: Convention-Regeln sowieso beerdigt) |
 | EG-REV-04 | **gestrichen** als Review-Checkliste; zugrunde liegende Regeln leben in code und werden dort enforced |
 | EG-REV-05 | **gestrichen** als Checkliste; Test-Regeln leben in EG-COD-50…54 |
-| EG-REV-06 | **gestrichen** als Checkliste; Secrets-/Daten-Regeln wandern ins sec-Block |
+| EG-REV-06 | **gestrichen** als Checkliste; Secrets-/Daten-Regeln leben in EG-SEC-10/11 |
 | EG-REV-07 | **gestrichen**; TODO-/Platzhalter-Verbot lebt in EG-COD-60 |
 | EG-REV-08 | **gestrichen**; Doku-/Changelog-Pflicht lebt in EG-DOC-41 + EG-COD-60 |
 | EG-REV-09 | **gestrichen** (Convention); Konsolidierung lebt in EG-COD-13 |
@@ -464,7 +464,7 @@ Erledigt in dieser Runde (Owner): „niemals git describe“ gestrichen;
   EG-DEV-31-Kondensierung bestätigt; Pre-Release-Flag/Release-Notes gestrichen;
   Warum-Tabelle bestätigt; Trailer-Form final: Co-Authored-By + eine Zeile
   „AI: <model>“. CI-Runde: EG-CI-06/08/09 gestrichen; EG-CI-05 → EG-DEV-32;
-  EG-CI-07 → Verweis EG-COD-54; EG-CI-03 → sec. Warum-Texte DEV-50/51 und
+  EG-CI-07 → Verweis EG-COD-54; EG-CI-03 → EG-SEC-22. Warum-Texte DEV-50/51 und
   sec-Lesart bestätigt (Owner); ci.md-Löschung + Commit/Push freigegeben.
   Review-Runde: code-review.md komplett beerdigt (Owner); REV-15-Details-Block
   → PR-Template; REV-13 mit beerdigt (Owner: Katalog bleibt knapp).
