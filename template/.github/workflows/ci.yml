@@ -111,22 +111,10 @@ jobs:
               exit 1
             }
           fi
-      # SPDX-License-Identifier header in every comment-capable file (EG-LAW-11).
-      # Files with YAML frontmatter carry the header after the frontmatter, so the
-      # first 10 lines are checked.
+      # SPDX headers in every comment-capable file (EG-LAW-11). Both spacings
+      # are accepted: contiguous lines or one blank line in between.
       - name: Check SPDX headers
-        run: |
-          set -eu
-          status=0
-          git ls-files '*.md' '*.yaml' '*.yml' '*.toml' > spdx-files.txt
-          while IFS= read -r f; do
-            head -n 10 "$f" | grep -q 'SPDX-License-Identifier:' || {
-              echo "missing SPDX header: $f"
-              status=1
-            }
-          done < spdx-files.txt
-          rm -f spdx-files.txt
-          exit "$status"
+        run: python3 tools/check_spdx_headers.py
 
   # Pull request metadata: at least one type label (EG-DEV-31).
   pr-metadata:

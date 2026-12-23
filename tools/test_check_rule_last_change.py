@@ -1,99 +1,120 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
-"""Tests for the rule last-change bump check (ADR-0002)."""
+"""Tests for tools/check_rule_last_change.py (version markers, ADR-0002)."""
 
+import io
 import unittest
+from contextlib import redirect_stdout
 from unittest import mock
 
-import check_rule_last_change
-
-TODAY = "2026-12-23"
+import check_rule_last_change as chk
 
 
-class BumpErrorTests(unittest.TestCase):
-    """The pure bump logic distinguishes fresh, forgotten, and broken dates."""
+class ChangedRuleFilesTests(unittest.TestCase):
+    """changed_rule_files filters the diff to added/modified rule files."""
 
-    def test_bumped_date_passes(self) -> None:
-        """A raised date on a later-day change passes."""
-        changes = [("rules/EG-COD-10.md", "2026-12-01", "2026-12-23")]
-        self.assertEqual([], check_rule_last_change.bump_errors(changes, TODAY))
+    def test_filters_rule_files(self) -> None:
+        out = "A\trules/EG-COD-10.md\nM\trules/EG-DOC-10.md\nM\tREADME.md\nD\trules/EG-SEC-10.md\nA\trules/index.md\n"
+        with mock.patch.object(chk, "git", return_value=out):
+            self.assertEqual(chk.changed_rule_files("base", "head"), ["rules/EG-COD-10.md", "rules/EG-DOC-10.md"])
 
-    def test_forgotten_bump_on_later_day_fails(self) -> None:
-        """An unchanged date while the base date is older than today fails."""
-        changes = [("rules/EG-COD-10.md", "2026-12-01", "2026-12-01")]
-        errors = check_rule_last_change.bump_errors(changes, TODAY)
-        self.assertEqual(1, len(errors))
-        self.assertIn("not bumped", errors[0])
-
-    def test_same_day_change_keeps_date(self) -> None:
-        """A same-day change may keep its date; the date stays true."""
-        changes = [("rules/EG-COD-10.md", TODAY, TODAY)]
-        self.assertEqual([], check_rule_last_change.bump_errors(changes, TODAY))
-
-    def test_backwards_date_fails(self) -> None:
-        """A date that moves backwards fails even on the same day."""
-        changes = [("rules/EG-COD-10.md", TODAY, "2026-12-01")]
-        errors = check_rule_last_change.bump_errors(changes, TODAY)
-        self.assertEqual(1, len(errors))
-        self.assertIn("backwards", errors[0])
-
-    def test_new_file_needs_date_only(self) -> None:
-        """A new rule file (no base date) needs a present last-change."""
-        self.assertEqual([], check_rule_last_change.bump_errors([("rules/EG-COD-10.md", None, TODAY)], TODAY))
-        errors = check_rule_last_change.bump_errors([("rules/EG-COD-10.md", None, None)], TODAY)
-        self.assertEqual(1, len(errors))
-        self.assertIn("missing", errors[0])
+    def test_rename_counted(self) -> None:
+        out = "R100\trules/EG-COD-10.md\n"
+        with mock.patch.object(chk, "git", return_value=out):
+            self.assertEqual(chk.changed_rule_files("base", "head"), ["rules/EG-COD-10.md"])
 
 
-class GitWrapperTests(unittest.TestCase):
-    """The git wrappers parse name-status output and file contents."""
+class LastChangeAtTests(unittest.TestCase):
+    """last_change_at reads the marker from a revision."""
 
-    def test_changed_rule_files_filters_status_and_pattern(self) -> None:
-        """Only added/modified/renamed rule files are returned, deletions skipped."""
-        sample = (
-            "M\trules/EG-COD-10.md\n"
-            "A\trules/EG-DOC-11.md\n"
-            "D\trules/EG-SEC-10.md\n"
-            "M\trules/index.md\n"
-            "M\tREADME.md\n"
-        )
-        with mock.patch.object(check_rule_last_change, "git", return_value=sample):
-            paths = check_rule_last_change.changed_rule_files("base", "head")
-        self.assertEqual(["rules/EG-COD-10.md", "rules/EG-DOC-11.md"], paths)
+    def test_reads_marker(self) -> None:
+        completed = mock.Mock(returncode=0, stdout="---\nlast-change: 2.0.0-dev.0\n---\n")
+        with mock.patch("subprocess.run", return_value=completed):
+            self.assertEqual(chk.last_change_at("head", "rules/EG-COD-10.md"), "2.0.0-dev.0")
 
-    def test_last_change_at_reads_date_or_none(self) -> None:
-        """The date is extracted from file content; missing files yield None."""
-        content = "---\nid: EG-COD-10\nlast-change: 2026-12-23\n---\n"
-        with mock.patch.object(check_rule_last_change.subprocess, "run") as run:
-            run.return_value = mock.Mock(returncode=0, stdout=content)
-            self.assertEqual("2026-12-23", check_rule_last_change.last_change_at("head", "rules/EG-COD-10.md"))
-            run.return_value = mock.Mock(returncode=128, stdout="")
-            self.assertIsNone(check_rule_last_change.last_change_at("base", "rules/EG-COD-10.md"))
+    def test_missing_marker_returns_none(self) -> None:
+        completed = mock.Mock(returncode=0, stdout="---\nid: EG-COD-10\n---\n")
+        with mock.patch("subprocess.run", return_value=completed):
+            self.assertIsNone(chk.last_change_at("head", "rules/EG-COD-10.md"))
 
-    def test_main_usage_and_git_failure(self) -> None:
-        """Wrong arguments and git failures return 2 instead of passing."""
-        with mock.patch.object(check_rule_last_change.sys, "argv", ["check_rule_last_change.py"]):
-            self.assertEqual(2, check_rule_last_change.main())
+    def test_missing_file_returns_none(self) -> None:
+        completed = mock.Mock(returncode=1, stdout="")
+        with mock.patch("subprocess.run", return_value=completed):
+            self.assertIsNone(chk.last_change_at("head", "rules/EG-COD-10.md"))
+
+
+class MarkerErrorTests(unittest.TestCase):
+    """marker_errors enforces the current version on changed rule files."""
+
+    def test_current_marker_passes(self) -> None:
+        self.assertEqual(chk.marker_errors([("rules/EG-COD-10.md", "2.0.0-dev.0")], "2.0.0-dev.0"), [])
+
+    def test_old_marker_fails(self) -> None:
+        errors = chk.marker_errors([("rules/EG-COD-10.md", "1.3.0")], "2.0.0-dev.0")
+        self.assertTrue(any("current version" in error for error in errors))
+
+    def test_missing_marker_fails(self) -> None:
+        errors = chk.marker_errors([("rules/EG-COD-10.md", None)], "2.0.0-dev.0")
+        self.assertTrue(any("missing last-change" in error for error in errors))
+
+    def test_garbage_marker_fails(self) -> None:
+        errors = chk.marker_errors([("rules/EG-COD-10.md", "2026-12-23")], "2.0.0-dev.0")
+        self.assertTrue(errors)
+
+    def test_stale_dev_marker_fails(self) -> None:
+        errors = chk.marker_errors([("rules/EG-COD-10.md", "2.0.0-dev.1")], "2.0.0-dev.0")
+        self.assertTrue(errors)
+
+    def test_no_changes_passes(self) -> None:
+        self.assertEqual(chk.marker_errors([], "2.0.0-dev.0"), [])
+
+
+class MainTests(unittest.TestCase):
+    """main wires diff, marker read, and validation together."""
+
+    def run_main(self, argv: list[str], changes, current: str = "2.0.0-dev.0") -> tuple[int, str]:
+        buffer = io.StringIO()
         with (
-            mock.patch.object(check_rule_last_change.sys, "argv", ["check_rule_last_change.py", "a", "b"]),
-            mock.patch.object(check_rule_last_change, "changed_rule_files", side_effect=RuntimeError("boom")),
+            mock.patch.object(chk.sys, "argv", ["check_rule_last_change.py", *argv]),
+            mock.patch.object(chk, "changed_rule_files", return_value=[path for path, _ in changes]),
+            mock.patch.object(chk, "last_change_at", side_effect=lambda rev, path: dict(changes).get(path)),
+            mock.patch.object(chk.rule_metadata, "read_current_version", return_value=current),
+            redirect_stdout(buffer),
         ):
-            self.assertEqual(2, check_rule_last_change.main())
+            code = chk.main()
+        return code, buffer.getvalue()
 
-    def test_main_pass_and_fail(self) -> None:
-        """main() returns 0 for fresh dates and 1 for violations."""
+    def test_usage_error(self) -> None:
+        buffer = io.StringIO()
+        with mock.patch.object(chk.sys, "argv", ["check_rule_last_change.py"]), redirect_stdout(buffer):
+            self.assertEqual(chk.main(), 2)
+
+    def test_git_failure_returns_2(self) -> None:
         with (
-            mock.patch.object(check_rule_last_change.sys, "argv", ["check_rule_last_change.py", "a", "b"]),
-            mock.patch.object(check_rule_last_change, "changed_rule_files", return_value=["rules/EG-COD-10.md"]),
-            mock.patch.object(check_rule_last_change, "last_change_at", side_effect=["2026-12-01", "2026-12-23"]),
+            mock.patch.object(chk.sys, "argv", ["x", "base", "head"]),
+            mock.patch.object(chk, "changed_rule_files", side_effect=RuntimeError("boom")),
+            redirect_stdout(io.StringIO()),
         ):
-            self.assertEqual(0, check_rule_last_change.main())
-        with (
-            mock.patch.object(check_rule_last_change.sys, "argv", ["check_rule_last_change.py", "a", "b"]),
-            mock.patch.object(check_rule_last_change, "changed_rule_files", return_value=["rules/EG-COD-10.md"]),
-            mock.patch.object(check_rule_last_change, "last_change_at", side_effect=["2026-12-01", "2026-12-01"]),
-        ):
-            self.assertEqual(1, check_rule_last_change.main())
+            self.assertEqual(chk.main(), 2)
+
+    def test_pass(self) -> None:
+        code, out = self.run_main(["base", "head"], [("rules/EG-COD-10.md", "2.0.0-dev.0")])
+        self.assertEqual(code, 0)
+        self.assertIn("passed", out)
+
+    def test_fail_on_old_marker(self) -> None:
+        code, out = self.run_main(["base", "head"], [("rules/EG-COD-10.md", "1.3.0")])
+        self.assertEqual(code, 1)
+        self.assertIn("current version", out)
+
+    def test_fail_on_missing_marker(self) -> None:
+        code, out = self.run_main(["base", "head"], [("rules/EG-COD-10.md", None)])
+        self.assertEqual(code, 1)
+        self.assertIn("missing last-change", out)
+
+    def test_no_changed_rules_passes(self) -> None:
+        code, out = self.run_main(["base", "head"], [])
+        self.assertEqual(code, 0)
 
 
 if __name__ == "__main__":

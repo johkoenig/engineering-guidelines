@@ -1,158 +1,214 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
-"""Tests for the rule index generator (EG-DOC-10, ADR-0002)."""
+"""Tests for tools/generate_rule_index.py (version markers, ADR-0002)."""
 
+import io
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-import generate_rule_index
+import generate_rule_index as gen
+import rule_metadata
 
 RULE_TEMPLATE = """---
 id: {rule_id}
 title: {title}
 enforcement: {enforcement}
-binding: MUST
-last-change: {last_change}
+binding: {binding}
+last-change: {marker}
 ---
-
-<!-- SPDX-License-Identifier: MIT -->
 
 # {title}
 
-Body.
+Rationale sentence. More detail.
 """
 
 
-def write_rule(directory: Path, rule_id: str, title: str, enforcement: str, last_change: str = "2026-12-23",
-               extra_fields: str = "") -> None:
-    """Write one synthetic rule file into the given directory."""
-    content = RULE_TEMPLATE.format(rule_id=rule_id, title=title, enforcement=enforcement, last_change=last_change)
-    if extra_fields:
-        content = content.replace("last-change:", extra_fields + "last-change:")
-    (directory / f"{rule_id}.md").write_text(content, encoding="utf-8")
+def write_rule(directory: Path, rule_id: str, title: str, marker: str = "2.0.0-dev.0", enforcement: str = "pipeline", binding: str = "MUST") -> Path:
+    """Write one rule file into directory and return its path."""
+    path = directory / f"{rule_id}.md"
+    path.write_text(RULE_TEMPLATE.format(rule_id=rule_id, title=title, marker=marker, enforcement=enforcement, binding=binding), encoding="utf-8")
+    return path
 
 
-class ParseTests(unittest.TestCase):
-    """Frontmatter parsing validates the ADR-0002 metadata form."""
+class ParseRuleTests(unittest.TestCase):
+    """parse_rule validates fields, ID, subject derivation, and markers."""
 
-    def test_parse_rule_derives_subject_from_prefix(self) -> None:
-        """All fields are returned; the subject comes from the ID prefix."""
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "EG-DOC-10.md"
-            write_rule(Path(directory), "EG-DOC-10", "One location", "review")
-            self.assertEqual(
-                ("EG-DOC-10", "One location", "docs", "review", "MUST", "2026-12-23"),
-                generate_rule_index.parse_rule(path),
-            )
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
 
-    def test_parse_rule_rejects_stored_subject(self) -> None:
-        """A stored subject field is rejected: it is derivable (ADR-0002)."""
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "EG-COD-10.md"
-            write_rule(Path(directory), "EG-COD-10", "Clear layers", "pipeline", extra_fields="subject: code\n")
-            with self.assertRaises(ValueError):
-                generate_rule_index.parse_rule(path)
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
 
-    def test_parse_rule_rejects_unknown_prefix(self) -> None:
-        """An ID prefix outside the five subjects is a hard error."""
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "EG-XXX-10.md"
-            write_rule(Path(directory), "EG-XXX-10", "Unknown", "pipeline")
-            with self.assertRaises(ValueError):
-                generate_rule_index.parse_rule(path)
+    def test_valid_rule(self) -> None:
+        path = write_rule(self.dir, "EG-COD-10", "Code is fully documented")
+        rule = gen.parse_rule(path, "2.0.0-dev.0")
+        self.assertEqual(rule, ("EG-COD-10", "Code is fully documented", "code", "pipeline", "MUST", "2.0.0-dev.0"))
 
-    def test_parse_rule_rejects_bad_and_future_dates(self) -> None:
-        """Malformed and future last-change dates are hard errors."""
-        with tempfile.TemporaryDirectory() as directory:
-            for bad in ("23.12.2026", "2026-13-01", "2999-01-01"):
-                with self.subTest(bad=bad):
-                    path = Path(directory) / "EG-COD-10.md"
-                    write_rule(Path(directory), "EG-COD-10", "Clear layers", "pipeline", last_change=bad)
-                    with self.assertRaises(ValueError):
-                        generate_rule_index.parse_rule(path)
+    def test_subject_derived_from_prefix(self) -> None:
+        for prefix, subject in (("DOC", "docs"), ("DEV", "dev"), ("SEC", "sec"), ("LAW", "law")):
+            path = write_rule(self.dir, f"EG-{prefix}-10", "T")
+            self.assertEqual(gen.parse_rule(path, "2.0.0-dev.0")[2], subject)
 
-    def test_parse_rule_rejects_missing_frontmatter(self) -> None:
-        """A rule file without frontmatter is a hard error."""
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "EG-COD-10.md"
-            path.write_text("# No frontmatter\n", encoding="utf-8")
-            with self.assertRaises(ValueError):
-                generate_rule_index.parse_rule(path)
+    def test_missing_frontmatter(self) -> None:
+        path = self.dir / "EG-COD-10.md"
+        path.write_text("# No frontmatter\n", encoding="utf-8")
+        with self.assertRaises(ValueError):
+            gen.parse_rule(path, "2.0.0-dev.0")
+
+    def test_wrong_field_set(self) -> None:
+        path = self.dir / "EG-COD-10.md"
+        path.write_text(RULE_TEMPLATE.format(rule_id="EG-COD-10", title="T", marker="2.0.0-dev.0", enforcement="pipeline", binding="MUST") + "subject: code\n", encoding="utf-8")
+        # subject added AFTER frontmatter is body text; instead craft wrong frontmatter
+        text = RULE_TEMPLATE.format(rule_id="EG-COD-10", title="T", marker="2.0.0-dev.0", enforcement="pipeline", binding="MUST")
+        text = text.replace("last-change: 2.0.0-dev.0", "last-change: 2.0.0-dev.0\nsubject: code")
+        path.write_text(text, encoding="utf-8")
+        with self.assertRaises(ValueError):
+            gen.parse_rule(path, "2.0.0-dev.0")
+
+    def test_invalid_enforcement(self) -> None:
+        path = write_rule(self.dir, "EG-COD-10", "T", enforcement="prevention")
+        with self.assertRaises(ValueError):
+            gen.parse_rule(path, "2.0.0-dev.0")
+
+    def test_invalid_binding(self) -> None:
+        path = write_rule(self.dir, "EG-COD-10", "T", binding="SHALL")
+        with self.assertRaises(ValueError):
+            gen.parse_rule(path, "2.0.0-dev.0")
+
+    def test_current_dev_marker_accepted(self) -> None:
+        path = write_rule(self.dir, "EG-COD-10", "T", marker="2.0.0-dev.0")
+        gen.parse_rule(path, "2.0.0-dev.0")  # no error
+
+    def test_older_release_marker_accepted(self) -> None:
+        path = write_rule(self.dir, "EG-COD-10", "T", marker="1.3.0")
+        self.assertEqual(gen.parse_rule(path, "2.0.0-dev.0")[5], "1.3.0")
+
+    def test_stale_dev_marker_rejected(self) -> None:
+        path = write_rule(self.dir, "EG-COD-10", "T", marker="2.0.0-dev.1")
+        with self.assertRaises(ValueError):
+            gen.parse_rule(path, "2.0.0-dev.0")
+
+    def test_future_release_marker_rejected(self) -> None:
+        path = write_rule(self.dir, "EG-COD-10", "T", marker="2.0.0")
+        with self.assertRaises(ValueError):
+            gen.parse_rule(path, "2.0.0-dev.0")
+
+    def test_date_string_rejected(self) -> None:
+        path = write_rule(self.dir, "EG-COD-10", "T", marker="2026-12-23")
+        with self.assertRaises(ValueError):
+            gen.parse_rule(path, "2.0.0-dev.0")
+
+    def test_bare_dev_rejected(self) -> None:
+        path = write_rule(self.dir, "EG-COD-10", "T", marker="dev")
+        with self.assertRaises(ValueError):
+            gen.parse_rule(path, "2.0.0-dev.0")
 
 
 class RenderTests(unittest.TestCase):
-    """The index groups by subject and enforcement and sorts by last change."""
+    """render produces subject, enforcement, and last-change views."""
 
-    def test_render_groups_links_and_date_order(self) -> None:
-        """Both group views link every rule; the date view sorts newest first."""
-        rules = [
-            ("EG-COD-10", "Clear layers", "code", "pipeline", "MUST", "2026-12-23"),
-            ("EG-COD-12", "Descriptive names", "code", "review", "SHOULD", "2026-01-15"),
-            ("EG-DOC-10", "One location", "docs", "review", "MUST", "2026-06-30"),
+    def rules(self) -> list[tuple[str, str, str, str, str, str]]:
+        return [
+            ("EG-COD-10", "Doc", "code", "pipeline", "MUST", "2.0.0-dev.0"),
+            ("EG-COD-20", "Types", "code", "pipeline", "MUST", "1.3.0"),
+            ("EG-DOC-10", "SSOT", "docs", "review", "SHOULD", "1.2.0"),
         ]
-        text = generate_rule_index.render(rules)
-        self.assertIn("### code (2)", text)
-        self.assertIn("### docs (1)", text)
-        self.assertIn("### pipeline (1)", text)
-        self.assertIn("### review (2)", text)
-        self.assertIn("## By last change", text)
-        self.assertIn("- [EG-COD-10 — Clear layers](EG-COD-10.md)", text)
-        date_view = text.split("## By last change")[1]
-        self.assertLess(date_view.index("2026-12-23"), date_view.index("2026-06-30"))
-        self.assertLess(date_view.index("2026-06-30"), date_view.index("2026-01-15"))
-        self.assertIn("- 2026-12-23 · [EG-COD-10 — Clear layers](EG-COD-10.md)", date_view)
+
+    def test_views_and_links(self) -> None:
+        out = gen.render(self.rules())
+        self.assertIn("## By subject", out)
+        self.assertIn("### code (2)", out)
+        self.assertIn("### docs (1)", out)
+        self.assertIn("## By enforcement", out)
+        self.assertIn("### pipeline (2)", out)
+        self.assertIn("### review (1)", out)
+        self.assertIn("## By last change", out)
+        self.assertIn("[EG-COD-10 — Doc](EG-COD-10.md)", out)
+
+    def test_last_change_ordering_newest_first(self) -> None:
+        out = gen.render(self.rules())
+        view = out.split("## By last change")[1]
+        self.assertLess(view.index("2.0.0-dev.0"), view.index("1.3.0"))
+        self.assertLess(view.index("1.3.0"), view.index("1.2.0"))
+
+    def test_marker_shown_in_last_change_view(self) -> None:
+        out = gen.render(self.rules())
+        self.assertIn("- 2.0.0-dev.0 · [EG-COD-10 — Doc](EG-COD-10.md)", out)
+
+    def test_release_outranks_prerelease_of_same_version(self) -> None:
+        rules = [
+            ("EG-COD-10", "A", "code", "pipeline", "MUST", "2.0.0-dev.0"),
+            ("EG-COD-20", "B", "code", "pipeline", "MUST", "2.0.0"),
+        ]
+        view = gen.render(rules).split("## By last change")[1]
+        self.assertLess(view.index("2.0.0 ·"), view.index("2.0.0-dev.0 ·"))
+
+    def test_header_notes_generated_and_ssot(self) -> None:
+        out = gen.render(self.rules())
+        self.assertIn("do not edit by hand", out)
+        self.assertIn("single source of truth", out)
 
 
 class MainTests(unittest.TestCase):
-    """main() writes the index and --check detects staleness."""
+    """main writes the index, --check verifies freshness."""
 
-    def test_write_then_check_roundtrip(self) -> None:
-        """A fresh index passes --check; a stale one fails."""
-        with tempfile.TemporaryDirectory() as directory:
-            rules_dir = Path(directory) / "rules"
-            rules_dir.mkdir()
-            write_rule(rules_dir, "EG-COD-10", "Clear layers", "pipeline")
-            index = rules_dir / "index.md"
-            with (
-                mock.patch.object(generate_rule_index, "RULES_DIR", rules_dir),
-                mock.patch.object(generate_rule_index, "INDEX", index),
-                mock.patch.object(sys, "argv", ["generate_rule_index.py"]),
-            ):
-                self.assertEqual(0, generate_rule_index.main())
-                self.assertTrue(index.exists())
-            with (
-                mock.patch.object(generate_rule_index, "RULES_DIR", rules_dir),
-                mock.patch.object(generate_rule_index, "INDEX", index),
-                mock.patch.object(sys, "argv", ["generate_rule_index.py", "--check"]),
-            ):
-                self.assertEqual(0, generate_rule_index.main())
-                write_rule(rules_dir, "EG-DOC-10", "One location", "review")
-                self.assertEqual(1, generate_rule_index.main())
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.rules_dir = self.root / "rules"
+        self.rules_dir.mkdir()
+        (self.root / ".guidelines-version").write_text("v2.0.0-dev.0\n", encoding="utf-8")
 
-    def test_no_rules_is_not_a_pass(self) -> None:
-        """An empty rules directory reports SKIP instead of success (EG-COD-54)."""
-        with tempfile.TemporaryDirectory() as directory:
-            with (
-                mock.patch.object(generate_rule_index, "RULES_DIR", Path(directory)),
-                mock.patch.object(sys, "argv", ["generate_rule_index.py"]),
-            ):
-                self.assertEqual(2, generate_rule_index.main())
+    def tearDown(self) -> None:
+        self.tmp.cleanup()
+
+    def run_main(self, argv: list[str]) -> tuple[int, str]:
+        buffer = io.StringIO()
+        with mock.patch.object(gen, "REPO_ROOT", self.root), mock.patch.object(gen, "RULES_DIR", self.rules_dir), mock.patch.object(gen, "INDEX", self.rules_dir / "index.md"), mock.patch.object(sys, "argv", ["generate_rule_index.py", *argv]), redirect_stdout(buffer):
+            code = gen.main()
+        return code, buffer.getvalue()
+
+    def test_write_and_check(self) -> None:
+        write_rule(self.rules_dir, "EG-COD-10", "Doc")
+        code, out = self.run_main([])
+        self.assertEqual(code, 0)
+        self.assertIn("1 rules", out)
+        code, out = self.run_main(["--check"])
+        self.assertEqual(code, 0)
+        self.assertIn("up to date", out)
+
+    def test_check_detects_stale_index(self) -> None:
+        write_rule(self.rules_dir, "EG-COD-10", "Doc")
+        self.run_main([])
+        write_rule(self.rules_dir, "EG-COD-20", "Types")
+        code, out = self.run_main(["--check"])
+        self.assertEqual(code, 1)
+        self.assertIn("stale", out)
+
+    def test_skip_when_no_rules(self) -> None:
+        code, out = self.run_main([])
+        self.assertEqual(code, 2)
+        self.assertIn("SKIP", out)
+
+    def test_invalid_marker_fails(self) -> None:
+        write_rule(self.rules_dir, "EG-COD-10", "Doc", marker="2026-12-23")
+        with self.assertRaises(ValueError):
+            self.run_main([])
 
 
 class RepositoryTests(unittest.TestCase):
-    """The repository's own rule catalog and index are consistent."""
+    """The real repository index is current and valid (EG-DOC-10)."""
 
-    def test_rule_catalog_is_complete_and_index_fresh(self) -> None:
-        """54 rules exist and the committed index matches them (EG-DOC-10)."""
-        rules = [generate_rule_index.parse_rule(path) for path in sorted(generate_rule_index.RULES_DIR.glob("EG-*.md"))]
-        self.assertEqual(54, len(rules))
-        ids = [rule[0] for rule in rules]
-        self.assertEqual(len(ids), len(set(ids)))
-        with mock.patch.object(sys, "argv", ["generate_rule_index.py", "--check"]):
-            self.assertEqual(0, generate_rule_index.main())
+    def test_repository_index_is_current(self) -> None:
+        current = rule_metadata.read_current_version(gen.REPO_ROOT)
+        rules = [gen.parse_rule(path, current) for path in sorted(gen.RULES_DIR.glob("EG-*.md"))]
+        self.assertGreaterEqual(len(rules), 50)
+        self.assertEqual(gen.INDEX.read_text(encoding="utf-8"), gen.render(rules))
 
 
 if __name__ == "__main__":

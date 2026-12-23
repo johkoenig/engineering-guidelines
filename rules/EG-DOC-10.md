@@ -3,7 +3,7 @@ id: EG-DOC-10
 title: Documentation has exactly one authoritative location
 enforcement: review
 binding: MUST
-last-change: 2026-12-23
+last-change: 2.0.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

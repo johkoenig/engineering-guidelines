@@ -28,16 +28,15 @@ binding (`MUST` or `SHOULD`). IDs are never renumbered, and deleted IDs are neve
 | 🛡️ sec | `EG-SEC` | Secrets, synthetic data, scanning, workflow hardening, dependencies |
 | ⚖️ law | `EG-LAW` | License, SPDX headers, authors, third-party licenses |
 
-All rules with their titles and enforcement: [rules/index.md](rules/index.md). Version 2 is a complete redesign and is being finalized on branch `djk/v2`
-(tracking issue [#115](https://github.com/johkoenig/engineering-guidelines/issues/115)).
+All rules with their titles and enforcement: [rules/index.md](rules/index.md).
 
 ## 🚀 Use it in your repository
 
 1. Pin the version you apply via [`.guidelines-version`](.guidelines-version).
 2. Start new projects from this template repository ("Use this template"): the `template/` directory carries the file blueprint and the CI gates.
 3. Check your repository against the rules: pipeline rules are enforced by CI, review rules by human review.
-4. After pulling a newer version, re-check only the rules whose `last-change` is newer than your pin — the index view
-   [By last change](rules/index.md#by-last-change) lists them newest first (ADR-0002).
+4. After pulling a newer version, re-check the rules whose `last-change` marker is semver-newer than your pinned version — the index view
+   [By last change](rules/index.md#by-last-change) lists them with their markers, newest first (ADR-0002).
 
 ## 🙌 Inspired by
 

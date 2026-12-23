@@ -125,14 +125,11 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
       - name: SPDX headers
-        run: |
-          missing=0
-          for f in $(git ls-files '*.md' '*.yaml' '*.yml' '*.toml' '*.py'); do
-            grep -q 'SPDX-License-Identifier' "$f" || { echo "missing license header: $f"; missing=1; }
-            grep -q 'SPDX-FileCopyrightText' "$f" || { echo "missing copyright header: $f"; missing=1; }
-          done
-          exit $missing
+        run: python3 tools/check_spdx_headers.py
 
   branch-name:
     name: "EG-DEV-21: branch names are valid"
@@ -282,7 +279,7 @@ jobs:
         run: python3 tools/generate_rule_index.py --check
 
   rule-last-change:
-    name: "rule changes bump their last-change date"
+    name: "rule changes bump their last-change version marker"
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
