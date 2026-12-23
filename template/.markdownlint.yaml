@@ -31,8 +31,12 @@ MD013:
   stern: false
 # Blank lines around headings
 MD022: true
-# Exactly one H1 heading per file
-MD025: true
+# Exactly one H1 heading per file. Rule files carry their title as a YAML
+# front matter field (machine-readable) and as the H1 (rendered) - the HTML
+# <title> + <h1> pattern - so front matter is not counted as a competing
+# top-level heading here.
+MD025:
+  front_matter_title: ""
 # No trailing punctuation in headings
 MD026: true
 # Ordered lists are numbered sequentially, never all-1 (EG-DOC-30)
