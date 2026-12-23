@@ -63,8 +63,9 @@ set, the ID prefix, and the marker against the current version.
 - Good, because consumers answer the upgrade question with a semver comparison against their pin, covering patches and skipped versions.
 - Good, because the marker names the release that introduced a change, which is the information a consumer needs.
 - Bad, because every change to a rule file must bump `last-change` to the current version; the CI check catches forgotten bumps.
-- Bad, because release tooling must stamp all dev markers to the release version when a release is cut (see More Information); until that automation exists,
-  stamping is a manual release step and CI must reject dev markers after the release.
+- Good, because release stamping is automated: `tools/stamp_release_markers.py` replaces every prerelease marker with the release version when the release
+  commit is prepared (without a semver comparison), and the rule-index CI gate rejects any leftover prerelease marker once `.guidelines-version` is a plain
+  release version, which also blocks `tools/release_tag.py` finalization.
 
 ## More Information
 
@@ -72,5 +73,5 @@ set, the ID prefix, and the marker against the current version.
 - Rule catalog: [rules/index.md](../../rules/index.md)
 - Shared marker logic: `tools/rule_metadata.py`
 - Bump check: `tools/check_rule_last_change.py`
-- TODO (release tooling): stamp all `last-change` markers from the dev version to the release version in the release commit, and add a CI gate that rejects
-  pre-release markers once `.guidelines-version` is a plain release version.
+- Release stamping: `tools/stamp_release_markers.py` — run before committing the release commit, after `.guidelines-version` carries the suffix-less release
+  version; it stamps every prerelease `last-change` marker to the release version and refreshes the rule index
