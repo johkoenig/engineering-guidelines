@@ -1,13 +1,14 @@
 # V2 — Regelentwürfe: Subject dev
 
 > STATUS: Discussion draft (German), committed as working state.
-> Stand: Owner-Diktat Runden 1–2 (git.md, ci.md), 14 Regeln in 5 Gruppen
+> Stand: Owner-Diktat Runden 1–3 (git.md, ci.md, code-review.md), 14 Regeln in 5 Gruppen
 > (EG-DEV-10…51, Schema wie bei code/docs: 01–09 bleibt leer, Gruppen starten
 > bei 10, 20, 30, 40, 50; Clean Break ohne Rücksicht auf V1-Historie). Bodies
 > auf Englisch.
 > Quelldateien: V1 git.md (23 Regeln) — verarbeitet und gelöscht (Commit
 > bc51a18); V1 ci.md (9 Regeln) — verarbeitet, Löschung nach Owner-Freigabe.
-> code-review.md folgt in einer weiteren Iteration.
+> code-review.md (15 Regeln) — verarbeitet, beerdigt und gelöscht (Owner,
+> Runde 3).
 > Strenge-Prinzip gilt: Binding-Default MUST, pipeline vor review.
 
 ## Struktur
@@ -406,6 +407,31 @@ check in CI.
 | EG-CI-08 | **gestrichen** (Owner: Post-Merge-Runs nicht wichtig; Main-Build in EG-DEV-50); Sec-Verweis EG-SEC-13 wandert ins sec-Block |
 | EG-CI-09 | **gestrichen** (Owner: Feinheiten wie Pipeline-Namen raus) |
 
+## Migrationsstand V1 code-review.md (15 Regeln) — beerdigt (Owner, Runde 3)
+
+Owner-Verständnis: „Review ist eine einfache Sache: jemand prüft, nicht
+zufrieden → Kommentar, hin und her bis zur Approval. Strukturierte Prüfungen
+kann die KI machen; der Mensch verschafft sich den Gesamteindruck.“ Daher kein
+eigener Review-Regelblock; Human Review existiert als EG-DEV-32.
+
+| V1-ID | Schicksal |
+|---|---|
+| EG-REV-01 | → EG-DEV-32 (Human Review existiert); Zusatz „was das Review prüft“ + Acceptance-Kommentar gestrichen (Owner: Mensch = Gesamteindruck) |
+| EG-REV-02 | **gestrichen** (Owner: Acceptance Criteria entfallen; strukturierte Prüfung = Pipeline/KI) |
+| EG-REV-03 | **gestrichen** (Convention; Owner: Convention-Regeln sowieso beerdigt) |
+| EG-REV-04 | **gestrichen** als Review-Checkliste; zugrunde liegende Regeln leben in code und werden dort enforced |
+| EG-REV-05 | **gestrichen** als Checkliste; Test-Regeln leben in EG-COD-50…54 |
+| EG-REV-06 | **gestrichen** als Checkliste; Secrets-/Daten-Regeln wandern ins sec-Block |
+| EG-REV-07 | **gestrichen**; TODO-/Platzhalter-Verbot lebt in EG-COD-60 |
+| EG-REV-08 | **gestrichen**; Doku-/Changelog-Pflicht lebt in EG-DOC-41 + EG-COD-60 |
+| EG-REV-09 | **gestrichen** (Convention); Konsolidierung lebt in EG-COD-13 |
+| EG-REV-10 | **gestrichen** (Convention; Finding-Format ist Review-Praxis, keine Regel) |
+| EG-REV-11 | **gestrichen** (Convention); Blocking/Non-blocking mappt auf das Binding-Konzept (MUST/SHOULD) |
+| EG-REV-12 | **gestrichen** (Owner: Review = Kommentar-Hin-und-Her bis Approval) |
+| EG-REV-13 | **gestrichen** (Owner: Rückfluss von Kleinigkeiten vermüllt die Guidelines — Katalog bleibt knapp) |
+| EG-REV-14 | **gestrichen** (Owner: Review ist einfach) |
+| EG-REV-15 | **gestrichen** als Regel; Details-Block-Aspekt ins PR-Template (Regelsatz-Prinzip, siehe EG-DEV-51) |
+
 ## AI Guidance — erledigt/verlegt (aus früheren Runden)
 
 - **V1 EG-STR-06** (AGENTS.md im Root) ist durch **EG-DOC-20** (docs) abgedeckt —
@@ -431,7 +457,7 @@ check in CI.
 ### Offene Fragen (Owner-Entscheidung ausstehend)
 
 - **CODEOWNERS (EG-GIT-20):** geparkt im Backlog — wann reaktivieren?
-- **code-review.md:** noch unbearbeitet, folgt in einer weiteren Iteration.
+- **code-review.md löschen + committen/pushen:** freigegeben und erledigt (Owner).
 - **ci.md löschen + committen/pushen:** freigegeben und erledigt (Owner).
 
 Erledigt in dieser Runde (Owner): „niemals git describe“ gestrichen;
@@ -440,6 +466,8 @@ Erledigt in dieser Runde (Owner): „niemals git describe“ gestrichen;
   „AI: <model>“. CI-Runde: EG-CI-06/08/09 gestrichen; EG-CI-05 → EG-DEV-32;
   EG-CI-07 → Verweis EG-COD-54; EG-CI-03 → sec. Warum-Texte DEV-50/51 und
   sec-Lesart bestätigt (Owner); ci.md-Löschung + Commit/Push freigegeben.
+  Review-Runde: code-review.md komplett beerdigt (Owner); REV-15-Details-Block
+  → PR-Template; REV-13 mit beerdigt (Owner: Katalog bleibt knapp).
 
 ### Strenge-Prüfung
 

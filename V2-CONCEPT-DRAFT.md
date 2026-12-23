@@ -30,7 +30,9 @@
    möglich — `pipeline` ist der Default, `review` nur wenn eine Maschinenprüfung
    nicht machbar ist. Regeldetails liegen SSOT-konform in gepinnten Configs
    (z. B. `markdownlint.yaml` für Markdown); für andere Subjects legt der
-   Project-Owner den Regelsatz fest (Owner, Docs-Runde).
+   Project-Owner den Regelsatz fest (Owner, Docs-Runde). Review-Verständnis
+   (Owner, dev-Runde 3): Review ist menschlicher Gesamteindruck — Approval
+   oder Kommentar; strukturierte Prüfungen laufen über Pipeline bzw. KI.
 3. **Metadaten minimal:** 5 Frontmatter-Felder (`id`, `title`, `subject`, `enforcement`,
    `binding`) plus Body.
 4. **Subject:** genau eines pro Regel, trägt das ID-Präfix. **ID folgt dem Subject**
@@ -46,7 +48,10 @@
 6. **Meta-Wissen bleibt Prosa** außerhalb des Katalogs (rollout.md, nicht checkbare
    Regeln wie EG-REV-03).
 7. **Migration = positive Selektion** (Runde 7): V2 startet leer; nur aktiv adoptierte
-   Regeln werden übernommen. Default ist Nicht-Übernahme (§6).
+   Regeln werden übernommen. Default ist Nicht-Übernahme (§6). Katalog-Disziplin
+   (Owner, dev-Runde 3): Guidelines bleiben knapp — lieber wenige Regeln, die
+   eingehalten werden, als viele, die niemand beachtet; der Rückfluss von
+   Kleinigkeiten aus Reviews vermüllt den Katalog (EG-REV-13 daher beerdigt).
 8. **Lokaler Main:** hard reset auf origin/main erledigt; Commit be78eba verworfen.
 9. **Bewusster Breaking Change** (Runde 8, Owner): Es existieren keine alten Deep-Links;
    V1→V2 darf brechen. Übergang via **separatem Branch**; V1 bleibt auf `main`
