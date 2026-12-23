@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 - CI gates for EG-DEV-30 (pull requests must reference an issue, dependabot exempt) and EG-DOC-32 (documentation link checker for internal links, anchors, and
   external URL forms), with root and template tool copies ([#122](https://github.com/johkoenig/engineering-guidelines/issues/122))
+- CI pinning gate for EG-COD-22: new `requirements-ci.txt` hard-pins the CI toolchain, and `tools/check_pinned_installs.py` rejects unpinned workflow installs
+  and requirements; the three previously unpinned CI installs are now pinned ([#124](https://github.com/johkoenig/engineering-guidelines/issues/124))
 
 ### Changed
 

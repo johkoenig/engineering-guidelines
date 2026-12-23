@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-SUFFIXES = {".md", ".yaml", ".yml", ".toml", ".py", ".mjs"}
+SUFFIXES = {".md", ".yaml", ".yml", ".toml", ".py", ".mjs", ".txt"}
 LICENSE_TAG = "SPDX-License-Identifier:"
 COPYRIGHT_TAG = "SPDX-FileCopyrightText:"
 

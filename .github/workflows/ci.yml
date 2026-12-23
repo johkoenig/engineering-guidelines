@@ -48,7 +48,7 @@ jobs:
   ci:
     name: "EG-DEV-50: all checks are green before merge"
     if: always()
-    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, pr-metadata, pr-issue-ref, commit-messages, workflow-permissions, changelog, coverage, action-pins, rule-index, rule-last-change, doc-links]
+    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, pr-metadata, pr-issue-ref, commit-messages, workflow-permissions, changelog, coverage, action-pins, rule-index, rule-last-change, doc-links, pinned-installs]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -92,7 +92,7 @@ jobs:
         with:
           node-version: "22"
       - name: markdownlint
-        run: npx --yes markdownlint-cli2 --config .markdownlint.yaml "**/*.md"
+        run: npx --yes markdownlint-cli2@0.25.0 --config .markdownlint.yaml "**/*.md"
 
   mdformat:
     name: "EG-DOC-30: markdown formatting is canonical"
@@ -106,7 +106,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install mdformat
-        run: pip install mdformat mdformat-gfm mdformat-frontmatter
+        run: pip install -r requirements-ci.txt
       - name: mdformat + compact tables, then fail on diff
         # SKILL.md frontmatter, .github templates, and the generated rule index
         # (rules/index.md is canonical by its generator, verified by rule-index) are
@@ -212,6 +212,20 @@ jobs:
       - name: Documentation link check (EG-DOC-32)
         run: python3 tools/check_doc_links.py
 
+  pinned-installs:
+    name: "EG-COD-22: CI installs are hard-pinned"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Pinning check (EG-COD-22)
+        run: python3 tools/check_pinned_installs.py
+
   commit-messages:
     name: "EG-DEV-10: commit messages are conventional"
     if: github.event_name == 'pull_request'
@@ -275,7 +289,7 @@ jobs:
           python-version: "3.13"
       - name: Tool coverage floor 80 percent (EG-COD-51)
         run: |
-          pip install coverage
+          pip install -r requirements-ci.txt
           coverage run --source=. -m unittest discover -s tools -p 'test_*.py'
           coverage report --include='tools/*.py' --omit='tools/test_*.py' --fail-under=80
 
