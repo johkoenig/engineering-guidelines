@@ -55,7 +55,7 @@ jobs:
     steps:
       # Pin every action to a full commit SHA (version in comment, EG-SEC-21).
       # Dependabot's github-actions ecosystem keeps the pins current (EG-SEC-31).
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af685 # v6.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # TODO Python: setup uv, ruff check, ruff format --check, mypy --strict
@@ -73,7 +73,7 @@ jobs:
     timeout-minutes: 10
     steps:
       # Pin every action to a full commit SHA (version in comment, EG-SEC-21).
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af685 # v6.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Check branch name
@@ -119,6 +119,10 @@ jobs:
         run: python3 tools/check_doc_links.py
       - name: Check pinned installs (EG-COD-22)
         run: python3 tools/check_pinned_installs.py
+      - name: Check action pins (EG-SEC-21)
+        run: python3 tools/check_action_pins.py
+      - name: Check workflow permissions (EG-SEC-22)
+        run: python3 tools/check_workflow_hygiene.py --check permissions
 
   # Pull request metadata: at least one type label (EG-DEV-31).
   pr-metadata:
@@ -127,7 +131,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af685 # v6.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Check pull request metadata

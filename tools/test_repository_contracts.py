@@ -53,6 +53,30 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("interval: weekly", config)
         self.assertIn("groups:", config)
 
+    def test_dependabot_watches_template_workflows(self) -> None:
+        """Dependabot keeps the template action pins current as well (EG-SEC-31, #129)."""
+        config = (REPOSITORY_ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8")
+        self.assertIn('directory: "/template/.github/workflows"', config)
+
+    def test_template_action_pins_match_root(self) -> None:
+        """Template workflows use the same action pins as root workflows (EG-SEC-21, #129)."""
+        import re
+
+        pin_pattern = re.compile(r"uses:\s*(\S+@[0-9a-f]{40})")
+        root_pins = set()
+        for name in ("ci.yml", "issue.yaml", "release-tag.yml"):
+            path = REPOSITORY_ROOT / ".github" / "workflows" / name
+            if path.exists():
+                root_pins.update(pin_pattern.findall(path.read_text(encoding="utf-8")))
+        for name in ("ci.yml", "issue.yaml"):
+            template_path = REPOSITORY_ROOT / "template" / ".github" / "workflows" / name
+            template_pins = set(pin_pattern.findall(template_path.read_text(encoding="utf-8")))
+            for pin in template_pins:
+                action = pin.split("@")[0]
+                root_pin = next((p for p in root_pins if p.startswith(action + "@")), None)
+                self.assertIsNotNone(root_pin, f"template action {action} has no root counterpart")
+                self.assertEqual(root_pin, pin, f"template pin for {action} drifts from root")
+
     def test_issue_templates_set_native_types_and_labels(self) -> None:
         """Root and template copies declare the expected independent metadata."""
         expected = {
@@ -99,6 +123,15 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("python3 tools/check_branch_name.py", root_ci)
         self.assertIn("python3 tools/check_branch_name.py", template_ci)
         self.assertIn("python3 -m unittest discover -s tools -p 'test_*.py'", root_ci)
+
+    def test_template_ci_runs_generic_gates(self) -> None:
+        """Template CI runs the generic gates root has (EG-SEC-21, EG-SEC-22, #129)."""
+        template_ci = (REPOSITORY_ROOT / "template" / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        self.assertIn("python3 tools/check_action_pins.py", template_ci)
+        self.assertIn("python3 tools/check_workflow_hygiene.py --check permissions", template_ci)
+        self.assertIn("python3 tools/check_spdx_headers.py", template_ci)
+        self.assertIn("python3 tools/check_doc_links.py", template_ci)
+        self.assertIn("python3 tools/check_pinned_installs.py", template_ci)
 
 
 if __name__ == "__main__":

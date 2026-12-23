@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
+- Template workflows are kept in parity with root: Dependabot now watches `template/.github/workflows`, template action pins match root, and the template CI
+  runs the action-pin and workflow-permission gates ([#129](https://github.com/johkoenig/engineering-guidelines/issues/129))
 - Complete Redesign (V2): the rule catalog now lives in five subjects (code, docs, dev, sec, law); the development-version flow is adopted in EG-DEV-11.
   ([#115](https://github.com/johkoenig/engineering-guidelines/issues/115))
 
