@@ -1,27 +1,20 @@
-# V2 — Regelentwürfe: Subject law
-
-> STATUS: Discussion draft (German), untracked, NOT for commit.
-> Stand: Owner-Diktat Runde 1 (license.md), 5 Regeln in 2 Gruppen
-> (EG-LAW-10…22, Schema wie bei code/docs/dev/sec: 01–09 bleibt leer, Gruppen
-> starten bei 10, 20; Clean Break ohne Rücksicht auf V1-Historie, V1-Präfix
-> LIC retiert mit V1). Bodies auf Englisch.
-> Quelldatei: V1 license.md (6 Regeln, EG-LIC-01…06) — verarbeitet und
-> gelöscht (Owner).
-> Owner-Rahmen: Law läuft unter zwei Gesichtspunkten — (1) klar sein, unter
-> welchen Bedingungen wir rausgeben (Release-Bedingungen), (2) Ehre, wem Ehre
-> gebührt: sauber atributieren, wer mitgearbeitet hat und auf welche
-> Inhaltsquellen/Bibliotheken wir uns stützen (Attribution).
+> STATUS: Discussion draft (German), committed as working state.
+> Stand: 5 Regeln in 2 Gruppen (EG-LAW-10…22: Release-Bedingungen 10–11,
+> Attribution 20–22). Frisch nummeriert. Bodies auf Englisch.
+> Owner-Rahmen: Law läuft unter zwei Gesichtspunkten — Release-Bedingungen
+> (unter welchen Bedingungen wir rausgeben) und Attribution (Ehre, wem Ehre
+> gebührt: wer mitgearbeitet hat und auf welche Quellen wir uns stützen).
 > Strenge-Prinzip gilt: Binding-Default MUST, pipeline vor review.
 
 ## Struktur
 
-| ID | Titel (DoD) | Absorbiert | Enforcement | Binding |
-|---|---|---|---|---|
-| EG-LAW-10 | Every repository carries a LICENSE file | V1 EG-LIC-01 | pipeline | MUST |
-| EG-LAW-11 | Commentable files carry SPDX headers | V1 EG-LIC-04 (pre-commit → pipeline) | pipeline | MUST |
-| EG-LAW-20 | AUTHORS.md names every contributor | neu (Owner) | pipeline | MUST |
-| EG-LAW-21 | THIRD-PARTY-LICENSES.md lists all third-party licenses | V1 EG-LIC-03 + 06 (Listing-Anteil) | pipeline | MUST |
-| EG-LAW-22 | Third-party licenses are compatible with the repository license | V1 EG-LIC-05 + 06 (Kompatibilitäts-Anteil) | review | MUST |
+| ID | Titel (DoD) | Enforcement | Binding |
+|---|---|---|---|
+| EG-LAW-10 | Every repository carries a LICENSE file | pipeline | MUST |
+| EG-LAW-11 | Commentable files carry SPDX headers | pipeline | SHOULD |
+| EG-LAW-20 | AUTHORS.md names every contributor | pipeline | MUST |
+| EG-LAW-21 | THIRD-PARTY-LICENSES.md lists all third-party licenses | pipeline | MUST |
+| EG-LAW-22 | Third-party licenses are compatible with the repository license | review | MUST |
 
 Gruppen: Release-Bedingungen (10–11), Attribution (20–22).
 
@@ -53,8 +46,6 @@ binding: MUST
 Every repository carries a LICENSE file at its root that states the project's
 license in full. Existence is enforced by the repository-contract check (tools/test_repository_contracts.py) in CI.
 
-*Owner: LIC-01 bleibt — „Lizenz ist Pflicht“.*
-
 ## EG-LAW-11 — Commentable files carry SPDX headers
 
 ```yaml
@@ -63,7 +54,7 @@ id: EG-LAW-11
 title: Commentable files carry SPDX headers
 subject: law
 enforcement: pipeline
-binding: MUST
+binding: SHOULD
 ---
 ```
 
@@ -71,11 +62,6 @@ Every file whose format supports comments carries two SPDX headers naming the
 repository's license and its copyright holder. Formats without comment syntax
 and the LICENSE file itself are exempt. Enforced by the pinned header check
 in CI.
-
-*Owner: LIC-04 bleibt. Enforcement von V1 `pre-commit` zu `pipeline` gehoben
-  (pre-commit wird in V2 in pipeline subsumiert, keine Git-Hooks). Details
-  (MD041 allow_preamble, Header-Script, Ausnahmen) liegen in den gepinnten
-  Configs — Regelsatz-Prinzip.*
 
 ## EG-LAW-20 — AUTHORS.md names every contributor
 
@@ -113,11 +99,6 @@ the project relies on — dependencies and external sources — each with its
 license and provenance. Adapted third-party text carries an attribution with
 source and license. Existence is enforced by the repository-contract check (tools/test_repository_contracts.py) in CI.
 
-*Owner: LIC-03 + LIC-06 (Listing-Anteil) vereint und umgezogen — Dependency-
-  Lizenzen kommen in THIRD-PARTY-LICENSES.md statt in die Projektspec
-  („kommt in Third-Party-Licenses“). Aufteilung auf Owner-Wunsch: Listing =
-  pipeline, Kompatibilität = eigene Regel EG-LAW-22.*
-
 ## EG-LAW-22 — Third-party licenses are compatible with the repository license
 
 ```yaml
@@ -135,22 +116,6 @@ the repository license. Vendored third-party fixtures are only committed when
 their license is verifiably compatible; per-file provenance (source URL,
 upstream file, license) is recorded next to the fixtures.
 
-*Owner: LIC-05 + LIC-06 (Kompatibilitäts-Anteil) — „Third-Party-Licenses
-  müssen nicht nur alle gelistet werden, sondern sie müssen auch kompatibel
-  sein“. Review, weil Kompatibilität ein Rechtsurteil ist, keine
-  Maschinenprüfung.*
-
-## Migrationsstand V1 license.md (6 Regeln)
-
-| V1-ID | Schicksal |
-|---|---|
-| EG-LIC-01 | → EG-LAW-10 (LICENSE-Datei Pflicht) |
-| EG-LIC-02 | **gestrichen** (Owner; Entscheidungsprozess, V1 convention — Kategorie in V2 tot) |
-| EG-LIC-03 | → EG-LAW-21 (umgezogen: Dependency-Lizenzen in THIRD-PARTY-LICENSES.md) |
-| EG-LIC-04 | → EG-LAW-11 (SPDX-Header; pre-commit → pipeline) |
-| EG-LIC-05 | → EG-LAW-22 (Kompatibilität + Vendored-Fixtures) |
-| EG-LIC-06 | → EG-LAW-21 (Listing + Attribution angepasster Texte); Kompatibilitäts-Anteil → EG-LAW-22 |
-
 ## Qualitätsprüfung
 
 ### Überlappungen (geprüft)
@@ -167,13 +132,11 @@ upstream file, license) is recorded next to the fixtures.
 
 ### Strenge-Prüfung
 
-Alle 5 Regeln MUST. EG-LAW-22 review (Rechtsurteil, nicht maschinenprüfbar),
-alle übrigen pipeline (stärkste machbare Form).
+Bindung: alle MUST außer EG-LAW-11 SHOULD (Format-Ausnahmen definiert,
+Owner Qualitätsrunde) und EG-LAW-22 MUST. EG-LAW-22 review (Rechtsurteil,
+nicht maschinenprüfbar), alle übrigen pipeline (stärkste machbare Form).
 
 ### Offene Fragen (Owner-Entscheidung ausstehend)
 
 - **Qualitätsschleifen:** Owner kündigt mehrere Qualitäts-Pässe vor dem
   Endspurt an.
-- **Danach (Endspurt):** README-Rewrite, repo-reife Regel-Dateien (English,
-  SPDX, mdformat/markdownlint-clean), PR — die V2-Ableitung selbst ist mit
-  law komplett (alle 133 V1-Regeln verarbeitet).

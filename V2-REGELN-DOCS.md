@@ -1,30 +1,24 @@
-# V2 — Regelentwürfe: Subject docs
-
-> STATUS: Discussion draft (German), untracked, NOT for commit.
-> Stand: Owner-Diktat, 8 Regeln in 4 Gruppen (EG-DOC-10…41, Schema wie bei code:
-> 01–09 bleibt leer, Gruppen starten bei 10, 20, 30, 40; Clean Break ohne
-> Rücksicht auf V1-Historie). Bodies auf Englisch.
-> Quelldateien: V1 documentation.md (10 Regeln) und V1 markdown.md (5 Regeln) —
-> beide vollständig verarbeitet und gelöscht (Owner); die Migrationstabellen
-> unten bleiben als Historie (V1-IDs in linker Spalte unverändert).
+> STATUS: Discussion draft (German), committed as working state.
+> Stand: 8 Regeln in 4 Gruppen (EG-DOC-10…41, Schema wie bei code: 01–09 bleibt
+> leer, Gruppen starten bei 10, 20, 30, 40). Frisch nummeriert. Bodies auf
+> Englisch.
 > Die Code-Dokumentationsregel bleibt bewusst in code (EG-COD-60, Datei-Grenze).
-> Markdown in 2 Regeln (Owner: Formatierung + Ordered Lists zu einer Regel
-> gemergt, per Pipeline enforced — wird aktuell so gemacht), Markdown-
-> Spezifikation wird nicht repliziert (Owner). Tools: mdformat (Formatter) +
-> markdownlint-cli2 (Linter), gepinnte Configs im Repo.
+> Markdown in 2 Regeln (Formatierung + Ordered Lists gemergt, per Pipeline
+> enforced), Markdown-Spezifikation wird nicht repliziert (Owner). Tools:
+> mdformat (Formatter) + markdownlint-cli2 (Linter), gepinnte Configs im Repo.
 
 ## Struktur
 
-| ID | Titel (DoD) | Absorbiert | Enforcement | Binding |
-|---|---|---|---|---|
-| EG-DOC-10 | Documentation has exactly one authoritative location | V1 EG-DOC-11 inkl. Führungs-Frage | review | MUST |
-| EG-DOC-11 | Developer documentation is in English | V1 EG-DOC-01; V1 EG-DOC-03 gelöscht; „AI-facing“ entfernt (Owner: KI kann Developer oder User sein) | review | MUST |
-| EG-DOC-20 | Each audience has its authoritative document | V1 EG-DOC-02 + EG-DOC-04 + Verweiskette + Lesemodell (Owner) | review | MUST |
-| EG-DOC-30 | Markdown documents are formatted and uniform | V1 EG-MKD-01 + Ordered-Lists-Aspekt aus MKD-02 (sequenziell statt alles „1.“); MKD-02-Katalog nicht repliziert | pipeline | MUST |
-| EG-DOC-31 | Tables are compact | V1 EG-MKD-03 (bestätigt) | pipeline | MUST |
-| EG-DOC-32 | Links in documentation are valid | neu aus Lücke L1 (Owner: aufnehmen) | pipeline | MUST |
-| EG-DOC-40 | Architecture decisions are recorded as ADRs | V1 EG-DOC-05 + MADR-Standard (Owner) | review | MUST |
-| EG-DOC-41 | Changelog entries are short and link to their ticket | V1 EG-DOC-06 + 07 + 08 + 10 | pipeline | MUST |
+| ID | Titel (DoD) | Enforcement | Binding |
+|---|---|---|---|
+| EG-DOC-10 | Documentation has exactly one authoritative location | review | MUST |
+| EG-DOC-11 | Developer documentation is in English | review | MUST |
+| EG-DOC-20 | Each audience has its authoritative document | review | MUST |
+| EG-DOC-30 | Markdown documents are formatted and uniform | pipeline | MUST |
+| EG-DOC-31 | Tables are compact | pipeline | MUST |
+| EG-DOC-32 | Links in documentation are valid | pipeline | MUST |
+| EG-DOC-40 | Architecture decisions are recorded as ADRs | review | MUST |
+| EG-DOC-41 | Changelog entries are short and link to their ticket | pipeline | MUST |
 
 Gruppen: Prinzipien (10–11), Dokumentenstruktur (20), Formate (30–32),
 Prozess-Artefakte (40–41).
@@ -133,14 +127,6 @@ mdformat and the pinned linter markdownlint-cli2 check the result in CI. The
 style is defined precisely enough that rendering a document repeatably produces
 the same document.
 
-*Owner: Formatierungs- und Ordered-Lists-Regel zu einer Regel gemergt, per
-Pipeline enforced („das wird aktuell auch so gemacht“ — gepinnte Tools mdformat
-+ markdownlint-cli2 in CI). Markdown-Spezifikation nicht replizieren (auch nicht
-textlich); der Mechanismus (Formatter vs. KI) ist frei, das geprüfte Ergebnis
-zählt. Sequenzielle Ordered-List-Nummerierung ist die einzige inhaltliche
-Änderung an der ohnehin hohen Qualität der Repo-Markdown-Dateien; V1 EG-MKD-02
-erlaubte beides.*
-
 ## EG-DOC-31 — Tables are compact
 
 ```yaml
@@ -157,11 +143,6 @@ Table separator rows contain no spaces. Table rows are not aligned — each row 
 only as long as necessary, so adding a row with long content does not require
 reflowing the other rows. The pinned linter markdownlint-cli2 and the formatter
 mdformat verify the table style in CI.
-
-*Owner: Separator-Reihe ohne Leerzeichen (als Regel übernommen); Zeilen nicht
-ausgerichtet, damit eine neue lange Zeile keine anderen nachziehen muss.
-Entspricht V1 EG-MKD-03. Eigene Regel, weil klassisches Markdown mit Tabellen
-nicht richtig umgehen kann und eigene Formate/Linter dafür verwendet werden.*
 
 ## EG-DOC-32 — Links in documentation are valid
 
@@ -217,39 +198,11 @@ commit limit — and reference the ticket in which the content stands. Every ent
 ends with the issue ID plus a link. A release adds a new version heading rather
 than an entry. Format and line count are checked in CI.
 
-## Migrationsstand V1 documentation.md
-
-| V1-ID | Schicksal |
-|---|---|
-| EG-DOC-01 | → EG-DOC-11 (Developer-Doku = Englisch; „AI-facing“ entfernt) |
-| EG-DOC-02 | → EG-DOC-20 (Audience-Dokumente + Verweiskette + Lesemodell) |
-| EG-DOC-03 | **gelöscht** (Owner) — zusätzliche User-Sprachen brauchen keine Regel und keinen Satz |
-| EG-DOC-04 | → EG-DOC-20 (CONTRIBUTING obligatorisch, Repo-Contract-Check) |
-| EG-DOC-05 | → EG-DOC-40 (ADRs in `docs/`, MADR-Standard referenziert) |
-| EG-DOC-06 | → EG-DOC-41 (Changelog: kurz, max. zwei Zeilen) |
-| EG-DOC-07 | → EG-DOC-41 (funktionale Inhalte statt Commit-Nachricht; keine 72-Zeichen-Grenze) |
-| EG-DOC-08 | → EG-DOC-41 (Keep a Changelog verbindlich) |
-| EG-DOC-10 | → EG-DOC-41 (ID + Link zum Issue; Changes ohne Issue kommen nicht ins Changelog) |
-| EG-DOC-11 | → EG-DOC-10 (SSOT + Führungs-Frage: Implementierung führt bei Verhalten, Dokumentation bei Entscheidungen/Prozessen) |
-
-## Migrationsstand V1 markdown.md
-
-| V1-ID | Schicksal |
-|---|---|
-| EG-MKD-01 | → EG-DOC-30 (per Pipeline enforced, wie aktuell: mdformat + markdownlint-cli2 in CI; Formatter-oder-KI frei, das geprüfte Ergebnis zählt) |
-| EG-MKD-02 | aufgeteilt: Ordered-Lists-Aspekt → EG-DOC-30 (gemergt, sequenziell statt alles „1.“); übriger Style-Katalog **gestrichen** (Owner: Markdown nicht replizieren; allgemeine Einheitlichkeit in EG-DOC-30) |
-| EG-MKD-03 | → EG-DOC-31 (bestätigt: Separator ohne Leerzeichen, Zeilen unausgerichtet) |
-| EG-MKD-04 | **gestrichen** (Owner: Kleinigkeit) |
-| EG-MKD-05 | **gestrichen** (Owner: Kleinigkeit) |
-
 ## Abgrenzungen — Stand
 
 - **Führungs-Frage (gelöst):** Implementierung führt bei Verhalten, Dokumentation
   bei Entscheidungen und Prozessen — Satz in EG-DOC-10; keine Verschiebung zu den
   code-Evidenzregeln.
-- **AGENTS.md-Schnittstelle (gelöst):** AGENTS.md liegt im Root; ein `.agents/`-Ordner
-  existiert nicht (nicht mit dem internen `.agents`-Repo verwechseln). V1 EG-STR-07
-  gestrichen, V1 EG-STR-06 durch EG-DOC-20 abgedeckt — dev-Notizen aktualisiert.
 - **Englisch-Doppelung (gelöst):** Satz „in English“ aus EG-COD-60 entfernt;
   EG-DOC-11 sagt nur noch „English is the standard for everything developer-facing“;
   „AI-facing“ entfernt (Owner: KI kann Developer oder User sein). Zusätzliche
@@ -261,9 +214,6 @@ than an entry. Format and line count are checked in CI.
 - **Verweiskette (gelöst):** Owner: „keine Hierarchie, sondern eine Verweiskette;
   ich denke es ist klar wer was lesen muss“ — keine eigene Regel, die Kette bleibt
   im Body von EG-DOC-20, das Lesemodell steht daneben.
-- **Markdown-Umfang (gelöst):** 2 Regeln statt Style-Katalog (Owner: Formatierung
-  und Listen zu einer Regel, pipeline-enforced wie aktuell); EG-MKD-04 und
-  EG-MKD-05 gestrichen (Kleinigkeiten); MKD-02-Katalog nicht repliziert.
 - **Changelog-Scope (gelöst):** Owner: Changelog ist user-facing — keine Typos,
   keine Refactorings, keine Changes ohne Issue; der PR-Referenz-Fallback entfällt.
   Releases ändern den Changelog als Ganzes (neue Versions-Überschrift), kein
