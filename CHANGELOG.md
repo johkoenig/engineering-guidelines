@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   external URL forms), with root and template tool copies ([#122](https://github.com/johkoenig/engineering-guidelines/issues/122))
 - CI pinning gate for EG-COD-22: new `requirements-ci.txt` hard-pins the CI toolchain, and `tools/check_pinned_installs.py` rejects unpinned workflow installs
   and requirements; the three previously unpinned CI installs are now pinned ([#124](https://github.com/johkoenig/engineering-guidelines/issues/124))
+- Hardened EG-DOC-41 (entry length/ticket checks with baseline), EG-LAW-21 (new completeness gate; four CI dependencies added to THIRD-PARTY-LICENSES.md), and
+  EG-COD-11 (root tools/ layout check) ([#130](https://github.com/johkoenig/engineering-guidelines/issues/130))
 
 ### Changed
 

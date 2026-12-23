@@ -132,6 +132,25 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("python3 tools/check_spdx_headers.py", template_ci)
         self.assertIn("python3 tools/check_doc_links.py", template_ci)
         self.assertIn("python3 tools/check_pinned_installs.py", template_ci)
+        self.assertIn("python3 tools/check_third_party_licenses.py", template_ci)
+
+    def test_every_tool_module_has_tests(self) -> None:
+        """Every tool module in tools/ has a matching test module (EG-COD-11 root layout, #130)."""
+        tools_dir = REPOSITORY_ROOT / "tools"
+        self.assertTrue(tools_dir.is_dir(), "missing standard tools/ directory (EG-COD-11)")
+        modules = {
+            path.stem
+            for path in tools_dir.glob("*.py")
+            if not path.stem.startswith("test_") and path.stem != "__init__"
+        }
+        tests = {path.stem for path in tools_dir.glob("test_*.py")}
+        self.assertTrue(modules, "no tool modules found in tools/ (EG-COD-11)")
+        for module in sorted(modules):
+            self.assertIn(
+                f"test_{module}",
+                tests,
+                f"tools/{module}.py has no matching tools/test_{module}.py (EG-COD-11)",
+            )
 
 
 if __name__ == "__main__":
