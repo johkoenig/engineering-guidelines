@@ -400,9 +400,12 @@ Every package, class, method, and field carries a documentation block, and the
 block is complete: methods document all input parameters, the return value, and
 every exception that can be thrown. The documentation describes what the code
 itself does — behavior, signatures, constraints — in the idiomatic form of the
-language (Javadoc, docstrings), in English, with information useful to a developer,
-not filler. Author or AI attribution never appears in documentation blocks;
+language (Javadoc, docstrings), with information useful to a developer, not
+filler. Author or AI attribution never appears in documentation blocks;
 attribution lives in SPDX headers and the commit. TODOs are not allowed in code.
+
+*Englisch-Satz entfernt (Owner, Doppelung): Die Sprachregel liegt jetzt genau
+einmal in EG-DOC-11 (docs) — SSOT auch für Sprachregeln.*
 
 ## Bindung und Stufe (wie hart, in welcher Stufe)
 

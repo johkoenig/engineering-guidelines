@@ -12,11 +12,13 @@
   dev-Regel ausgearbeitet werden (Titel als Definition of Done, Binding und Stufe
   festlegen).
 
-## Offen aus project-structure.md übernommen
+## AI Guidance — erledigt/verlegt
 
-- **V1 EG-STR-06** (AGENTS.md im Repo-Root) und **V1 EG-STR-07** (weitere AI-Guidance-Dateien
-  in `.agents/`) — AI Guidance gehört laut Owner zu **dev**, nicht code. Hier als dev-Regeln
-  ausarbeiten (Repo-Contract-Check in CI als enforcement denkbar).
+- **V1 EG-STR-06** (AGENTS.md im Root) ist durch **EG-DOC-20** (docs) abgedeckt —
+  AGENTS.md liegt im Root, die inhaltliche Autorität für KI liegt in docs
+  (Autonomie-Grenzen + Automatisierungs-Anweisungen).
+- **V1 EG-STR-07** (`.agents/`-Unterordner) ist **gestrichen** — ein `.agents/`-Ordner
+  existiert nicht (nicht mit dem internen `.agents`-Repo verwechseln, Owner).
 - **RPD-Migration abgeschlossen:** V1 EG-RPD-01…05 und EG-RPD-07 sind nach code
   gewandert (EG-COD-22 „Builds are deterministic“), EG-RPD-06 (Logging) nach code
   (EG-COD-23 „Runs are traceable“), EG-RPD-08 (Environment-/Secret-Bindings) nach

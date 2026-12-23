@@ -26,7 +26,11 @@
 2. **Katalog nur mit checkbaren Regeln.** Enforcement in Präferenzordnung:
    `prevention` | `pipeline` | `review` (stärkste zuerst; bei der Wahl die stärkste
    machbare Form, Zielbild EG-REV-13). `linter`/`pre-commit` werden in `pipeline`
-   subsumiert. `convention` entfällt.
+   subsumiert. `convention` entfällt. Owner-Shärfung (Docs-Runde): so strikt wie
+   möglich — `pipeline` ist der Default, `review` nur wenn eine Maschinenprüfung
+   nicht machbar ist. Regeldetails liegen SSOT-konform in gepinnten Configs
+   (z. B. `markdownlint.yaml` für Markdown); für andere Subjects legt der
+   Project-Owner den Regelsatz fest (Owner, Docs-Runde).
 3. **Metadaten minimal:** 5 Frontmatter-Felder (`id`, `title`, `subject`, `enforcement`,
    `binding`) plus Body.
 4. **Subject:** genau eines pro Regel, trägt das ID-Präfix. **ID folgt dem Subject**
@@ -35,9 +39,10 @@
    retire mit V1. Subject-Katalog: §4 (Runde 10/11) — 5 Fächer statt 13; `architecture`
    entfällt (EG-DOC-05 bleibt bei docs); `law` ist eigener Subject mit Präfix EG-LAW
    (Runde 11); git+ci+review+rpd bilden den Subject `dev` (EG-DEV, Runde 12).
-5. **Binding:** nur `MUST` / `SHOULD` (MAY entfällt). Matrix in §2. Pipeline-Soft-Fail =
-   nur Warnung (Verrottungsrisiko bewusst akzeptiert). Berechtigungen (z. B. EG-DOC-03)
-   wandern als Prosa aus dem Katalog.
+5. **Binding:** nur `MUST` / `SHOULD` (MAY entfällt), Default ist `MUST` — `SHOULD`
+   nur als bewusste Ausnahme (Owner-Shärfung Docs-Runde: „so strikt wie möglich").
+   Matrix in §2. Pipeline-Soft-Fail = nur Warnung (Verrottungsrisiko bewusst
+   akzeptiert). Berechtigungen (z. B. EG-DOC-03) wandern als Prosa aus dem Katalog.
 6. **Meta-Wissen bleibt Prosa** außerhalb des Katalogs (rollout.md, nicht checkbare
    Regeln wie EG-REV-03).
 7. **Migration = positive Selektion** (Runde 7): V2 startet leer; nur aktiv adoptierte
