@@ -23,3 +23,4 @@ Python packages the CI toolchain installs, pinned in [requirements-ci.txt](requi
 | [mdformat-gfm](https://pypi.org/project/mdformat-gfm/) | CI Markdown formatter GFM plugin | MIT | PyPI package mdformat-gfm 1.0.0 |
 | [mdformat-frontmatter](https://pypi.org/project/mdformat-frontmatter/) | CI Markdown formatter frontmatter plugin | MIT | PyPI package mdformat-frontmatter 2.3.0 |
 | [coverage](https://pypi.org/project/coverage/) | CI coverage measurement | Apache-2.0 | PyPI package coverage 7.18.0 |
+| [pip-audit](https://pypi.org/project/pip-audit/) | CI dependency vulnerability audit (EG-SEC-32) | Apache-2.0 | PyPI package pip-audit 2.10.1 |

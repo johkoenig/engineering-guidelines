@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   and requirements; the three previously unpinned CI installs are now pinned ([#124](https://github.com/johkoenig/engineering-guidelines/issues/124))
 - Hardened EG-DOC-41 (entry length/ticket checks with baseline), EG-LAW-21 (new completeness gate; four CI dependencies added to THIRD-PARTY-LICENSES.md), and
   EG-COD-11 (root tools/ layout check) ([#130](https://github.com/johkoenig/engineering-guidelines/issues/130))
+- New EG-SEC-32 dependency audit gate (pip-audit over the pinned manifest, known-unfixed list at the repository root); Dependabot now also watches the pip
+  ecosystem ([#127](https://github.com/johkoenig/engineering-guidelines/issues/127))
 
 ### Changed
 
