@@ -51,7 +51,7 @@ binding: MUST
 ```
 
 Every repository carries a LICENSE file at its root that states the project's
-license in full. Existence is enforced by the repo-contract check in CI.
+license in full. Existence is enforced by the repository-contract check (tools/test_repository_contracts.py) in CI.
 
 *Owner: LIC-01 bleibt — „Lizenz ist Pflicht“.*
 
@@ -111,7 +111,7 @@ binding: MUST
 THIRD-PARTY-LICENSES.md at the repository root lists all third-party content
 the project relies on — dependencies and external sources — each with its
 license and provenance. Adapted third-party text carries an attribution with
-source and license. Existence is enforced by the repo-contract check in CI.
+source and license. Existence is enforced by the repository-contract check (tools/test_repository_contracts.py) in CI.
 
 *Owner: LIC-03 + LIC-06 (Listing-Anteil) vereint und umgezogen — Dependency-
   Lizenzen kommen in THIRD-PARTY-LICENSES.md statt in die Projektspec

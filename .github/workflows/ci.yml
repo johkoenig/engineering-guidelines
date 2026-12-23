@@ -9,12 +9,12 @@ name: CI
 # - Many small, fast, parallel jobs instead of one monolith.
 # - Job names state what the job ensures (definition of done) as a verb phrase
 #   and reference the enforced guideline rule ID followed by a colon where one
-#   exists (EG-CI-09), for example `EG-GIT-21: AI contributions are attributed`.
+#   exists, for example `EG-DEV-40: AI contributions are attributed`.
 #   The workflow name `CI` already forms the top level in the pull request
 #   checks list (`CI / <job name>`), so job names do not repeat it. Inner job
 #   names are display labels, never pinned — renaming them is a pure display
 #   change.
-# - Exactly one aggregate job named `EG-CI-01: all checks are green before
+# - Exactly one aggregate job named `EG-DEV-50: all checks are green before
 #   merge` (first job below) is pinned as the single required check in the
 #   branch protection ruleset. It runs on every event and fails when any job
 #   in this file is not green (pull-request-only jobs report "skipped" on
@@ -37,7 +37,7 @@ permissions:
   contents: read
 
 jobs:
-  # Single pinned gate (EG-CI-01, pattern per EG-CI-09): the ruleset requires
+  # Single pinned gate (EG-DEV-50): the ruleset requires
   # exactly this check context on pull requests. Do not rename without
   # updating the ruleset in the same change. Inner job renames only touch
   # the needs: list below. The gate runs on every event (if: always(), so it
@@ -46,9 +46,9 @@ jobs:
   # verification tolerates. Label events re-trigger the workflow so metadata
   # fixes heal the PR metadata check without a new push.
   ci:
-    name: "EG-CI-01: all checks are green before merge"
+    name: "EG-DEV-50: all checks are green before merge"
     if: always()
-    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, workflow-job-names, pr-metadata, commit-messages, workflow-permissions, workflow-deployments, changelog, coverage, action-pins]
+    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, pr-metadata, commit-messages, workflow-permissions, changelog, coverage, action-pins]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -67,7 +67,7 @@ jobs:
           '
 
   tool-tests:
-    name: "EG-CI-02: tool contract tests pass"
+    name: "EG-DEV-50: tool contract tests pass"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -81,7 +81,7 @@ jobs:
         run: python3 -m unittest discover -s tools -p 'test_*.py'
 
   markdownlint:
-    name: "EG-MKD-01: markdown files are lint-clean"
+    name: "EG-DOC-30: markdown files are lint-clean"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -95,7 +95,7 @@ jobs:
         run: npx --yes markdownlint-cli2 --config .markdownlint.yaml "**/*.md"
 
   mdformat:
-    name: "EG-MKD-01: markdown formatting is canonical"
+    name: "EG-DOC-30: markdown formatting is canonical"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -116,7 +116,7 @@ jobs:
           git diff --exit-code
 
   spdx-headers:
-    name: "EG-LIC-04: SPDX headers are present"
+    name: "EG-LAW-11: SPDX headers are present"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -133,7 +133,7 @@ jobs:
           exit $missing
 
   branch-name:
-    name: "EG-GIT-12: branch names are valid"
+    name: "EG-DEV-21: branch names are valid"
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -144,11 +144,11 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
-      - name: Branch name check (EG-GIT-12, EG-GIT-13)
+      - name: Branch name check (EG-DEV-21)
         run: python3 tools/check_branch_name.py "${{ github.head_ref }}"
 
   ai-attribution:
-    name: "EG-GIT-21: AI contributions are attributed"
+    name: "EG-DEV-40: AI contributions are attributed"
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -160,26 +160,12 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
-      - name: AI attribution check (EG-GIT-21)
+      - name: AI attribution check (EG-DEV-40)
         run: |
           python3 tools/check_ai_attribution.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
 
-  workflow-job-names:
-    name: "EG-CI-09: job names are explicit"
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: "3.13"
-      - name: Every job sets an explicit name (EG-CI-09)
-        run: python3 tools/check_workflow_job_names.py
-
   pr-metadata:
-    name: "EG-GIT-17: PR type and label are set"
+    name: "EG-DEV-31: PR type and label are set"
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -190,11 +176,11 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
-      - name: PR metadata check (EG-GIT-17)
+      - name: PR metadata check (EG-DEV-31)
         run: python3 tools/check_issue_metadata.py
 
   commit-messages:
-    name: "EG-GIT-01: commit messages are conventional"
+    name: "EG-DEV-10: commit messages are conventional"
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -206,16 +192,16 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: "22"
-      - name: Commitlint (EG-GIT-01–03)
+      - name: Commitlint (EG-DEV-10)
         env:
           # Grandfather baseline: commits up to this SHA predate scope
-          # enforcement (EG-GIT-01) and are exempt; every newer commit is
+          # enforcement (EG-DEV-10) and are exempt; every newer commit is
           # linted in full. Remove the baseline once legacy history is gone.
           BASELINE_SHA: 15c8fd0d34bdc581559dc10832bf473ab1dbc9e6
         run: npx --yes @commitlint/cli@19.8.1 --from $BASELINE_SHA --to ${{ github.event.pull_request.head.sha }}
 
   workflow-permissions:
-    name: "EG-CI-03: workflow permissions are least-privilege"
+    name: "EG-SEC-22: workflow permissions are least-privilege"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -225,25 +211,11 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
-      - name: Workflow permission hygiene (EG-CI-03)
+      - name: Workflow permission hygiene (EG-SEC-22)
         run: python3 tools/check_workflow_hygiene.py --check permissions
 
-  workflow-deployments:
-    name: "EG-CI-06: deployments trigger only on tags"
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: "3.13"
-      - name: Deployment trigger hygiene (EG-CI-06)
-        run: python3 tools/check_workflow_hygiene.py --check deployments
-
   changelog:
-    name: "EG-DOC-08: changelog follows Keep a Changelog"
+    name: "EG-DOC-41: changelog follows Keep a Changelog"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -253,11 +225,11 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
-      - name: Changelog structure (EG-DOC-08)
+      - name: Changelog structure (EG-DOC-41)
         run: python3 tools/check_changelog.py
 
   coverage:
-    name: "EG-TST-05: tool coverage meets floor"
+    name: "EG-COD-51: tool coverage meets floor"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -267,14 +239,14 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
-      - name: Tool coverage floor 80 percent (EG-TST-05)
+      - name: Tool coverage floor 80 percent (EG-COD-51)
         run: |
           pip install coverage
           coverage run --source=. -m unittest discover -s tools -p 'test_*.py'
           coverage report --include='tools/*.py' --fail-under=80
 
   action-pins:
-    name: "EG-SEC-14: actions are pinned to commit SHAs"
+    name: "EG-SEC-21: actions are pinned to commit SHAs"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -284,5 +256,5 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.13"
-      - name: Action pinning (EG-SEC-14)
+      - name: Action pinning (EG-SEC-21)
         run: python3 tools/check_action_pins.py

@@ -24,13 +24,16 @@
    `apply-guidelines`-Skill wird künftig in Konsumenten-Repos tief auf Regeln verlinken;
    ab V2 müssen IDs daher stabil bleiben.
 2. **Katalog nur mit checkbaren Regeln.** Enforcement in Präferenzordnung:
-   `prevention` | `pipeline` | `review` (stärkste zuerst; bei der Wahl die stärkste
-   machbare Form, Zielbild EG-REV-13). `linter`/`pre-commit` werden in `pipeline`
+   `pipeline` | `review` (stärkste zuerst; bei der Wahl die stärkste
+   machbare Form). `prevention` entfällt (Owner, Qualitätsrunde D) — strukturelle
+   Unmöglichkeit wird als `pipeline` über Rulesets/Repo-Contract abgebildet.
+   `linter`/`pre-commit` werden in `pipeline`
    subsumiert. `convention` entfällt. Owner-Shärfung (Docs-Runde): so strikt wie
    möglich — `pipeline` ist der Default, `review` nur wenn eine Maschinenprüfung
    nicht machbar ist. Regeldetails liegen SSOT-konform in gepinnten Configs
    (z. B. `markdownlint.yaml` für Markdown); für andere Subjects legt der
-   Project-Owner den Regelsatz fest (Owner, Docs-Runde). Review-Verständnis
+   Project-Owner den Regelsatz fest (Owner, Docs-Runde). Project-Owner ist, wer administrativ über das Repo
+   entscheiden darf (Owner-Definition, Qualitätsrunde B1). Review-Verständnis
    (Owner, dev-Runde 3): Review ist menschlicher Gesamteindruck — Approval
    oder Kommentar; strukturierte Prüfungen laufen über Pipeline bzw. KI.
 3. **Metadaten minimal:** 5 Frontmatter-Felder (`id`, `title`, `subject`, `enforcement`,
@@ -41,10 +44,11 @@
    retire mit V1. Subject-Katalog: §4 (Runde 10/11) — 5 Fächer statt 13; `architecture`
    entfällt (EG-DOC-05 bleibt bei docs); `law` ist eigener Subject mit Präfix EG-LAW
    (Runde 11); git+ci+review+rpd bilden den Subject `dev` (EG-DEV, Runde 12).
-5. **Binding:** nur `MUST` / `SHOULD` (MAY entfällt), Default ist `MUST` — `SHOULD`
-   nur als bewusste Ausnahme (Owner-Shärfung Docs-Runde: „so strikt wie möglich").
-   Matrix in §2. Pipeline-Soft-Fail = nur Warnung (Verrottungsrisiko bewusst
-   akzeptiert). Berechtigungen (z. B. EG-DOC-03) wandern als Prosa aus dem Katalog.
+5. **Binding:** nur `MUST` / `SHOULD` (MAY entfällt). `MUST` = absolut, Verstoss
+   blockiert. `SHOULD` = die Regel gilt grundsätzlich, definierte Ausnahmen sind
+   erlaubt (Owner, Qualitätsrunde: z. B. PRs ohne Issue bei Typo-Fixes, mutable
+   Daten in Ausnahmefällen); ein Verstoss ohne greifende Ausnahme wird gemeldet.
+   Default ist `MUST`. Matrix in §2. Berechtigungen wandern als Prosa aus dem Katalog.
 6. **Meta-Wissen bleibt Prosa** außerhalb des Katalogs (rollout.md, nicht checkbare
    Regeln wie EG-REV-03).
 7. **Migration = positive Selektion** (Runde 7): V2 startet leer; nur aktiv adoptierte
@@ -90,18 +94,20 @@ Die Frontmatter-Felder klassifizieren ihn. Mehr gibt es nicht.
 | `id` | `EG-<SUBJECT>-<NN>`, stabil, nie wiederverwendet |
 | `title` | Kurztext für Übersichten |
 | `subject` | genau einer aus dem Subject-Katalog (§4), steckt im ID-Präfix |
-| `enforcement` | `prevention` \| `pipeline` \| `review` (Präferenzordnung) — wie geprüft wird |
+| `enforcement` | `pipeline` \| `review` (Präferenzordnung) — wie geprüft wird |
 | `binding` | `MUST` \| `SHOULD` — wie hart die Konsequenz ist |
 | Body | normativer Regeltext: was gilt / was geprüft wird |
 
 ### Binding-Semantik (beschlossen)
 
-| Binding | prevention | pipeline | review |
-|---|---|---|---|
-| MUST | Verstoß strukturell unmöglich | Check fails, Merge blockiert | Blocking Finding, Merge blockiert |
-| SHOULD | — (Prevention ist binär, impliziert MUST) | Soft Fail: nur Warnung/Report, Merge möglich | Non-blocking Finding → Backlog-Issue (EG-REV-11) |
+| Binding | pipeline | review |
+|---|---|---|
+| MUST | Check fails, Merge blockiert | Blocking Finding, Merge blockiert |
+| SHOULD | Report/Warnung, Ausnahme prüfen | Non-blocking Finding, Ausnahme prüfen → ggf. Backlog-Issue |
 
-Constraint: `prevention` nur mit `MUST` — als Validierungsregel ins Format aufnehmen.
+`SHOULD` bedeutet (Owner, Qualitätsrunde): Die Regel gilt grundsätzlich,
+definierte Ausnahmen sind erlaubt. Ein Verstoss ohne greifende Ausnahme wird
+gemeldet. `prevention` entfällt als Enforcement-Wert (Owner, Qualitätsrunde D).
 
 ## 3. Referenz: Prüfbarkeit der 31 V1-Konventionen (Adoptionshilfe)
 

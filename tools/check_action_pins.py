@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Action pinning check (EG-SEC-14).
+"""Action pinning check (EG-SEC-21).
 
 Every `uses:` reference in workflow files must be pinned to a full 40-character
 commit SHA (release version in a trailing comment is allowed and encouraged).
@@ -31,7 +31,7 @@ def pin_errors(content: str) -> list[str]:
             continue  # local action, no remote pin possible
         if not FULL_SHA_PIN.match(reference):
             line = content[: match.start()].count("\n") + 1
-            errors.append(f"line {line}: '{reference}' is not pinned to a full 40-character commit SHA (EG-SEC-14)")
+            errors.append(f"line {line}: '{reference}' is not pinned to a full 40-character commit SHA (EG-SEC-21)")
     return errors
 
 
@@ -50,9 +50,9 @@ def main() -> int:
                 print(f"ERROR: {path}: {error}")
                 errors += 1
     if errors:
-        print(f"\n{errors} unpinned action reference(s) found. See EG-SEC-14.")
+        print(f"\n{errors} unpinned action reference(s) found. See EG-SEC-21.")
         return 1
-    print("All action references are pinned to full commit SHAs (EG-SEC-14).")
+    print("All action references are pinned to full commit SHAs (EG-SEC-21).")
     return 0
 
 

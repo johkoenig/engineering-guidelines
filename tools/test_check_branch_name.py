@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Tests for the executable work-branch naming contract."""
+"""Tests for the executable work-branch naming contract (EG-DEV-21)."""
 
 import io
 import sys
@@ -17,20 +17,36 @@ class BranchNameTests(unittest.TestCase):
     """Cover allowed prefixes, optional issue numbers, and invalid forms."""
 
     def test_all_technical_prefixes_accept_issue_numbers(self) -> None:
-        """Every documented technical prefix accepts the issue-number form."""
+        """Every derived technical prefix accepts the issue-number form."""
         for prefix in TECHNICAL_PREFIXES:
             with self.subTest(prefix=prefix):
                 self.assertTrue(is_valid_branch_name(f"{prefix}/42-update-dependencies"))
 
-    def test_chore_and_vibe_accept_descriptions_without_issues(self) -> None:
-        """The new technical prefixes also accept the form without an issue."""
-        self.assertTrue(is_valid_branch_name("chore/update-dependencies"))
+    def test_type_list_is_derived_from_commitlint_config(self) -> None:
+        """The prefixes come from commitlint.config.mjs, feat written out as feature."""
+        self.assertIn("feature", TECHNICAL_PREFIXES)
+        self.assertNotIn("feat", TECHNICAL_PREFIXES)
+        self.assertIn("fix", TECHNICAL_PREFIXES)
+        self.assertIn("chore", TECHNICAL_PREFIXES)
+        self.assertIn("dependabot", TECHNICAL_PREFIXES)
+        self.assertIn("vibe", TECHNICAL_PREFIXES)
+
+    def test_written_out_feature_and_extras_accept_descriptions_without_issues(self) -> None:
+        """Feature (written out) and the additional prefixes accept the form without an issue."""
+        self.assertTrue(is_valid_branch_name("feature/update-dependencies"))
+        self.assertTrue(is_valid_branch_name("dependabot/update-dependencies"))
         self.assertTrue(is_valid_branch_name("vibe/update-dependencies"))
 
     def test_author_initials_remain_valid(self) -> None:
         """Lowercase author initials remain a valid prefix variant."""
         self.assertTrue(is_valid_branch_name("ab/42-fix-login-timeout"))
         self.assertTrue(is_valid_branch_name("ab/fixed-login"))
+
+    def test_retired_prefixes_fail(self) -> None:
+        """feat (abbreviated), release, and maint are no longer allowed prefixes."""
+        for name in ("feat/42-new-login", "release/42-v1-2-0", "maint/42-cleanup"):
+            with self.subTest(name=name):
+                self.assertFalse(is_valid_branch_name(name))
 
     def test_invalid_branch_names_fail(self) -> None:
         """Unknown prefixes, uppercase text, underscores, and extra slashes fail."""

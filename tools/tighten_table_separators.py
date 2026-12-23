@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 """Strip spaces from Markdown table separator rows.
 
-Stock mdformat-gfm pads separator cells (`| --- |`); EG-MKD-03 requires the space-free
+Stock mdformat-gfm pads separator cells (`| --- |`); EG-DOC-31 requires the space-free
 form (`|---|`) because some renderers choke on padded separators. Run after mdformat.
 """
 

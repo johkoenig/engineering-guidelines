@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Changelog structure check (EG-DOC-08, Keep a Changelog).
+"""Changelog structure check (EG-DOC-41, Keep a Changelog).
 
 Verifies that CHANGELOG.md follows Keep a Changelog: an Unreleased section
 with the six categories (Added, Changed, Deprecated, Removed, Fixed, Security)
@@ -24,19 +24,19 @@ def changelog_errors(content: str) -> list[str]:
     errors = []
     unreleased = re.search(r"^## \[?Unreleased\]?", content, re.MULTILINE)
     if not unreleased:
-        errors.append("missing '## [Unreleased]' heading (EG-DOC-08)")
+        errors.append("missing '## [Unreleased]' heading (EG-DOC-41)")
     else:
         first_release = VERSION_HEADING.search(content)
         section_end = first_release.start() if first_release else len(content)
         section = content[unreleased.end() : section_end]
         for category in CATEGORIES:
             if not re.search(rf"^### {category}\s*$", section, re.MULTILINE):
-                errors.append(f"Unreleased section misses category '### {category}' (EG-DOC-08)")
+                errors.append(f"Unreleased section misses category '### {category}' (EG-DOC-41)")
     versions = [(int(major), int(minor), int(patch)) for major, minor, patch in VERSION_HEADING.findall(content)]
     if not versions:
-        errors.append("no release version headings found (EG-DOC-08)")
+        errors.append("no release version headings found (EG-DOC-41)")
     elif versions != sorted(versions, reverse=True):
-        errors.append("release sections are not newest first (EG-DOC-08)")
+        errors.append("release sections are not newest first (EG-DOC-41)")
     return errors
 
 
@@ -53,7 +53,7 @@ def main() -> int:
         print(f"ERROR: {error}")
     if errors:
         return 1
-    print("Changelog follows Keep a Changelog (EG-DOC-08).")
+    print("Changelog follows Keep a Changelog (EG-DOC-41).")
     return 0
 
 

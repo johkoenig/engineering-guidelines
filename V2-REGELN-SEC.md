@@ -79,7 +79,8 @@ binding: MUST
 Only synthetic data is used: no real personal data, real names, real email
 addresses, or real file names enter the project at any level — code, tests,
 logs, configuration, documentation, commit messages, or issue and pull request
-texts. This applies in particular to AI-generated content.
+texts. This applies in particular to AI-generated content. Authorship
+information and AI-attribution trailers (EG-SEC-12, EG-DEV-40) are exempt.
 
 *Owner: PRV-01…05 + 07…10 konsolidiert — „keine echten Daten, nur
   synthetische Daten. Auch keine Dateinamen, keine echten Namen, keine echten
@@ -177,7 +178,7 @@ binding: MUST
 Every repository has a SECURITY.md that describes a confidential channel for
 vulnerability reports. The channel form (platform-private reporting, security
 mailbox, or equivalent) is pinned per platform by the project owner. Existence
-is enforced by the repo-contract check in CI.
+is enforced by the repository-contract check (tools/test_repository_contracts.py) in CI.
 
 *Owner: EG-SEC-01/02/03 zusammengefasst — „wir wollen einen vertraulichen
   Kanal, wie auch immer der aussieht“. Enforcement pipeline statt V1-review
@@ -221,7 +222,7 @@ binding: MUST
 Dependency audits run in the pipeline. A known vulnerability with an available
 update is handled by the dependency updater. A known vulnerability without an
 available update — including transitive vulnerabilities — gets an open
-security-labeled issue and is carried on the documented known-unfixed list
+security-labeled issue and is carried on the known-unfixed list at the repository root
 until upstream ships a fix; the gate re-evaluates fix availability on every
 run. When a fix ships, the lock is bumped, the list entry is removed, and the
 issue is closed.

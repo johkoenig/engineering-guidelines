@@ -13,61 +13,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
-- EG-GIT-22: DCO sign-offs must come from a human, never from an AI agent ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
-- EG-GIT-23: fully AI-authored commits require a human as Author or Co-Author who carries responsibility
-  ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
-- EG-REV-15: PR descriptions and issue texts drafted with AI must be written for human readers; agent-only details belong in a collapsed `<details>` block
-  ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
-- EG-CI-09: every workflow job sets an explicit `name:` attribute stating what it ensures, with the enforced rule ID and a colon as prefix; inner job names are
-  never pinned, a single stable aggregate job per workflow may be ([#110](https://github.com/johkoenig/engineering-guidelines/issues/110))
-- Issue triage workflow `issue.yaml` labels untriaged issues with `needs-triage` and posts guidance instead of a failing metadata check; pull request metadata
-  validation moved into the CI workflow as job `EG-GIT-17: PR type and label are set` ([#110](https://github.com/johkoenig/engineering-guidelines/issues/110))
-- EG-SEC-14: workflow actions are pinned to full commit SHAs, enforced by a pipeline scan
-  ([#110](https://github.com/johkoenig/engineering-guidelines/issues/110))
-- Pipeline checks for commit messages (EG-GIT-01–03, commitlint), workflow hygiene (EG-CI-03/06), changelog format (EG-DOC-08) and the tool coverage floor of 80
-  percent (EG-TST-05) ([#110](https://github.com/johkoenig/engineering-guidelines/issues/110))
-- Development versions on `main`: `.guidelines-version` and the plugin `version` carry the intended next release as a `-dev.0` SemVer prerelease between
-  releases; automatic release finalization skips dev-marked versions ([#111](https://github.com/johkoenig/engineering-guidelines/issues/111))
-
 ### Changed
 
-- EG-GIT-21: hybrid attribution format — Variant A (human Author) uses a single `Assisted-by: <model>` line; Variant B (AI Author) keeps
-  `Co-Authored-By: <human>` + `AI: <model>` ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
-- EG-COD-01 inverted: code comments document the code itself; AI assistance is recorded in the commit per EG-GIT-21, never in code comments
-  ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
-- EG-CI-07, EG-CI-08, EG-REV-01, EG-REV-14: removed exact head SHA specificity; branch protection rulesets enforce up-to-date branches automatically
-  ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
-- PR template: removed redundant checkboxes (exact head SHA, CI green, all review gates, coverage floor); added AI disclosure section, Summary guidance, and
-  collapsible agent-only details block ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
-- CI workflow split into small, fast, parallel jobs named `<rule-id>: <subject> <verb phrase>`; the aggregate job `EG-CI-01: all checks are green before merge`
-  aggregates them and is the only pinned required check on pull requests ([#110](https://github.com/johkoenig/engineering-guidelines/issues/110))
-- EG-CI-03 and EG-DOC-08 upgraded from review/convention to pipeline enforcement ([#110](https://github.com/johkoenig/engineering-guidelines/issues/110))
-- The aggregate CI gate runs on all events and tolerates skipped pull-request-only jobs on pushes, so the release automation receives its signal on merge
-  commits; the required pin still blocks only pull request merges ([#111](https://github.com/johkoenig/engineering-guidelines/issues/111))
+- Complete Redesign (V2): all previous rules were replaced, merged, or struck — the catalog now lives in five subjects (code, docs, dev, sec, law). The development-version flow (`-dev.N` prereleases on `main`, automatic release finalization) is adopted in EG-DEV-11.
 
 ### Deprecated
 
 ### Removed
 
-- EG-COD-02: redundant; AI attribution is fully covered by EG-GIT-21 ([#106](https://github.com/johkoenig/engineering-guidelines/issues/106))
-- `issue-metadata.yml` workflow: replaced by the `issue.yaml` triage bot and the CI-integrated pull request metadata check
-  ([#110](https://github.com/johkoenig/engineering-guidelines/issues/110))
-
 ### Fixed
 
-- Draft and publish PATCHes now preserve the complete release identity, verify read-after-write tag binding, and offer a strictly guarded release-ID recovery
-  for published `untagged-…` placeholders ([#103](https://github.com/johkoenig/engineering-guidelines/issues/103))
-- The release workflow waited for a stale CI check name after the job renames; it now waits for the aggregate check
-  `EG-CI-01: all checks are green before merge`, guarded by a contract test against ci.yml
-  ([#111](https://github.com/johkoenig/engineering-guidelines/issues/111))
-- The issue triage bot decided on the stale event snapshot and could stamp `needs-triage` on issues whose metadata was set right after creation; it now
-  re-fetches the current issue state after a configurable delay (`TRIAGE_DELAY_SECONDS`, 30 s) and runs serialized per issue
-  ([#113](https://github.com/johkoenig/engineering-guidelines/issues/113))
-
 ### Security
-
-- Release finalization runs automatically after version rollouts on `main`, using a scoped `RELEASE_TOKEN` only after exact-head CI; draft normalization, exact
-  tagging, publishing, and health checks are idempotent and fail closed ([#101](https://github.com/johkoenig/engineering-guidelines/issues/101))
 
 ## [1.3.0] - 2026-12-21
 

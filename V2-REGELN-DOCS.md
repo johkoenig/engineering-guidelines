@@ -110,7 +110,7 @@ pushing or creating pull requests) and further instructions that steer
 automation. How to work is identical for humans and machines and therefore lives
 in CONTRIBUTING.md or the ADRs, not duplicated in AGENTS.md.
 
-Required files are enforced by the repo-contract check in CI. AGENTS.md lies at
+Required files are enforced by the repository-contract check (tools/test_repository_contracts.py) in CI. AGENTS.md lies at
 the repository root.
 
 ## EG-DOC-30 — Markdown documents are formatted and uniform

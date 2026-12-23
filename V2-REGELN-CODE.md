@@ -184,7 +184,8 @@ binding: MUST
 Builds are deterministic: the same inputs produce the same outputs. Everything
 executed during the build is hard-pinned — tool, runtime, and build dependency
 versions in the project manifest (for example the POM or pyproject.toml),
-lockfiles, and CI images. Libraries declare version ranges for what they ship,
+lockfiles, and CI images; workflow actions are pinned per EG-SEC-21.
+Libraries declare version ranges for what they ship,
 so consumers can resolve them. A check in CI verifies the pinning.
 
 *Owner-Beschluss: Titel = übergeordnetes Ziel (Determinismus), Body = Mechanismus
@@ -401,8 +402,8 @@ block is complete: methods document all input parameters, the return value, and
 every exception that can be thrown. The documentation describes what the code
 itself does — behavior, signatures, constraints — in the idiomatic form of the
 language (Javadoc, docstrings), with information useful to a developer, not
-filler. Author or AI attribution never appears in documentation blocks;
-attribution lives in SPDX headers and the commit. TODOs are not allowed in code.
+filler. Author or AI attribution never appears in documentation blocks
+(EG-SEC-12, EG-LAW-11). TODOs are not allowed in code.
 
 *Englisch-Satz entfernt (Owner, Doppelung): Die Sprachregel liegt jetzt genau
 einmal in EG-DOC-11 (docs) — SSOT auch für Sprachregeln.*

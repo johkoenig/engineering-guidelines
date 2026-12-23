@@ -32,7 +32,7 @@ VERSION_PARTS_PATTERN = re.compile(
     rf"(?:-(?P<prerelease>{PRERELEASE_IDENTIFIER}(?:\.{PRERELEASE_IDENTIFIER})*))?"
     rf"(?:\+{BUILD_IDENTIFIER}(?:\.{BUILD_IDENTIFIER})*)?$"
 )
-CI_CHECK_NAME = "EG-CI-01: all checks are green before merge"
+CI_CHECK_NAME = "EG-DEV-50: all checks are green before merge"
 CI_TIMEOUT_SECONDS = 600
 CI_POLL_SECONDS = 10
 API_TIMEOUT_SECONDS = 30
@@ -114,7 +114,7 @@ def version_is_development(version: str) -> bool:
     """Return whether a SemVer version carries the `-dev.N` development marker.
 
     Development versions mark the working state on main between releases
-    (EG-GIT-06) and are never finalized into a release by the automatic push
+    (EG-DEV-11) and are never finalized into a release by the automatic push
     trigger. Other prerelease identifiers (alpha, beta, rc) remain releasable.
     """
     prerelease = parse_version_parts(version)[3]

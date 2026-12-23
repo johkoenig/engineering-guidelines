@@ -20,13 +20,13 @@
 | EG-DEV-12 | Each branch addresses one topic and each commit is one step | V1 EG-COD-05 (abgeschwächt, Owner) | review | MUST |
 | EG-DEV-20 | main is protected and changes go through pull requests | V1 EG-GIT-09 + 10 + 11 + 15 | pipeline | MUST |
 | EG-DEV-21 | Branch names are lowercase and carry a prefix | V1 EG-GIT-12 + 13 + 14 (gelockert, Owner) | pipeline | MUST |
-| EG-DEV-22 | History is rewritten only outside protected branches | neu (Owner: „Wildern“-Regel) | prevention | MUST |
+| EG-DEV-22 | History is rewritten only outside protected branches | neu (Owner: „Wildern“-Regel) | pipeline | MUST |
 | EG-DEV-23 | Pull request branches run on the latest main | V1 EG-GIT-18 (umformuliert, Owner) | pipeline | MUST |
-| EG-DEV-30 | Every pull request references an issue | V1 EG-GIT-16 | pipeline | MUST |
+| EG-DEV-30 | Every pull request references an issue | V1 EG-GIT-16 | pipeline | SHOULD |
 | EG-DEV-31 | Issues carry type and area metadata | V1 EG-GIT-17 (kondensiert, Owner: behalten) | pipeline | MUST |
 | EG-DEV-32 | Pull requests are reviewed by humans | V1 EG-GIT-19 (bestätigt, Owner) | pipeline | MUST |
 | EG-DEV-33 | Pull requests are merged with a merge commit | neu (Owner: Merge-Strategie) | pipeline | MUST |
-| EG-DEV-40 | AI involvement is disclosed and has a human operator | AI-Anteil aus V1 EG-GIT-21 + EG-GIT-23 | review | MUST |
+| EG-DEV-40 | AI involvement is disclosed and has a human operator | AI-Anteil aus V1 EG-GIT-21 + EG-GIT-23 | pipeline | MUST |
 | EG-DEV-50 | Every pull request runs the pipeline gates | V1 EG-CI-01 + 02 (PR-Anteil); Main-Build-only aus EG-CI-01/08 (Owner) | pipeline | MUST |
 | EG-DEV-51 | Issue and pull request templates are provided | V1 EG-CI-04 | pipeline | MUST |
 
@@ -156,8 +156,10 @@ binding: MUST
 ---
 ```
 
-Branch names are lowercase and carry a prefix: an allowed Conventional Commit
-type (feature written out in full), developer initials, dependabot, or vibe.
+Branch names are lowercase and carry a prefix: a type from the pinned
+commit-lint config (feature written out in full), or an additional allowed
+prefix — developer initials, dependabot, or vibe. The type list lives in the
+commit-lint config and applies to both commit messages and branch names.
 Delete-on-merge is enabled: when a pull request is merged, its branch is
 deleted automatically. The executable pattern lives in the pinned branch-name
 check (tools/check_branch_name.py).
@@ -165,8 +167,9 @@ check (tools/check_branch_name.py).
 *Owner: gelockert gegenüber V1. Prefix-Set entschieden (Owner): „feature“ nur
   in der ausgeschriebenen Variante (nicht „feat“); ansonsten ist alles, was als
   Conventional-Commit-Typ erlaubt ist, auch als Prefix erlaubt; zusätzlich
-  Developer-Initialen; „dependabot“ und „vibe“ bleiben. Gepinnt in
-  tools/check_branch_name.py (Regelsatz-Prinzip). „Branches sind alle
+  Developer-Initialen; „dependabot“ und „vibe“ bleiben. Typenliste liegt SSOT-konform in der Commitlint-Config und gilt für Commit-
+  Messages und Branch-Namen; Branch-Namen erlauben zusätzliche Prefixe (Owner,
+  Qualitätsrunde B4). Executable Pattern in tools/check_branch_name.py. „Branches sind alle
   lowercase. Delete on Merge ist aktiviert.“*
 
 ## EG-DEV-22 — History is rewritten only outside protected branches
@@ -176,20 +179,21 @@ check (tools/check_branch_name.py).
 id: EG-DEV-22
 title: History is rewritten only outside protected branches
 subject: dev
-enforcement: prevention
+enforcement: pipeline
 binding: MUST
 ---
 ```
 
 History rewrites (rebase, force push) are confined to branches that are not
 protected. What counts is the result at the gate: the pull request with
-passing CI.
+passing CI. Enforced by the branch-protection ruleset, verified by the
+repository-contract check (tools/test_repository_contracts.py) in CI.
 
 *Owner: „innerhalb eines Branches, der nicht protected ist, beliebig wildern
   darf — Rebases, Force Pushes … am Schluss zählt das Ergebnis am Gate, und
   Gate ist der Pull-Request“. Als Pflicht formuliert (Erlaubnisse gehören nicht
-  in den Katalog); Enforcement prevention, weil Branch-Protection Force-Pushes
-  auf protected Branches strukturell unmöglich macht.*
+  in den Katalog); Enforcement pipeline (Owner, Qualitätsrunde D: prevention entfällt) —
+  Branch-Protection-Ruleset, per Repo-Contract-Check in CI verifiziert.*
 
 ## EG-DEV-23 — Pull request branches run on the latest main
 
@@ -219,7 +223,7 @@ id: EG-DEV-30
 title: Every pull request references an issue
 subject: dev
 enforcement: pipeline
-binding: MUST
+binding: SHOULD
 ---
 ```
 
@@ -233,7 +237,9 @@ body check in CI.
   (V1 EG-GIT-16). Präzisiert (Owner): Ausnahmen wie Schreibfehler-PRs ohne
   Issue sind zulässig; ein PR darf auch MEHR ALS EIN Issue lösen. Der Titel
   bleibt bewusst allgemein („references an issue“ = mindestens eines), der
-  Body präzisiert „one or more“.*
+  Body präzisiert „one or more“. Binding SHOULD (Owner,
+  Qualitätsrunde): Regel gilt grundsätzlich, die genannten Ausnahmen sind
+  definiert erlaubt.*
 
 ## EG-DEV-31 — Issues carry type and area metadata
 
@@ -300,7 +306,7 @@ Pull requests are merged with a merge commit, never squashed or rebased.
 id: EG-DEV-40
 title: AI involvement is disclosed and has a human operator
 subject: dev
-enforcement: review
+enforcement: pipeline
 binding: MUST
 ---
 ```
@@ -309,7 +315,8 @@ AI involvement in commits and pull requests is disclosed. An AI always has a
 human operator, who appears in the commit and in the pull request and carries
 responsibility for everything submitted. The disclosure form is pinned in the
 commit conventions: a Co-Authored-By trailer crediting the AI, followed by a
-single `AI: <model>` line naming the model used.
+single `AI: <model>` line naming the model used. Enforced by the
+AI-attribution check (tools/check_ai_attribution.py) in CI.
 
 *Owner: kombiniert den AI-Anteil aus V1 EG-GIT-21 (der Rest von 21 war eine
   Replikation von EG-GIT-01) mit der Verantwortung aus V1 EG-GIT-23 —
@@ -357,8 +364,8 @@ binding: MUST
 ```
 
 Issue and pull request templates are provided (`.github/ISSUE_TEMPLATE/`,
-`.github/PULL_REQUEST_TEMPLATE.md`). Existence is enforced by the repo-contract
-check in CI.
+`.github/PULL_REQUEST_TEMPLATE.md`). Existence is enforced by the repository-contract check (tools/test_repository_contracts.py)
+in CI.
 
 *Owner: „Wir wollen Templates für Issues und für Pull-Requests“ (V1 EG-CI-04).
   Inhaltliche Details der Templates liegen im Regelsatz-Prinzip (Project-Owner
@@ -471,9 +478,11 @@ Erledigt in dieser Runde (Owner): „niemals git describe“ gestrichen;
 
 ### Strenge-Prüfung
 
-Alle 12 Regeln MUST. Enforcement stärkste machbare Form: EG-DEV-22 prevention
-(Branch-Protection), EG-DEV-12 und EG-DEV-40 review (nicht maschinenprüfbar),
-alle übrigen pipeline.
+Bindung: alle MUST außer EG-DEV-30 SHOULD (Regel mit definierten
+Ausnahmen, Owner Qualitätsrunde). Enforcement stärkste machbare Form:
+EG-DEV-22 pipeline (Branch-Protection-Ruleset, per Repo-Contract in CI
+verifiziert), EG-DEV-12 review (nicht maschinenprüfbar), EG-DEV-40 pipeline
+(AI-Attribution-Check in CI), alle übrigen pipeline.
 
 ### Überlappungen (geprüft)
 

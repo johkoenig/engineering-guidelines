@@ -6,39 +6,35 @@
 
 ## Summary
 
-Closes #<issue-number> (replace with the issue this pull request resolves, EG-GIT-16)
+Closes #<issue-number> (replace with the issue or issues this pull request
+resolves, EG-DEV-30)
 
-<!-- Write for human readers: state the problem this PR solves, what changed at a
-     high level, and how to verify the change. A reviewer who has not read the
-     diff yet must be able to tell all three from this section alone.
+<!-- Write for human readers: state the problem this PR solves, what changed at
+     a high level, and how to verify the change. A reviewer who has not read
+     the diff yet must be able to tell all three from this section alone.
      Do NOT restate the diff file by file, paste raw tool output, or pad with
      filler. Agent-only details (prompts, plans, tool logs) go into the
      collapsed details block at the bottom. -->
 
 ## Verification evidence
 
-<!-- Rule references (EG-CI-07, EG-TST-09, EG-TST-10) follow the Engineering
-     Guidelines version pinned in `.guidelines-version`. -->
-
-- Required CI run links (EG-CI-07):
-- Checks not run or skipped, with reason (EG-TST-10):
-- Failure classification and comparable base-branch evidence, if applicable (EG-TST-09):
+- Required CI run links (EG-DEV-50):
+- Checks not run or skipped, with reason (EG-COD-54):
+- Failure classification, if applicable (EG-COD-53):
 
 ## AI disclosure
 
 - [ ] This PR contains AI-assisted code, documentation, or tests
-- [ ] If yes: AI usage is declared here and commit trailers follow EG-GIT-21
+- [ ] If yes: AI usage is declared here and commit trailers follow EG-DEV-40
+      (Co-Authored-By plus one `AI: <model>` line)
 
 ## Checklist
 
-- [ ] Repository-wide pre-push gates ran with pinned tooling (EG-CI-07)
-- [ ] Tests added or updated where applicable
-- [ ] Final diff reviewed after iterative fixes, including discarded or replaced approaches (EG-REV-14)
-- [ ] Every confirmed review finding produced a durable preventive artifact (EG-REV-13)
-- [ ] Documentation updated
-- [ ] No secrets, tokens, or personal data included
-- [ ] Diagnostics use structured field selection and synthetic data; no raw logs, request data, cookies, or unredacted stack traces (EG-COD-08, EG-PRV-10)
-- [ ] Commit messages follow Conventional Commits with mandatory scope and EG-GIT-21 AI attribution
+- [ ] Tests added or updated where applicable (EG-COD-50)
+- [ ] Documentation and changelog updated where applicable (EG-COD-60, EG-DOC-41)
+- [ ] No secrets, tokens, or personal data included (EG-SEC-30, EG-SEC-11)
+- [ ] Diagnostics use structured field selection and synthetic data (EG-COD-23, EG-SEC-11)
+- [ ] Commit messages follow Conventional Commits (EG-DEV-10) with AI attribution (EG-DEV-40)
 - [ ] PR description is written for human readers: problem, high-level change, and verification are clear without reading the diff
 - [ ] Agent-only details (prompts, plans, tool logs) are collapsed in a `details` block below, not in the visible text
 

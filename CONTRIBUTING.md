@@ -24,12 +24,12 @@ The authoritative project-status policy is in [Repository status](README.md#repo
 
 AI-assisted coding is welcome, but the guidelines apply without exception. In particular:
 
-- Commit authorship with AI assistance follows [EG-GIT-21](git.md#commit-messages).
+- Commit authorship with AI assistance follows EG-DEV-40.
 - No placeholder content (stubs, `TODO-fill-me`).
 
 ## What to contribute
 
-- Issue metadata follows [EG-GIT-17](git.md#issues-and-pull-requests).
+- Issue metadata follows EG-DEV-31.
 - Guideline improvements: open an issue first describing the problem the rule solves. Rules should state their rationale and how they are enforced.
 - New guidelines: propose the motivation and the enforcement path in the issue before writing the document.
 
