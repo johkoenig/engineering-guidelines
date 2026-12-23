@@ -154,7 +154,8 @@ Lifecycle zu breit), `dev` bei leichter Unschärfe gewählt.
    Enforcement, Binding und Body. Dabei können mehrere V1-Regeln zu einem V2-Dokument
    konsolidiert werden (Kriterien: gleiches Subject/Enforcement/Binding, ein gemeinsames
    Konzept; ID-Verbleib nach der ID-Schema-Entscheidung, §4).
-   Arbeitsgrundlage: `V2-MERGE-KANDIDATEN.md` und die Bucket-Analyse in §3.
+   Arbeitsgrundlage: Owner-Diktat im Dialog; abgeleitete Regeln in `V2-REGELN-*.md`
+   (code bereits abgeleitet und committed, dev/sec/docs offen).
 4. **Default = Nicht-Übernahme.** Was nicht aktiv adoptiert wird, ist in V2 nicht
    enthalten. V1 bleibt als getaggter Release lesbar — Wissen geht nicht verloren,
    es wird nur nicht mehr verbindlich.
@@ -183,3 +184,10 @@ und Vorgehen je Subject — werden bei Beginn der Adoption festgelegt.
   1. Dateinamen werden case-insensitive behandelt: keine Namen, die sich nur in
      Groß-/Kleinschreibung unterscheiden (Vorfall `SECURITY.md` vs. `security.md`).
   2. Keine Zeichen in Dateinamen, die unter Windows nicht auscheckbar sind.
+
+### Sonstiges
+
+- **README.md** wird am Schluss komplett neu geschrieben (Owner) — brechende und alte
+  Links in der alten Struktur sind egal und werden nicht nachträglich gefixt. Die
+  Links in den noch stehenden V1-Dateien (z. B. privacy.md, code-review.md) werden
+  mit ihren Subject-Blöcken umgeschrieben oder die Dateien fliegen mit raus.
