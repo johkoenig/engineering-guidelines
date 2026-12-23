@@ -133,6 +133,7 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("python3 tools/check_doc_links.py", template_ci)
         self.assertIn("python3 tools/check_pinned_installs.py", template_ci)
         self.assertIn("python3 tools/check_third_party_licenses.py", template_ci)
+        self.assertIn("python3 tools/check_dependency_audit.py", template_ci)
 
     def test_every_tool_module_has_tests(self) -> None:
         """Every tool module in tools/ has a matching test module (EG-COD-11 root layout, #130)."""

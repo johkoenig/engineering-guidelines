@@ -22,3 +22,13 @@ updates:
       minor-patch:
         update-types: ["minor", "patch"]
   # Additional ecosystems (pip, npm) activate once the pinned manifests exist (EG-COD-22).
+  # pip watches requirements-ci.txt so fixable vulnerabilities go through the
+  # updater (EG-SEC-32); unfixable ones are tracked in known-unfixed.json.
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: weekly
+    rebase-strategy: "auto"
+    groups:
+      minor-patch:
+        update-types: ["minor", "patch"]
