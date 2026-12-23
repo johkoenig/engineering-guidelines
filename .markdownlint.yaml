@@ -1,12 +1,11 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 # Pinned markdownlint rules, enforced in CI via markdownlint-cli2.
-# cli2-specific: files with YAML frontmatter or no H1 by design (GitHub templates,
-# SKILL.md) are excluded from linting.
+# cli2-specific: GitHub templates with YAML frontmatter or no H1 by design
+# are excluded from linting.
 ignores:
   - ".github/**"
   - "template/.github/**"
-  - "plugins/**/SKILL.md"
 default: false
 # Heading levels must increment by one, never skip a level
 MD001: true
@@ -37,13 +36,17 @@ MD013:
   stern: false
 # Blank lines around headings
 MD022: true
-# Exactly one H1 heading per file
-MD025: true
+# Exactly one H1 heading per file. Rule files carry their title as a YAML
+# front matter field (machine-readable) and as the H1 (rendered) - the HTML
+# <title> + <h1> pattern - so front matter is not counted as a competing
+# top-level heading here.
+MD025:
+  front_matter_title: ""
 # No trailing punctuation in headings
 MD026: true
-# Ordered lists either use 1. for every item or are numbered sequentially
+# Ordered lists are numbered sequentially, never all-1 (EG-DOC-30)
 MD029:
-  style: one_or_ordered
+  style: ordered
 # Blank lines around fenced code blocks
 MD031: true
 # Blank lines around lists

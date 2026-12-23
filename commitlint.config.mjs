@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-// Commit message rules per EG-GIT-01–03 (git.md). Only the machine-checkable
+// Commit message rules per EG-DEV-10. Only the machine-checkable
 // parts are encoded here; imperative mood remains a review responsibility.
 // Legacy commits before the enforcement baseline are exempt via the
 // BASELINE_SHA in .github/workflows/ci.yml (grandfather clause).

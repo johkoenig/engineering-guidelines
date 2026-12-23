@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Tests for the action pinning check (EG-SEC-14)."""
+"""Tests for the action pinning check (EG-SEC-21)."""
 
 import unittest
 
@@ -24,7 +24,7 @@ class PinTests(unittest.TestCase):
         errors = check_action_pins.pin_errors(content)
         self.assertEqual(1, len(errors))
         self.assertIn("line 1", errors[0])
-        self.assertIn("EG-SEC-14", errors[0])
+        self.assertIn("EG-SEC-21", errors[0])
 
     def test_branch_pin_fails(self) -> None:
         """A branch pin is reported."""

@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
+version: 2
+updates:
+  # EG-SEC-31: at least weekly, minor+patch grouped per ecosystem, majors separate.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: weekly
+    rebase-strategy: "auto"
+    groups:
+      minor-patch:
+        update-types: ["minor", "patch"]
+  # Additional ecosystems (pip, npm) activate once the pinned manifests exist (EG-COD-22).

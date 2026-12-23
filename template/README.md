@@ -8,6 +8,7 @@ Short description of what this project does (user-facing; English by default).
 
 ## Usage
 
-## Development
+## How to contribute
 
-See `AGENTS.md` and [johkoenig/engineering-guidelines](https://github.com/johkoenig/engineering-guidelines).
+See [CONTRIBUTING.md](CONTRIBUTING.md); agent-specific working rules live in `AGENTS.md`. Full guidelines:
+[johkoenig/engineering-guidelines](https://github.com/johkoenig/engineering-guidelines).

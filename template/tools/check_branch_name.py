@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Validate work-branch names against EG-GIT-12 and EG-GIT-13."""
+"""Validate work-branch names against EG-DEV-21."""
 
 import re
 import sys
 
-TECHNICAL_PREFIXES = ("fix", "feat", "feature", "release", "maint", "dependabot", "chore", "vibe")
+# Statische Liste im Template (dort existiert keine commitlint.config.mjs);
+# im Root-Repo wird die Liste aus der Commitlint-Config abgeleitet (B4).
+TECHNICAL_PREFIXES = ("feature", "fix", "docs", "style", "refactor", "perf", "test", "build", "ci", "chore", "revert", "dependabot", "vibe")
 PREFIX_PATTERN = rf"(?:[a-z]{{1,4}}|{'|'.join(TECHNICAL_PREFIXES)})"
 DESCRIPTION_PATTERN = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 BRANCH_NAME_PATTERN = re.compile(rf"^{PREFIX_PATTERN}/(?:[1-9][0-9]*-)?{DESCRIPTION_PATTERN}$")
@@ -25,7 +27,7 @@ def main() -> int:
     if not is_valid_branch_name(sys.argv[1]):
         print("Invalid branch name; expected an allowed prefix and lowercase kebab-case description.")
         return 1
-    print("Branch name check passed (EG-GIT-12, EG-GIT-13).")
+    print("Branch name check passed (EG-DEV-21).")
     return 0
 
 

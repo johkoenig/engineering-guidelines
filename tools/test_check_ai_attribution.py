@@ -1,155 +1,103 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Tests for both AI authorship variants allowed by EG-GIT-21."""
+"""Tests for the AI attribution check (EG-DEV-40)."""
 
 import io
-import subprocess
 import sys
-from contextlib import redirect_stdout
 import unittest
+from contextlib import redirect_stdout
 from unittest.mock import patch
 
 import check_ai_attribution
 
+HUMAN = ("Jane Developer", "jane@example.com")
+AI = ("Mistral Vibe", "vibe@mistral.ai")
 
-class AttributionTests(unittest.TestCase):
-    """Exercise the attribution gate with synthetic commit metadata."""
 
-    def run_check(self, commits: list[tuple[str, str, str]]) -> tuple[int, str]:
-        """Run the attribution entry point against supplied synthetic commits."""
-        output = io.StringIO()
-        with (
-            patch.object(check_ai_attribution, "get_commits", return_value=commits),
-            patch.object(sys, "argv", ["check_ai_attribution.py", "base", "head"]),
-            redirect_stdout(output),
-        ):
-            status = check_ai_attribution.main()
-        return status, output.getvalue()
+def run_check(commits, env=None):
+    """Run main() against fabricated commits and return (exit code, output)."""
+    with patch.object(check_ai_attribution, "get_commits", return_value=commits), \
+         patch.object(sys, "argv", ["check_ai_attribution.py", "base", "head"]), \
+         patch.dict(check_ai_attribution.os.environ, env or {}, clear=True), \
+         redirect_stdout(io.StringIO()) as out:
+        code = check_ai_attribution.main()
+    return code, out.getvalue()
 
-    def test_variant_a_human_author_with_assisted_by_pass(self) -> None:
-        """Variant A: human Author with Assisted-by line satisfies the contract."""
-        commits = [(
-            "Example Developer",
-            "dev@example.com",
-            "feat(scope): add endpoint\n\nAssisted-by: example-model-1-0",
-        )]
-        status, _ = self.run_check(commits)
-        self.assertEqual(0, status)
 
-    def test_variant_b_ai_author_and_human_coauthor_pass(self) -> None:
-        """Variant B: AI Author with human Co-Author and AI line satisfies the contract."""
-        commits = [(
-            "Mistral Vibe",
-            "vibe@mistral.ai",
-            "feat(scope): add endpoint\n\nCo-Authored-By: Example Developer <dev@example.com>\nAI: example-model-1-0",
-        )]
-        status, _ = self.run_check(commits)
-        self.assertEqual(0, status)
+class AiAttributionTests(unittest.TestCase):
+    """Cover the DEV-40 disclosure form and its failure modes."""
 
-    def test_commit_without_ai_needs_no_attribution(self) -> None:
-        """A human-only commit remains valid without authorship trailers."""
-        commits = [("Example Developer", "dev@example.com", "fix(scope): correct parsing")]
-        status, _ = self.run_check(commits)
-        self.assertEqual(0, status)
+    def test_plain_human_commit_passes(self) -> None:
+        code, _ = run_check([(*HUMAN, "fix(core): repair parsing")])
+        self.assertEqual(0, code)
 
-    def test_variant_a_with_ai_coauthor_fails(self) -> None:
-        """Variant A must not credit an AI tool as Co-Author."""
-        commits = [(
-            "Example Developer",
-            "dev@example.com",
-            "feat(scope): add endpoint\n\nCo-Authored-By: Mistral Vibe <vibe@mistral.ai>\nAssisted-by: example-model-1-0",
-        )]
-        status, _ = self.run_check(commits)
-        self.assertEqual(1, status)
+    def test_dev40_form_passes(self) -> None:
+        """Human author, AI co-author trailer, and one AI: <model> line."""
+        msg = ("feat(api): add endpoint\n\n"
+               "Co-Authored-By: Mistral Vibe <vibe@mistral.ai>\n"
+               "AI: mistral-large-4-0")
+        code, _ = run_check([(*HUMAN, msg)])
+        self.assertEqual(0, code)
 
-    def test_variant_a_with_ai_line_fails(self) -> None:
-        """Variant A must not have both Assisted-by and AI lines."""
-        commits = [(
-            "Example Developer",
-            "dev@example.com",
-            "feat(scope): add endpoint\n\nAssisted-by: example-model-1-0\nAI: example-model-1-0",
-        )]
-        status, _ = self.run_check(commits)
-        self.assertEqual(1, status)
+    def test_ai_involvement_without_model_line_fails(self) -> None:
+        msg = "feat(api): add endpoint\n\nCo-Authored-By: Mistral Vibe <vibe@mistral.ai>"
+        code, out = run_check([(*HUMAN, msg)])
+        self.assertEqual(1, code)
+        self.assertIn("AI: <model>", out)
 
-    def test_variant_b_without_ai_line_fails(self) -> None:
-        """Variant B (AI Author) requires an AI: model line."""
-        commits = [(
-            "Mistral Vibe",
-            "vibe@mistral.ai",
-            "feat(scope): add endpoint\n\nCo-Authored-By: Example Developer <dev@example.com>",
-        )]
-        status, _ = self.run_check(commits)
-        self.assertEqual(1, status)
+    def test_assisted_by_line_is_retired(self) -> None:
+        msg = "fix(core): repair parsing\n\nAssisted-by: mistral-large-4-0"
+        code, out = run_check([(*HUMAN, msg)])
+        self.assertEqual(1, code)
+        self.assertIn("retired", out)
 
-    def test_variant_b_without_human_coauthor_fails(self) -> None:
-        """Variant B (AI Author) requires a human Co-Authored-By trailer."""
-        commits = [(
-            "Mistral Vibe",
-            "vibe@mistral.ai",
-            "feat(scope): add endpoint\n\nAI: example-model-1-0",
-        )]
-        status, _ = self.run_check(commits)
-        self.assertEqual(1, status)
+    def test_model_line_without_ai_coauthor_fails(self) -> None:
+        msg = "fix(core): repair parsing\n\nAI: mistral-large-4-0"
+        code, out = run_check([(*HUMAN, msg)])
+        self.assertEqual(1, code)
+        self.assertIn("Co-Authored-By", out)
 
-    def test_variant_b_with_assisted_by_fails(self) -> None:
-        """Variant B (AI Author) must not use Assisted-by (Variant A format)."""
-        commits = [(
-            "Mistral Vibe",
-            "vibe@mistral.ai",
-            "feat(scope): add endpoint\n\nCo-Authored-By: Example Developer <dev@example.com>\nAssisted-by: example-model-1-0",
-        )]
-        status, _ = self.run_check(commits)
-        self.assertEqual(1, status)
+    def test_ai_author_without_human_operator_fails(self) -> None:
+        msg = "feat(api): add endpoint\n\nAI: mistral-large-4-0"
+        code, out = run_check([(*AI, msg)])
+        self.assertEqual(1, code)
+        self.assertIn("operator", out)
 
-    def test_ai_line_with_human_author_fails(self) -> None:
-        """AI: line (Variant B) requires AI tool as Author, not human."""
-        commits = [(
-            "Example Developer",
-            "dev@example.com",
-            "feat(scope): add endpoint\n\nAI: example-model-1-0",
-        )]
-        status, _ = self.run_check(commits)
-        self.assertEqual(1, status)
+    def test_ai_author_with_human_coauthor_and_model_passes(self) -> None:
+        msg = ("feat(api): add endpoint\n\n"
+               "Co-Authored-By: Jane Developer <jane@example.com>\n"
+               "AI: mistral-large-4-0")
+        code, _ = run_check([(*AI, msg)])
+        self.assertEqual(0, code)
 
-    def test_legacy_ai_coauthor_without_model_line_fails(self) -> None:
-        """Legacy format: AI Co-Author without Assisted-by or AI line fails."""
-        commits = [(
-            "Example Developer",
-            "dev@example.com",
-            "feat(scope): add endpoint\n\nCo-Authored-By: Mistral Vibe <vibe@mistral.ai>",
-        )]
-        status, _ = self.run_check(commits)
-        self.assertEqual(1, status)
+    def test_baseline_redirects_range(self) -> None:
+        """With BASELINE_SHA the check runs baseline..head instead of base..head."""
+        msg = ("feat(api): add endpoint\n\n"
+               "Co-Authored-By: Mistral Vibe <vibe@mistral.ai>\n"
+               "AI: mistral-large-4-0")
+        with patch.object(check_ai_attribution, "is_ancestor", return_value=True), \
+             patch.object(check_ai_attribution, "get_commits", return_value=[(*HUMAN, msg)]) as get, \
+             patch.object(sys, "argv", ["check_ai_attribution.py", "base", "head"]), \
+             patch.dict(check_ai_attribution.os.environ, {"BASELINE_SHA": "baseline-sha"}, clear=True), \
+             redirect_stdout(io.StringIO()):
+            code = check_ai_attribution.main()
+        self.assertEqual(0, code)
+        get.assert_called_once_with("baseline-sha", "head")
 
-    def test_get_commits_parses_git_records(self) -> None:
-        """Git log records are parsed and malformed records are skipped."""
-        result = subprocess.CompletedProcess(
-            args=["git"],
-            returncode=0,
-            stdout=" Example Developer \x1f dev@example.com \x1f feat(scope): add endpoint \x1e\x1einvalid\x1e",
-            stderr="",
-        )
-        with patch.object(check_ai_attribution.subprocess, "run", return_value=result) as run:
-            commits = check_ai_attribution.get_commits("base", "head")
-        self.assertEqual([("Example Developer", "dev@example.com", "feat(scope): add endpoint")], commits)
-        run.assert_called_once_with(
-            ["git", "log", "--format=%an%x1f%ae%x1f%B%x1e", "base..head"],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
+    def test_baseline_not_ancestor_fails(self) -> None:
+        """A baseline outside the head history is a configuration error."""
+        with patch.object(check_ai_attribution, "is_ancestor", return_value=False):
+            code, out = run_check([], env={"BASELINE_SHA": "baseline-sha"})
+        self.assertEqual(2, code)
+        self.assertIn("not an ancestor", out)
 
-    def test_ai_tool_name_matching(self) -> None:
-        """Known tool names match even when the email is not recognized."""
-        self.assertTrue(check_ai_attribution.matches_ai_tool("GitHub Copilot", "user@example.com"))
-        self.assertFalse(check_ai_attribution.matches_ai_tool("Example Developer", "dev@example.com"))
-
-    def test_main_rejects_invalid_argument_count(self) -> None:
-        """The attribution CLI rejects missing revision arguments."""
-        with patch.object(sys, "argv", ["check_ai_attribution.py"]), redirect_stdout(io.StringIO()):
-            self.assertEqual(1, check_ai_attribution.main())
+    def test_baseline_swallowing_range_fails_honestly(self) -> None:
+        """An empty effective range although base..head is non-empty is an error (EG-COD-54)."""
+        with patch.object(check_ai_attribution, "is_ancestor", return_value=True):
+            code, out = run_check([], env={"BASELINE_SHA": "baseline-sha"})
+        self.assertEqual(2, code)
+        self.assertIn("empty commit range", out)
 
 
 if __name__ == "__main__":

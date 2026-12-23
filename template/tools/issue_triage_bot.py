@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Triage assistant for issue metadata (EG-GIT-17).
+"""Triage assistant for issue metadata (EG-DEV-31).
 
 GitHub cannot require native types or labels at issue creation, so a failing
 metadata check only produces confusing failure emails. Instead this bot labels
@@ -31,7 +31,7 @@ TYPE_LABELS = frozenset({"bug", "enhancement", "documentation", "question"})
 TRIAGE_LABEL = "needs-triage"
 
 COMMENT = (
-    "Thanks for opening this issue! Per EG-GIT-17 every issue carries a native type "
+    "Thanks for opening this issue! Per EG-DEV-31 every issue carries a native type "
     "(Bug, Feature, or Task) and at least one type label (bug, enhancement, "
     "documentation, question). Until a maintainer sets them, this issue carries the "
     "`needs-triage` label; it is removed automatically once the metadata is complete."
@@ -146,7 +146,7 @@ def main() -> int:
                     {
                         "name": TRIAGE_LABEL,
                         "color": "fbca04",
-                        "description": "Issue metadata (native type and type label) not set yet, EG-GIT-17",
+                        "description": "Issue metadata (native type and type label) not set yet, EG-DEV-31",
                     },
                 )
             except urllib.error.HTTPError as error:

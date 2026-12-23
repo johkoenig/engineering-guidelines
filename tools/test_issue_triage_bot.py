@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Tests for the issue triage bot (EG-GIT-17)."""
+"""Tests for the issue triage bot (EG-DEV-31)."""
 
 import io
 import json
@@ -45,12 +45,12 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(("none", False), issue_triage_bot.plan(issue))
 
     def test_type_label_without_native_type_is_incomplete(self) -> None:
-        """A type label alone does not satisfy EG-GIT-17."""
+        """A type label alone does not satisfy EG-DEV-31."""
         issue = make_issue(["bug"])
         self.assertEqual(("add", True), issue_triage_bot.plan(issue))
 
     def test_native_type_without_type_label_is_incomplete(self) -> None:
-        """A native type alone does not satisfy EG-GIT-17."""
+        """A native type alone does not satisfy EG-DEV-31."""
         issue = make_issue(["needs-triage"], "Task")
         self.assertFalse(issue_triage_bot.metadata_complete(issue))
         self.assertEqual(("none", False), issue_triage_bot.plan(issue))

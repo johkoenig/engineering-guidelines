@@ -65,7 +65,7 @@ def main() -> int:
         print(f"{subject} metadata error: {error}")
     if errors:
         return 1
-    print(f"{subject} metadata check passed (EG-GIT-17).")
+    print(f"{subject} metadata check passed (EG-DEV-31).")
     return 0
 
 

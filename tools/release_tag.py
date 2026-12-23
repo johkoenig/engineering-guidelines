@@ -32,7 +32,7 @@ VERSION_PARTS_PATTERN = re.compile(
     rf"(?:-(?P<prerelease>{PRERELEASE_IDENTIFIER}(?:\.{PRERELEASE_IDENTIFIER})*))?"
     rf"(?:\+{BUILD_IDENTIFIER}(?:\.{BUILD_IDENTIFIER})*)?$"
 )
-CI_CHECK_NAME = "EG-CI-01: all checks are green before merge"
+CI_CHECK_NAME = "EG-DEV-50: all checks are green before merge"
 CI_TIMEOUT_SECONDS = 600
 CI_POLL_SECONDS = 10
 API_TIMEOUT_SECONDS = 30
@@ -114,7 +114,7 @@ def version_is_development(version: str) -> bool:
     """Return whether a SemVer version carries the `-dev.N` development marker.
 
     Development versions mark the working state on main between releases
-    (EG-GIT-06) and are never finalized into a release by the automatic push
+    (EG-DEV-11) and are never finalized into a release by the automatic push
     trigger. Other prerelease identifiers (alpha, beta, rc) remain releasable.
     """
     prerelease = parse_version_parts(version)[3]
@@ -203,16 +203,10 @@ def read_repository_file(repository: str, path: str, commit: str) -> str:
         raise ReleaseError(f"Repository file is not valid base64-encoded UTF-8: {path}") from error
 
 
-def validate_metadata(tag: str, version: str, guidelines_version: str, plugin_metadata: str, changelog: str) -> None:
-    """Require the tag, version files, plugin, and changelog to agree."""
+def validate_metadata(tag: str, version: str, guidelines_version: str, changelog: str) -> None:
+    """Require the tag, version file, and changelog to agree."""
     if guidelines_version.strip() != tag:
         raise ReleaseError(".guidelines-version does not match the requested tag")
-    try:
-        plugin = json.loads(plugin_metadata)
-    except json.JSONDecodeError as error:
-        raise ReleaseError("Plugin metadata is not valid JSON") from error
-    if not isinstance(plugin, dict) or not isinstance(plugin.get("version"), str) or f"v{plugin['version']}" != tag:
-        raise ReleaseError("Plugin version does not match the requested tag")
     headings = re.findall(rf"^## \[{re.escape(version)}\] - (\d{{4}}-\d{{2}}-\d{{2}})$", changelog, re.MULTILINE)
     if len(headings) != 1:
         raise ReleaseError("Changelog must contain exactly one heading for the requested version")
@@ -448,9 +442,8 @@ def run_automatic_release(
             print(f"Development version {tag} on main; skipping release finalization.")
             return None
 
-    plugin_metadata = read_repository_file(repository, "plugins/engineering-guidelines/plugin.json", commit)
     changelog = read_repository_file(repository, "CHANGELOG.md", commit)
-    validate_metadata(tag, version, guidelines_version, plugin_metadata, changelog)
+    validate_metadata(tag, version, guidelines_version, changelog)
 
     notes = extract_release_notes(changelog, version)
     existing_commit = resolve_tag_commit(repository, tag)

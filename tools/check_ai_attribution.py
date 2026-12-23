@@ -1,24 +1,28 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Check AI attribution consistency in commits (EG-GIT-21).
+"""Check AI attribution consistency in commits (EG-DEV-40).
 
-Rules checked:
-1. Variant A (human Author): If the commit Author (git metadata) is a human and
-   AI assistance was used, an "Assisted-by: <model>" line must be present.
-2. Variant B (AI Author): If the commit Author (git metadata) is a known AI tool,
-   an "AI: <model>" line must be present and a Co-Authored-By trailer must name
-   the human operator.
-3. If an "AI: <model>" line is present, a known AI tool must be named as
-   Author (metadata).
-4. If an "Assisted-by: <model>" line is present, the Author (metadata) must NOT
-   be a known AI tool (that would be Variant B, which uses "AI: <model>").
+DEV-40 form: AI involvement in a commit is disclosed by a Co-Authored-By
+trailer crediting the AI tool, followed by exactly one "AI: <model>" line
+naming the model used. Rules checked:
+
+1. AI involvement = the git Author is a known AI tool, or a Co-Authored-By
+   trailer credits a known AI tool, or an "AI: <model>" line is present.
+2. Every commit with AI involvement needs an "AI: <model>" line.
+3. Every commit with AI involvement needs a Co-Authored-By trailer crediting
+   the AI tool — unless the AI tool is the git Author (metadata already
+   credits it).
+4. If the AI tool is the git Author, a human operator must appear as
+   Co-Authored-By.
+5. "Assisted-by" lines are retired and never allowed.
 
 Usage:
     python3 tools/check_ai_attribution.py <base-sha> <head-sha>
     python3 tools/check_ai_attribution.py HEAD~3 HEAD
 """
 
+import os
 import re
 import subprocess
 import sys
@@ -89,13 +93,19 @@ def has_any_coauthor(message: str) -> bool:
 
 
 def has_ai_model_line(message: str) -> bool:
-    """Check if message has an 'AI: <model>' line (Variant B)."""
+    """Check if message has an 'AI: <model>' line."""
     return bool(re.search(r"^AI:\s*\S+", message, re.MULTILINE | re.IGNORECASE))
 
 
 def has_assisted_by_line(message: str) -> bool:
-    """Check if message has an 'Assisted-by: <model>' line (Variant A)."""
+    """Check if message has a retired 'Assisted-by: <model>' line."""
     return bool(re.search(r"^Assisted-by:\s*\S+", message, re.MULTILINE | re.IGNORECASE))
+
+
+def is_ancestor(sha: str, head: str) -> bool:
+    """Return True when sha is an ancestor of head."""
+    result = subprocess.run(["git", "merge-base", "--is-ancestor", sha, head], capture_output=True)
+    return result.returncode == 0
 
 
 def main() -> int:
@@ -104,50 +114,50 @@ def main() -> int:
         return 1
 
     base_sha, head_sha = sys.argv[1], sys.argv[2]
+    original_base = base_sha
+    baseline = os.environ.get("BASELINE_SHA")
+    if baseline and original_base != head_sha:
+        # Grandfather clause: commits up to the baseline predate the AI:-line
+        # form (EG-DEV-40) and are exempt, like the commitlint baseline.
+        if not is_ancestor(baseline, head_sha):
+            print(f"ERROR: BASELINE_SHA {baseline} is not an ancestor of {head_sha}")
+            return 2
+        base_sha = baseline
     commits = get_commits(base_sha, head_sha)
+    if not commits and original_base != head_sha:
+        print(f"ERROR: empty commit range {base_sha}..{head_sha} although {original_base}..{head_sha} is non-empty; check BASELINE_SHA")
+        return 2
 
     errors = 0
     for author_name, author_email, msg in commits:
         first_line = msg.splitlines()[0] if msg.splitlines() else ""
         short_msg = first_line[:72]
         author_is_ai = matches_ai_tool(author_name, author_email)
-        has_coauthor = has_ai_coauthor(msg)
+        ai_coauthor = has_ai_coauthor(msg)
+        any_coauthor = has_any_coauthor(msg)
         has_model = has_ai_model_line(msg)
         has_assisted = has_assisted_by_line(msg)
+        ai_involved = author_is_ai or ai_coauthor or has_model or has_assisted
 
-        # Variant B: AI tool as Author
-        if author_is_ai:
+        if has_assisted:
+            print(f"ERROR: 'Assisted-by' line is retired; use Co-Authored-By plus one 'AI: <model>' line (EG-DEV-40): {short_msg}")
+            errors += 1
+        if ai_involved:
             if not has_model:
-                print(f"ERROR: Commit has AI tool as Author but no 'AI: <model>' line: {short_msg}")
+                print(f"ERROR: AI involvement without 'AI: <model>' line (EG-DEV-40): {short_msg}")
                 errors += 1
-            elif not has_any_coauthor(msg):
-                print(f"ERROR: Commit has AI tool as Author but no Co-Authored-By trailer (human): {short_msg}")
+            if not author_is_ai and not ai_coauthor:
+                print(f"ERROR: AI involvement without Co-Authored-By trailer crediting the AI tool (EG-DEV-40): {short_msg}")
                 errors += 1
-            if has_assisted:
-                print(f"ERROR: Commit has AI tool as Author but uses 'Assisted-by' (Variant A) instead of 'AI:' (Variant B): {short_msg}")
+            if author_is_ai and not any_coauthor:
+                print(f"ERROR: AI tool as Author without human Co-Authored-By operator (EG-DEV-40): {short_msg}")
                 errors += 1
-        # Variant A: human Author with AI assistance
-        elif has_assisted:
-            if has_model:
-                print(f"ERROR: Commit has both 'Assisted-by' (Variant A) and 'AI:' (Variant B) lines: {short_msg}")
-                errors += 1
-            if has_coauthor:
-                print(f"ERROR: Commit has 'Assisted-by' (Variant A) but also credits an AI tool as Co-Author: {short_msg}")
-                errors += 1
-        # Legacy format detection: AI Co-Author without Assisted-by or AI: line
-        elif has_coauthor and not has_model:
-            print(f"ERROR: Commit has AI Co-Author but no 'AI: <model>' line (Variant B) or 'Assisted-by: <model>' line (Variant A): {short_msg}")
-            errors += 1
-        # AI: line without AI Author
-        elif has_model and not author_is_ai:
-            print(f"ERROR: Commit has 'AI: <model>' line (Variant B) but Author is not a known AI tool: {short_msg}")
-            errors += 1
 
     if errors > 0:
-        print(f"\n{errors} AI attribution error(s) found. See EG-GIT-21.")
+        print(f"\n{errors} AI attribution error(s) found. See EG-DEV-40.")
         return 1
 
-    print("AI attribution check passed (EG-GIT-21).")
+    print("AI attribution check passed (EG-DEV-40).")
     return 0
 
 

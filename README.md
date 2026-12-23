@@ -4,76 +4,52 @@
 
 # Engineering guidelines 💻
 
-The golden master for how I build software: conventions and guidelines that apply across all my repositories — written so that humans *and* AI agents can work
-with them.
+The golden master for how I build software: a small, checkable rule catalog that applies across all my repositories — written so that humans *and* AI agents can
+work with them. This repository applies its own rules to itself (dogfooding), pinned via [`.guidelines-version`](.guidelines-version).
 
-## Rule IDs and enforcement
+## 🧭 Quick tour
 
-Every rule carries a stable ID (`EG-<AREA>-<NN>`, for example `EG-COD-06`) and an enforcement annotation (`enforced: pipeline` | `enforced: linter` |
-`enforced: pre-commit` | `enforced: review` | `convention`). From `v1.0.0` onward, IDs are never renumbered and deleted IDs are never reused.
+- **New here?** Start with the [rule index](rules/index.md): every rule is one short file with a stable ID, a one-line rationale, and its enforcement.
+- **Curious about the why?** Design decisions live as ADRs in [docs/adr/](docs/adr/) — currently [ADR-0001](docs/adr/0001-rule-catalog-v2.md), which also
+  carries a step-by-step guide for extending the catalog.
+- **Want to join in?** See [CONTRIBUTING.md](CONTRIBUTING.md): how we work is identical for humans and AI agents; agent-specific working rules live in
+  [AGENTS.md](AGENTS.md).
 
-## Repository status
+## 📚 The catalog
 
-This README is the authoritative location for the private 0.x playground exception. During that phase, direct pushes to `main` are allowed and the pull-request,
-issue, and human-review requirements do not yet apply. The exception ends automatically at the first stable release or when the repository becomes public,
-whichever happens first.
+Every rule carries a stable ID (`EG-<SUBJECT>-<NN>`) and belongs to exactly one subject. Each rule states its enforcement (`pipeline` or `review`) and its
+binding (`MUST` or `SHOULD`). IDs are never renumbered, and deleted IDs are never reused.
 
-This repository is public and has stable releases, so the exception has expired here. Public repositories follow the [Git conventions](git.md#branching) and the
-[contribution ground rules](CONTRIBUTING.md#ground-rules).
+| Subject | Prefix | Covers |
+|---|---|---|
+| 💻 code | `EG-COD` | How code is written: structure, typing, APIs, tests, code documentation |
+| 📖 docs | `EG-DOC` | Documentation, Markdown, links, changelog, ADRs |
+| 🌿 dev | `EG-DEV` | How code emerges: commits, versions, branches, pull requests, CI gates |
+| 🛡️ sec | `EG-SEC` | Secrets, synthetic data, scanning, workflow hardening, dependencies |
+| ⚖️ law | `EG-LAW` | License, SPDX headers, authors, third-party licenses |
 
-## Rule conflict resolution
+All rules with their titles and enforcement: [rules/index.md](rules/index.md).
 
-Rule conflicts must not be resolved silently through individual interpretation. Open an issue that records the conflicting rules, available options, and
-affected enforcement artifacts. While the conflict is escalated, apply higher-priority instructions; obtain the owner's decision when the hierarchy does not
-resolve it.
+## 🚀 Use it in your repository
 
-The resolving issue or pull request must identify the decision and authoritative rule. Update all affected documents, examples, templates, and checks in the
-same change. [#84](https://github.com/johkoenig/engineering-guidelines/issues/84) records the conflict between EG-COD-02 and EG-GIT-21 and selects EG-GIT-21 as
-authoritative for commit structure and attribution.
+1. Pin the version you apply via [`.guidelines-version`](.guidelines-version).
+2. Start new projects from this template repository ("Use this template"): the `template/` directory carries the file blueprint and the CI gates.
+3. Check your repository against the rules: pipeline rules are enforced by CI, review rules by human review.
+4. After pulling a newer version, re-check the rules whose `last-change` marker is semver-newer than your pinned version — the index view
+   [By last change](rules/index.md#by-last-change) lists them with their markers, newest first (ADR-0002).
 
-## Contents
+## 🙌 Inspired by
 
-### Conventions
-
-- 📝 [Markdown conventions](markdown.md) — formatting and linting rules for Markdown files
-- 🌿 [Git conventions](git.md) — Conventional Commits, Semantic Versioning, branching, tagging
-- 📖 [Documentation conventions](documentation.md) — language rules and changelog rules
-- 📦 [Dependency conventions](dependencies.md) — mandatory automatic dependency updates
-- ⌨️ [Coding conventions](coding.md) — rules for AI-assisted coding, consistency, and tests
-- 🧪 [Testing conventions](testing.md) — test pyramid, coverage floor, and test discipline
-- 🔒 [Privacy conventions](privacy.md) — no personal data in projects, synthetic data only
-- 🛡️ [Security conventions](security.md) — SECURITY.md, disclosure channel, secrets, trust boundaries
-- ⚙️ [CI/CD conventions](ci.md) — quality gates, least-privilege workflows, human review
-- 🔍 [Code review conventions](code-review.md) — what a reviewer checks
-- ⚖️ [License conventions](license.md) — LICENSE file, SPDX headers, third-party inventory
-- 🔁 [Reproducibility conventions](reproducibility.md) — pinned versions, lockfiles, logging
-- 🏗️ [Project structure conventions](project-structure.md) — Python/Java standards, AGENTS.md
-
-### Repository tooling and meta
-
-- 🚀 [Rollout concept](rollout.md) — how the guidelines reach new and existing projects
-- 🙋 [Authors](AUTHORS.md) — named contributors (git history and GitHub contributors page are authoritative)
-- 📜 [Changelog](CHANGELOG.md) — notable changes, per the documentation conventions
-- 📌 [`.guidelines-version`](.guidelines-version) — the pinned golden-master version this repository applies to itself (dogfooding)
-- 🧰 `template/` — files copied into every new project generated from this template repository
-- 🤖 `plugins/engineering-guidelines/` — agent-plugins.org plugin with two workflow skills: `apply-guidelines` (audit a repo against the guidelines) and
-  `orchestrate-dev-stream` (end-to-end development stream)
-- 📋 [`.markdownlint.yaml`](.markdownlint.yaml) — pinned markdownlint rule configuration
-- 🎨 [`.mdformat.toml`](.mdformat.toml) — deterministic Markdown formatting configuration
-- 🧹 [`.editorconfig`](.editorconfig) — cross-IDE base settings (charset, LF, final newline, indentation)
-
-## Usage
-
-All guidelines are written in English. Generate a new project from this template repository ("Use this template"), or run the `apply-guidelines` skill against
-an existing repository to get issues for every deviation. Formatters and linters run in CI with the pinned configs.
-
-## Inspired by
-
-Others have already put significant energy into these problems before us, and their efforts should not remain untold. While all rules in this repository were
-set up by myself, some structural guidance and general ideas were taken over from the following guideline repos.
+Some structural guidance and general ideas were taken over from these guideline repos; the full license inventory is in
+[THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md):
 
 - [C++ Core Guidelines](https://github.com/isocpp/CppCoreGuidelines)
 - [18F development guide](https://github.com/18F/development-guide)
 - [JetBrains Go modern guidelines](https://github.com/JetBrains/go-modern-guidelines)
 
-Full license inventory: [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
+## 🗂️ Meta
+
+- 🙋 [Authors](AUTHORS.md) — named contributors
+- 📜 [Changelog](CHANGELOG.md) — notable changes
+- 🔒 [Security policy](SECURITY.md) — confidential vulnerability reporting
+- 📋 [`.markdownlint.yaml`](.markdownlint.yaml) and 🎨 [`.mdformat.toml`](.mdformat.toml) — pinned Markdown lint and format configs

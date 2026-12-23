@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Tests for the changelog structure check (EG-DOC-08)."""
+"""Tests for the changelog structure check (EG-DOC-41)."""
 
 import unittest
 
