@@ -1,11 +1,15 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Changelog structure check (EG-DOC-41, Keep a Changelog).
+"""Changelog structure and entry check (EG-DOC-41, Keep a Changelog).
 
 Verifies that CHANGELOG.md follows Keep a Changelog: an Unreleased section
 with the six categories (Added, Changed, Deprecated, Removed, Fixed, Security)
-and release sections newest first under version-tag headings.
+and release sections newest first under version-tag headings. Additionally,
+entries in the Unreleased section and in releases newer than BASELINE_VERSION
+must be short (at most two lines) and reference their ticket; older history is
+grandfathered (baseline pattern, like the commitlint and AI-attribution
+baselines).
 
 Usage:
     python3 tools/check_changelog.py
@@ -17,10 +21,54 @@ import sys
 CHANGELOG = "CHANGELOG.md"
 CATEGORIES = ("Added", "Changed", "Deprecated", "Removed", "Fixed", "Security")
 VERSION_HEADING = re.compile(r"^## \[(\d+)\.(\d+)\.(\d+)\]", re.MULTILINE)
+SECTION_HEADING = re.compile(r"^## \[(.+)\]")
+ISSUE_REF = re.compile(r"#\d+|/issues/\d+")
+# Entries in releases newer than this version and in Unreleased are checked;
+# older history is grandfathered. Remove the baseline once legacy history is gone.
+BASELINE_VERSION = (1, 2, 0)
+
+
+def entry_errors(content: str) -> list[str]:
+    """Return entry format errors for in-scope sections (EG-DOC-41).
+
+    Entries in the Unreleased section and in releases newer than
+    BASELINE_VERSION must be at most two lines and reference their ticket.
+    """
+    errors = []
+    lines = content.splitlines()
+    in_scope = False
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        heading = SECTION_HEADING.match(line)
+        if heading:
+            name = heading.group(1)
+            if name.lower() == "unreleased":
+                in_scope = True
+            else:
+                version = re.match(r"(\d+)\.(\d+)\.(\d+)", name)
+                in_scope = bool(version) and tuple(int(part) for part in version.groups()) > BASELINE_VERSION
+            i += 1
+            continue
+        if in_scope and line.startswith("- "):
+            entry_lines = 1
+            j = i + 1
+            while j < len(lines) and lines[j].startswith((" ", "\t")) and lines[j].strip():
+                entry_lines += 1
+                j += 1
+            block = "\n".join(lines[i:j])
+            if entry_lines > 2:
+                errors.append(f"entry is {entry_lines} lines, at most two allowed: {line[:60]} (EG-DOC-41)")
+            if not ISSUE_REF.search(block):
+                errors.append(f"entry does not reference its ticket: {line[:60]} (EG-DOC-41)")
+            i = j
+            continue
+        i += 1
+    return errors
 
 
 def changelog_errors(content: str) -> list[str]:
-    """Return Keep-a-Changelog structure errors for a changelog document."""
+    """Return Keep-a-Changelog structure and entry errors for a changelog document."""
     errors = []
     unreleased = re.search(r"^## \[?Unreleased\]?", content, re.MULTILINE)
     if not unreleased:
@@ -37,6 +85,7 @@ def changelog_errors(content: str) -> list[str]:
         errors.append("no release version headings found (EG-DOC-41)")
     elif versions != sorted(versions, reverse=True):
         errors.append("release sections are not newest first (EG-DOC-41)")
+    errors.extend(entry_errors(content))
     return errors
 
 
