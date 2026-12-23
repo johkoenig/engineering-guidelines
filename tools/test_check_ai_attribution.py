@@ -15,10 +15,11 @@ HUMAN = ("Jane Developer", "jane@example.com")
 AI = ("Mistral Vibe", "vibe@mistral.ai")
 
 
-def run_check(commits):
+def run_check(commits, env=None):
     """Run main() against fabricated commits and return (exit code, output)."""
     with patch.object(check_ai_attribution, "get_commits", return_value=commits), \
          patch.object(sys, "argv", ["check_ai_attribution.py", "base", "head"]), \
+         patch.dict(check_ai_attribution.os.environ, env or {}, clear=True), \
          redirect_stdout(io.StringIO()) as out:
         code = check_ai_attribution.main()
     return code, out.getvalue()
@@ -69,6 +70,34 @@ class AiAttributionTests(unittest.TestCase):
                "AI: mistral-large-4-0")
         code, _ = run_check([(*AI, msg)])
         self.assertEqual(0, code)
+
+    def test_baseline_redirects_range(self) -> None:
+        """With BASELINE_SHA the check runs baseline..head instead of base..head."""
+        msg = ("feat(api): add endpoint\n\n"
+               "Co-Authored-By: Mistral Vibe <vibe@mistral.ai>\n"
+               "AI: mistral-large-4-0")
+        with patch.object(check_ai_attribution, "is_ancestor", return_value=True), \
+             patch.object(check_ai_attribution, "get_commits", return_value=[(*HUMAN, msg)]) as get, \
+             patch.object(sys, "argv", ["check_ai_attribution.py", "base", "head"]), \
+             patch.dict(check_ai_attribution.os.environ, {"BASELINE_SHA": "baseline-sha"}, clear=True), \
+             redirect_stdout(io.StringIO()):
+            code = check_ai_attribution.main()
+        self.assertEqual(0, code)
+        get.assert_called_once_with("baseline-sha", "head")
+
+    def test_baseline_not_ancestor_fails(self) -> None:
+        """A baseline outside the head history is a configuration error."""
+        with patch.object(check_ai_attribution, "is_ancestor", return_value=False):
+            code, out = run_check([], env={"BASELINE_SHA": "baseline-sha"})
+        self.assertEqual(2, code)
+        self.assertIn("not an ancestor", out)
+
+    def test_baseline_swallowing_range_fails_honestly(self) -> None:
+        """An empty effective range although base..head is non-empty is an error (EG-COD-54)."""
+        with patch.object(check_ai_attribution, "is_ancestor", return_value=True):
+            code, out = run_check([], env={"BASELINE_SHA": "baseline-sha"})
+        self.assertEqual(2, code)
+        self.assertIn("empty commit range", out)
 
 
 if __name__ == "__main__":

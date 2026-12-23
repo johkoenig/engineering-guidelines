@@ -163,6 +163,11 @@ jobs:
         with:
           python-version: "3.13"
       - name: AI attribution check (EG-DEV-40)
+        env:
+          # Grandfather baseline: commits up to this SHA predate the AI:-line
+          # form (EG-DEV-40) and are exempt; every newer commit is checked in
+          # full. Remove the baseline once legacy history is gone.
+          BASELINE_SHA: 0d85eae1db5c2f4ee1ccccba176551414e666e99
         run: |
           python3 tools/check_ai_attribution.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
 

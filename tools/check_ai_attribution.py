@@ -22,6 +22,7 @@ Usage:
     python3 tools/check_ai_attribution.py HEAD~3 HEAD
 """
 
+import os
 import re
 import subprocess
 import sys
@@ -101,13 +102,31 @@ def has_assisted_by_line(message: str) -> bool:
     return bool(re.search(r"^Assisted-by:\s*\S+", message, re.MULTILINE | re.IGNORECASE))
 
 
+def is_ancestor(sha: str, head: str) -> bool:
+    """Return True when sha is an ancestor of head."""
+    result = subprocess.run(["git", "merge-base", "--is-ancestor", sha, head], capture_output=True)
+    return result.returncode == 0
+
+
 def main() -> int:
     if len(sys.argv) != 3:
         print("Usage: check_ai_attribution.py <base-sha> <head-sha>")
         return 1
 
     base_sha, head_sha = sys.argv[1], sys.argv[2]
+    original_base = base_sha
+    baseline = os.environ.get("BASELINE_SHA")
+    if baseline and original_base != head_sha:
+        # Grandfather clause: commits up to the baseline predate the AI:-line
+        # form (EG-DEV-40) and are exempt, like the commitlint baseline.
+        if not is_ancestor(baseline, head_sha):
+            print(f"ERROR: BASELINE_SHA {baseline} is not an ancestor of {head_sha}")
+            return 2
+        base_sha = baseline
     commits = get_commits(base_sha, head_sha)
+    if not commits and original_base != head_sha:
+        print(f"ERROR: empty commit range {base_sha}..{head_sha} although {original_base}..{head_sha} is non-empty; check BASELINE_SHA")
+        return 2
 
     errors = 0
     for author_name, author_email, msg in commits:
