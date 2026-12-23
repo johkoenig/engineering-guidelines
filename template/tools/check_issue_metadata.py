@@ -9,10 +9,12 @@ import sys
 
 NATIVE_TYPES = frozenset({"Bug", "Feature", "Task"})
 TYPE_LABELS = frozenset({"bug", "enhancement", "documentation", "question"})
+# Pull requests additionally accept the label automated dependency updates carry.
+PR_TYPE_LABELS = TYPE_LABELS | {"dependencies"}
 
 
-def validate_labels(item: dict[str, object]) -> list[str]:
-    """Return label errors for an issue or pull request payload."""
+def validate_labels(item: dict[str, object], allowed: frozenset[str] = TYPE_LABELS) -> list[str]:
+    """Return label errors for an issue or pull request payload against the allowed type labels."""
     label_names = set()
     labels = item.get("labels")
     if isinstance(labels, list):
@@ -21,8 +23,8 @@ def validate_labels(item: dict[str, object]) -> list[str]:
                 name = label.get("name")
                 if isinstance(name, str):
                     label_names.add(name)
-    if not label_names.intersection(TYPE_LABELS):
-        return ["at least one type label is required: bug, enhancement, documentation, question"]
+    if not label_names.intersection(allowed):
+        return [f"at least one type label is required: {', '.join(sorted(allowed))}"]
     return []
 
 
@@ -57,7 +59,7 @@ def main() -> int:
         errors = validate_issue(issue)
     elif isinstance(pull_request, dict):
         subject = "Pull request"
-        errors = validate_labels(pull_request)
+        errors = validate_labels(pull_request, PR_TYPE_LABELS)
     else:
         print("Metadata event payload contains neither an issue nor a pull request")
         return 2

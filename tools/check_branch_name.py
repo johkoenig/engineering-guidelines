@@ -15,6 +15,9 @@ import sys
 
 CONFIG_PATH = "commitlint.config.mjs"
 ADDITIONAL_PREFIXES = ("dependabot", "vibe")
+# Branches opened by dependabot keep their native generated names, which use
+# underscores, dots, and slashes (for example dependabot/github_actions/actions/checkout-7.0.1).
+NATIVE_PREFIXES = ("dependabot",)
 INITIALS_PATTERN = r"(?!feat/)[a-z]{1,4}"  # "feat" is reserved for the written-out form "feature"
 DESCRIPTION_PATTERN = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 
@@ -32,12 +35,17 @@ def commitlint_types(path: str = CONFIG_PATH) -> list[str]:
 
 TECHNICAL_PREFIXES = tuple(commitlint_types()) + ADDITIONAL_PREFIXES
 PREFIX_PATTERN = rf"(?:{INITIALS_PATTERN}|{'|'.join(TECHNICAL_PREFIXES)})"
+NATIVE_DESCRIPTION_PATTERN = r"[a-z0-9]+(?:[-_./][a-z0-9]+)*"
 BRANCH_NAME_PATTERN = re.compile(rf"^{PREFIX_PATTERN}/(?:[1-9][0-9]*-)?{DESCRIPTION_PATTERN}$")
+NATIVE_BRANCH_NAME_PATTERN = re.compile(rf"^(?:{'|'.join(NATIVE_PREFIXES)})/{NATIVE_DESCRIPTION_PATTERN}$")
 
 
 def is_valid_branch_name(name: str) -> bool:
-    """Return whether a branch name follows the documented work-branch format."""
-    return BRANCH_NAME_PATTERN.fullmatch(name) is not None
+    """Return whether a branch name follows the documented work-branch format.
+
+    Branches opened by dependabot keep their native generated names.
+    """
+    return BRANCH_NAME_PATTERN.fullmatch(name) is not None or NATIVE_BRANCH_NAME_PATTERN.fullmatch(name) is not None
 
 
 def main() -> int:

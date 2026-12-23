@@ -24,6 +24,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Fixed
 
+- The EG-DEV-21 branch-name check accepts native dependabot branch names, and the EG-DEV-31 metadata check accepts the `dependencies` label on pull requests
+  ([#120](https://github.com/johkoenig/engineering-guidelines/issues/120))
+
 ### Security
 
 ## [1.3.0] - 2026-12-21

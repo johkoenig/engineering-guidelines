@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from check_issue_metadata import main, validate_issue, validate_labels
+from check_issue_metadata import PR_TYPE_LABELS, main, validate_issue, validate_labels
 
 
 def make_issue(issue_type: str | None, labels: tuple[str, ...]) -> dict[str, object]:
@@ -53,9 +53,28 @@ class IssueMetadataTests(unittest.TestCase):
 
     def test_pull_request_requires_labels_but_no_native_type(self) -> None:
         """Pull requests require a type label and do not require a native type."""
-        self.assertEqual([], validate_labels({"labels": [{"name": "enhancement"}]}))
-        errors = validate_labels({"labels": [{"name": "ci"}]})
+        self.assertEqual([], validate_labels({"labels": [{"name": "enhancement"}]}, PR_TYPE_LABELS))
+        errors = validate_labels({"labels": [{"name": "ci"}]}, PR_TYPE_LABELS)
         self.assertTrue(any("type label" in error for error in errors))
+
+    def test_dependabot_pull_request_labels_pass(self) -> None:
+        """Automated dependency updates carry the dependencies label (EG-DEV-31)."""
+        payload = {"labels": [{"name": "dependencies"}, {"name": "github_actions"}]}
+        self.assertEqual([], validate_labels(payload, PR_TYPE_LABELS))
+
+    def test_issues_remain_strict_about_the_dependencies_label(self) -> None:
+        """The dependencies label alone does not satisfy the issue type-label requirement."""
+        errors = validate_issue(make_issue("Task", ("dependencies",)))
+        self.assertTrue(any("type label" in error for error in errors))
+
+    def test_main_accepts_a_dependabot_pull_request_event(self) -> None:
+        """The workflow entry point accepts dependabot pull request labels."""
+        with TemporaryDirectory() as directory:
+            event_path = Path(directory) / "event.json"
+            payload = {"pull_request": {"labels": [{"name": "dependencies"}, {"name": "github_actions"}]}}
+            event_path.write_text(json.dumps(payload), encoding="utf-8")
+            with patch.dict(os.environ, {"GITHUB_EVENT_PATH": str(event_path)}), redirect_stdout(io.StringIO()):
+                self.assertEqual(0, main())
 
     def test_main_validates_the_event_payload(self) -> None:
         """The workflow entry point reads and validates the event issue."""
