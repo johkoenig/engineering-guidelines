@@ -183,6 +183,8 @@ und Vorgehen je Subject — werden bei Beginn der Adoption festgelegt.
 
 ### Regel-Kandidaten
 
+- **CODEOWNERS** (V1 EG-GIT-20) — geparkt (Owner, dev-Runde 1: „optional,
+  für den Moment streichen“). Reaktivierung bei Bedarf entscheiden.
 - **„Benennung von Dateien"** (Arbeitstitel; vorläufig `subject: code`,
   `enforcement: pipeline`, `binding: MUST`) — bewusst noch **nicht** als Regel
   angelegt, wird noch erweitert (Owner, Runde 13). Erste Aspekte:
