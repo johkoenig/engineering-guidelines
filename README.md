@@ -14,8 +14,8 @@ law (`EG-LAW`). Each rule states its enforcement (`pipeline` or `review`) and it
 never reused.
 
 Version 2 is a complete redesign and is being finalized on branch `djk/v2` (tracking issue
-[#115](https://github.com/johkoenig/engineering-guidelines/issues/115)). The working drafts are [V2-CONCEPT-DRAFT.md](V2-CONCEPT-DRAFT.md) and the five
-`V2-REGELN-*.md` rule drafts at the repository root; the repo-ready rule files will live under `rules/`.
+[#115](https://github.com/johkoenig/engineering-guidelines/issues/115)). The rule catalog lives under [`rules/`](rules/index.md); the design decisions and the
+guide for extending the catalog are recorded in [ADR-0001](docs/adr/0001-rule-catalog-v2.md).
 
 ## Usage
 

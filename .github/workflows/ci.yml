@@ -48,7 +48,7 @@ jobs:
   ci:
     name: "EG-DEV-50: all checks are green before merge"
     if: always()
-    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, pr-metadata, commit-messages, workflow-permissions, changelog, coverage, action-pins]
+    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, pr-metadata, commit-messages, workflow-permissions, changelog, coverage, action-pins, rule-index]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -106,12 +106,14 @@ jobs:
         with:
           python-version: "3.13"
       - name: Install mdformat
-        run: pip install mdformat mdformat-gfm
+        run: pip install mdformat mdformat-gfm mdformat-frontmatter
       - name: mdformat + compact tables, then fail on diff
-        # SKILL.md frontmatter and .github templates are not mdformat-managed
+        # SKILL.md frontmatter, .github templates, and the generated rule index
+        # (rules/index.md is canonical by its generator, verified by rule-index) are
+        # not mdformat-managed
         run: |
-          FILES=$(git ls-files '*.md' | grep -v -e '/.github/' -e '^.github/' -e 'SKILL.md')
-          mdformat --wrap 160 $FILES
+          FILES=$(git ls-files '*.md' | grep -v -e '/.github/' -e '^.github/' -e 'SKILL.md' -e '^rules/index.md$')
+          mdformat --wrap 160 --number $FILES
           python3 tools/compact_tables.py $FILES
           git diff --exit-code
 
@@ -258,3 +260,17 @@ jobs:
           python-version: "3.13"
       - name: Action pinning (EG-SEC-21)
         run: python3 tools/check_action_pins.py
+
+  rule-index:
+    name: "EG-DOC-10: rule index is generated and current"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Rule index freshness (EG-DOC-10)
+        run: python3 tools/generate_rule_index.py --check

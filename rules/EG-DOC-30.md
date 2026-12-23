@@ -1,0 +1,18 @@
+---
+id: EG-DOC-30
+title: Markdown documents are formatted and uniform
+subject: docs
+enforcement: pipeline
+binding: MUST
+---
+
+<!-- SPDX-License-Identifier: MIT -->
+
+<!-- SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors -->
+
+# Markdown documents are formatted and uniform
+
+This keeps changes atomic because formatting is always enforced. Markdown documents in the repository are formatted and uniform. Ordered lists are numbered
+sequentially (1, 2, 3, …), not with every item numbered 1. It does not matter whether a deterministic formatter or the AI formats them — what matters is that
+formatted documents land in the repo; the pinned formatter mdformat and the pinned linter markdownlint-cli2 check the result in CI. The style is defined
+precisely enough that rendering a document repeatably produces the same document.

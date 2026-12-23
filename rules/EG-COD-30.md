@@ -1,0 +1,16 @@
+---
+id: EG-COD-30
+title: Input sides accept broad types
+subject: code
+enforcement: review
+binding: SHOULD
+---
+
+<!-- SPDX-License-Identifier: MIT -->
+
+<!-- SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors -->
+
+# Input sides accept broad types
+
+Broad input types decouple callers from concrete implementations. Be tolerant in what you accept: input sides — parameters, constructor arguments, configuration
+— tend toward broad classes or interfaces rather than concrete implementations, so callers stay decoupled from specific implementations.

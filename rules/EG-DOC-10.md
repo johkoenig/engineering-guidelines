@@ -1,0 +1,19 @@
+---
+id: EG-DOC-10
+title: Documentation has exactly one authoritative location
+subject: docs
+enforcement: review
+binding: MUST
+---
+
+<!-- SPDX-License-Identifier: MIT -->
+
+<!-- SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors -->
+
+# Documentation has exactly one authoritative location
+
+This prevents diverging documentation states at different locations. Every fact has exactly one authoritative location per language; secondary documents link to
+it instead of restating it. Documentation is never replicated — references connect the documentation locations. New information is documented in exactly one
+place, and changes resolve duplications by moving to the authoritative location and leaving a link.
+
+Where documentation and implementation disagree, the implementation is authoritative for behavior; documentation is authoritative for decisions and processes.

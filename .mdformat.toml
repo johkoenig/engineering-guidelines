@@ -2,3 +2,4 @@
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
 wrap = 160
+number = true

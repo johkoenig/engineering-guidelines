@@ -1,0 +1,16 @@
+---
+id: EG-DEV-20
+title: main is protected and changes go through pull requests
+subject: dev
+enforcement: pipeline
+binding: MUST
+---
+
+<!-- SPDX-License-Identifier: MIT -->
+
+<!-- SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors -->
+
+# main is protected and changes go through pull requests
+
+main is the gate; nothing unchecked reaches main. main is protected: no direct pushes, no force pushes. Every change goes through a pull request with passing
+CI; main is never broken.
