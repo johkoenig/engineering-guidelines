@@ -1,12 +1,13 @@
 # V2 — Regelentwürfe: Subject dev
 
 > STATUS: Discussion draft (German), committed as working state.
-> Stand: Owner-Diktat Runde 1 (git.md), 12 Regeln in 4 Gruppen (EG-DEV-10…40,
-> Schema wie bei code/docs: 01–09 bleibt leer, Gruppen starten bei 10, 20, 30, 40;
-> Clean Break ohne Rücksicht auf V1-Historie). Bodies auf Englisch.
-> Quelldatei: V1 git.md (23 Regeln, EG-GIT-01…23) — noch nicht gelöscht,
-> Löschung nach Owner-Freigabe wie bei code/docs. ci.md und code-review.md
-> folgen in weiteren Iterationen.
+> Stand: Owner-Diktat Runden 1–2 (git.md, ci.md), 14 Regeln in 5 Gruppen
+> (EG-DEV-10…51, Schema wie bei code/docs: 01–09 bleibt leer, Gruppen starten
+> bei 10, 20, 30, 40, 50; Clean Break ohne Rücksicht auf V1-Historie). Bodies
+> auf Englisch.
+> Quelldateien: V1 git.md (23 Regeln) — verarbeitet und gelöscht (Commit
+> bc51a18); V1 ci.md (9 Regeln) — verarbeitet, Löschung nach Owner-Freigabe.
+> code-review.md folgt in einer weiteren Iteration.
 > Strenge-Prinzip gilt: Binding-Default MUST, pipeline vor review.
 
 ## Struktur
@@ -25,9 +26,11 @@
 | EG-DEV-32 | Pull requests are reviewed by humans | V1 EG-GIT-19 (bestätigt, Owner) | pipeline | MUST |
 | EG-DEV-33 | Pull requests are merged with a merge commit | neu (Owner: Merge-Strategie) | pipeline | MUST |
 | EG-DEV-40 | AI involvement is disclosed and has a human operator | AI-Anteil aus V1 EG-GIT-21 + EG-GIT-23 | review | MUST |
+| EG-DEV-50 | Every pull request runs the pipeline gates | V1 EG-CI-01 + 02 (PR-Anteil); Main-Build-only aus EG-CI-01/08 (Owner) | pipeline | MUST |
+| EG-DEV-51 | Issue and pull request templates are provided | V1 EG-CI-04 | pipeline | MUST |
 
 Gruppen: Commits & Versionen (10–12), Branching (20–23), Issues & PRs (30–33),
-AI (40).
+AI (40), CI (50–51).
 
 ## Warum je Regel (Owner-bestätigt)
 
@@ -45,6 +48,8 @@ AI (40).
 | EG-DEV-32 Human Review | Vier-Augen-Prinzip sichert die Qualität am Gate |
 | EG-DEV-33 Merge-Commit | Merge-Commits erhalten die Branch-Historie und machen Releases nachvollziehbar |
 | EG-DEV-40 AI-Offenlegung | Verantwortung bleibt beim Menschen; AI-Beteiligung ist transparent |
+| EG-DEV-50 Pipeline-Gates | Jedes PR durchläuft alle Pipeline-Regeln — das Gate sichert main; nach dem Merge genügt der Build |
+| EG-DEV-51 Templates | Einheitliche Issue-/PR-Templates machen Einreichungen vollständig und triagierbar |
 
 *Die Warum-Sätze werden bei der Erstellung der Regel-Dateien als erster Satz in
 den Body integriert (auf Englisch).*
@@ -316,6 +321,48 @@ single `AI: <model>` line naming the model used.
   „AI: <model>“ mit dem verwendeten Modell (entspricht V1-Variante B); die
   exakten Trailer-Tokens werden in den Commit-Conventions gepinnt.*
 
+## EG-DEV-50 — Every pull request runs the pipeline gates
+
+```yaml
+---
+id: EG-DEV-50
+title: Every pull request runs the pipeline gates
+subject: dev
+enforcement: pipeline
+binding: MUST
+---
+```
+
+Every rule with enforcement `pipeline` is checked by a pipeline that runs on
+every pull request; merging before a green run is forbidden. After merging to
+main, only the build must pass — the full test suite does not re-run on main.
+
+*Owner: „alles, was wir als Pipeline-Regel angesetzt haben, soll in einer
+  Pipeline abgesichert werden, die bei jedem PR läuft“. Main nach dem Merge:
+  „nur prüfen, dass der Build durchläuft, aber nicht alle Tests nochmal“
+  (Owner). Absorbiert V1 EG-CI-01 (PR-Anteil) + EG-CI-02; der Main-Anteil
+  ersetzt den Post-Merge-Anspruch aus EG-CI-01/08.*
+
+## EG-DEV-51 — Issue and pull request templates are provided
+
+```yaml
+---
+id: EG-DEV-51
+title: Issue and pull request templates are provided
+subject: dev
+enforcement: pipeline
+binding: MUST
+---
+```
+
+Issue and pull request templates are provided (`.github/ISSUE_TEMPLATE/`,
+`.github/PULL_REQUEST_TEMPLATE.md`). Existence is enforced by the repo-contract
+check in CI.
+
+*Owner: „Wir wollen Templates für Issues und für Pull-Requests“ (V1 EG-CI-04).
+  Inhaltliche Details der Templates liegen im Regelsatz-Prinzip (Project-Owner
+  pinnt sie), siehe EG-DEV-31.*
+
 ## Migrationsstand V1 git.md (23 Regeln) + EG-COD-05
 
 | V1-ID | Schicksal |
@@ -345,6 +392,20 @@ single `AI: <model>` line naming the model used.
 | EG-GIT-23 | als Eigenregel **gestrichen**; Verantwortung in EG-DEV-40 aufgegangen |
 | EG-COD-05 | → EG-DEV-12 (abgeschwächt: Branch = ein Thema, Commit = ein Schritt) |
 
+## Migrationsstand V1 ci.md (9 Regeln)
+
+| V1-ID | Schicksal |
+|---|---|
+| EG-CI-01 | → EG-DEV-50 (PR-Gates); Main-Anteil: nur Build (Owner) |
+| EG-CI-02 | → EG-DEV-50 (alle Pipeline-Regeln laufen in der Pipeline) |
+| EG-CI-03 | → **sec** (Owner: „Least Privilege ist ein Security-Thema“) — in V2-REGELN-SEC.md geparkt |
+| EG-CI-04 | → EG-DEV-51 (Templates, Repo-Contract-Check) |
+| EG-CI-05 | → EG-DEV-32 (Human Review existiert bereits; keine Doppelregel) |
+| EG-CI-06 | **gestrichen** (Owner: Deployment entscheidet der Nutzer des Codes, nicht der Developer) |
+| EG-CI-07 | **gestrichen** als CI-Eigenregel; Verweis auf EG-COD-54 (Evidenz-Ehrlichkeit) |
+| EG-CI-08 | **gestrichen** (Owner: Post-Merge-Runs nicht wichtig; Main-Build in EG-DEV-50); Sec-Verweis EG-SEC-13 wandert ins sec-Block |
+| EG-CI-09 | **gestrichen** (Owner: Feinheiten wie Pipeline-Namen raus) |
+
 ## AI Guidance — erledigt/verlegt (aus früheren Runden)
 
 - **V1 EG-STR-06** (AGENTS.md im Root) ist durch **EG-DOC-20** (docs) abgedeckt —
@@ -370,14 +431,15 @@ single `AI: <model>` line naming the model used.
 ### Offene Fragen (Owner-Entscheidung ausstehend)
 
 - **CODEOWNERS (EG-GIT-20):** geparkt im Backlog — wann reaktivieren?
-- **ci.md und code-review.md:** noch unbearbeitet, folgen in weiteren
-  Iterationen des dev-Blocks.
-- **git.md löschen + committen/pushen:** nach Owner-Freigabe.
+- **code-review.md:** noch unbearbeitet, folgt in einer weiteren Iteration.
+- **ci.md löschen + committen/pushen:** freigegeben und erledigt (Owner).
 
 Erledigt in dieser Runde (Owner): „niemals git describe“ gestrichen;
   EG-DEV-31-Kondensierung bestätigt; Pre-Release-Flag/Release-Notes gestrichen;
   Warum-Tabelle bestätigt; Trailer-Form final: Co-Authored-By + eine Zeile
-  „AI: <model>“.
+  „AI: <model>“. CI-Runde: EG-CI-06/08/09 gestrichen; EG-CI-05 → EG-DEV-32;
+  EG-CI-07 → Verweis EG-COD-54; EG-CI-03 → sec. Warum-Texte DEV-50/51 und
+  sec-Lesart bestätigt (Owner); ci.md-Löschung + Commit/Push freigegeben.
 
 ### Strenge-Prüfung
 
@@ -397,3 +459,14 @@ alle übrigen pipeline.
   war V1 EG-GIT-21 eine Replikation) — nur Offenlegungspflicht.
 - **EG-DEV-12 vs. EG-DEV-21/22:** Thema/Schritt (Inhalt) vs. Naming/Mutabilität
   (Form) — verschiedene Ansprüche, kein Overlap.
+
+### CI-Runde (Runde 2)
+
+- **Überlappungen:** DEV-50 vs. DEV-20 (dass vs. welche Checks am Gate) —
+  komplementär; DEV-50 vs. DEV-32 (CI-Gates vs. Ruleset-Review) — verschiedene
+  Mechanismen am selben Gate; DEV-51 vs. DEV-31 (Templates existieren vs.
+  Metadaten-Inhalt) — komplementär.
+- **Lücken:** Actions-Pinning (SHA statt Tags) und Concurrency waren in V1
+  nicht geregelt — Concurrency = Feinerary (raus), Actions-Pinning als
+  Prüfpunkt ins sec-Block mitgegeben.
+- **Strenge:** DEV-50/51 pipeline/MUST (stärkste machbare Form).
