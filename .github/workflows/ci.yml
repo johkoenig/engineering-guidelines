@@ -48,7 +48,7 @@ jobs:
   ci:
     name: "EG-DEV-50: all checks are green before merge"
     if: always()
-    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, pr-metadata, commit-messages, workflow-permissions, changelog, coverage, action-pins, rule-index, rule-last-change]
+    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, pr-metadata, pr-issue-ref, commit-messages, workflow-permissions, changelog, coverage, action-pins, rule-index, rule-last-change, doc-links]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -182,6 +182,35 @@ jobs:
           python-version: "3.13"
       - name: PR metadata check (EG-DEV-31)
         run: python3 tools/check_issue_metadata.py
+
+  pr-issue-ref:
+    name: "EG-DEV-30: pull requests reference issues"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: PR issue reference check (EG-DEV-30)
+        run: python3 tools/check_pr_issue_ref.py
+
+  doc-links:
+    name: "EG-DOC-32: documentation links are valid"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Documentation link check (EG-DOC-32)
+        run: python3 tools/check_doc_links.py
 
   commit-messages:
     name: "EG-DEV-10: commit messages are conventional"

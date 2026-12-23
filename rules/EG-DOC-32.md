@@ -12,4 +12,6 @@ last-change: 2.0.0-dev.0
 
 # Links in documentation are valid
 
-This keeps dead links out of the documentation. Links in documentation are valid. A link checker in CI verifies that no link in the documentation is broken.
+This keeps dead links out of the documentation. Links in documentation are valid. A link checker in CI (`tools/check_doc_links.py`) verifies that internal file
+links resolve, that anchors match a heading in the target file, and that external links are well-formed HTTPS or mailto URLs; external targets are not fetched
+live, which keeps the check deterministic.

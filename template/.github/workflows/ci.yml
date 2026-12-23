@@ -115,6 +115,8 @@ jobs:
       # are accepted: contiguous lines or one blank line in between.
       - name: Check SPDX headers
         run: python3 tools/check_spdx_headers.py
+      - name: Check documentation links (EG-DOC-32)
+        run: python3 tools/check_doc_links.py
 
   # Pull request metadata: at least one type label (EG-DEV-31).
   pr-metadata:
@@ -128,3 +130,5 @@ jobs:
           persist-credentials: false
       - name: Check pull request metadata
         run: python3 tools/check_issue_metadata.py
+      - name: Check pull request issue reference (EG-DEV-30)
+        run: python3 tools/check_pr_issue_ref.py
