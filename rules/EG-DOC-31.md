@@ -36,9 +36,9 @@ Classic Markdown cannot handle tables properly, so dedicated formats and linters
 ### ❌ Bad
 
 ```markdown
-| Name        | Value             |
-|-------------|-------------------|
-| foo         | bar               |
+| Name | Value |
+|---|---|
+| foo | bar |
 | longer-name | even-longer-value |
 ```
 

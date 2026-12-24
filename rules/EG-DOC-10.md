@@ -24,7 +24,8 @@ Every fact has exactly one authoritative location per language:
 - Documentation is **never replicated** — references connect the documentation locations
 - New information is documented in **exactly one place**
 - Changes resolve duplications by moving to the authoritative location and leaving a link
-- Where documentation and implementation disagree: the **implementation is authoritative for behavior**; documentation is authoritative for decisions and processes
+- Where documentation and implementation disagree: the **implementation is authoritative for behavior**; documentation is authoritative for decisions and
+  processes
 
 ## Examples
 

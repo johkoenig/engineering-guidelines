@@ -14,7 +14,8 @@ last-change: 2.0.0-dev.0
 
 ## Purpose
 
-The same inputs produce the same outputs, reproducible up to the complete build. Deterministic builds ensure reproducibility and avoid "works on my machine" problems.
+The same inputs produce the same outputs, reproducible up to the complete build. Deterministic builds ensure reproducibility and avoid "works on my machine"
+problems.
 
 ## Rule
 

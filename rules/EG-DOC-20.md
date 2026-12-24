@@ -21,7 +21,7 @@ This ensures everyone knows where to jump to. Different audiences need different
 Each audience has its authoritative document:
 
 | Audience | Document | Location |
-|----------|----------|----------|
+|---|---|---|
 | AI agents | `AGENTS.md` | Repository root |
 | Developers | `CONTRIBUTING.md` | Repository root |
 | AI agents & developers | ADRs | `docs/adr/` |

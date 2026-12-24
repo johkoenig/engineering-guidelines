@@ -30,7 +30,7 @@ AI involvement in commits and pull requests is disclosed. The attribution format
 ### Severity overview
 
 | Scenario | Author | Co-Author | Model line | Severity |
-|----------|--------|-----------|------------|----------|
+|---|---|---|---|---|
 | AI as author + human co-author | AI tool | Human | (optional) | ⚠️ Warning (soft fail) |
 | AI as author, no human co-author | AI tool | — | (optional) | ❌ Error (blocking) |
 | Human as author + AI co-author | Human | AI tool | (optional) | ✅ OK |

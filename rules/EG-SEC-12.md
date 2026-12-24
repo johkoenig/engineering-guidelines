@@ -25,7 +25,8 @@ In project files, authorship information (names and email addresses of contribut
 3. **Deciders attribution line** of architecture decision records under `docs/adr/`
 4. **Commit metadata and trailers** are exempt
 
-A pipeline check scans project files for the names and email addresses of human contributors (derived from the git author history) and fails on any occurrence outside these allowed places.
+A pipeline check scans project files for the names and email addresses of human contributors (derived from the git author history) and fails on any occurrence
+outside these allowed places.
 
 ## Enforcement
 
