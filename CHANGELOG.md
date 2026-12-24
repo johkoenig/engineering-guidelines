@@ -21,8 +21,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   EG-COD-11 (root tools/ layout check) ([#130](https://github.com/johkoenig/engineering-guidelines/issues/130))
 - New EG-SEC-32 dependency audit gate (pip-audit over the pinned manifest, known-unfixed list at the repository root); Dependabot now also watches the pip
   ecosystem ([#127](https://github.com/johkoenig/engineering-guidelines/issues/127))
-- New gates: EG-SEC-10 secrets scan over tracked files and EG-LAW-20 authors-vs-git-history check; the EG-SEC-12 authorship scan is paused pending an owner
-  decision on ADR decider names ([#128](https://github.com/johkoenig/engineering-guidelines/issues/128))
+- New gates: EG-SEC-10 secrets scan, EG-LAW-20 authors-vs-git check, and EG-SEC-12 authorship scan (contributor names and emails only in SPDX headers,
+  AUTHORS.md, and ADR Deciders lines) ([#128](https://github.com/johkoenig/engineering-guidelines/issues/128))
 
 ### Changed
 
