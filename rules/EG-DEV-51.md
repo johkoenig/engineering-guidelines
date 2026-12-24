@@ -23,6 +23,19 @@ Issue and pull request templates are provided:
 - Issue templates in `.github/ISSUE_TEMPLATE/`
 - Pull request template at `.github/PULL_REQUEST_TEMPLATE.md`
 - Templates guide contributors to provide necessary information
+- The PR template includes a **review rule self-check** section where AI agents list affected review rules and their compliance status
+
+## Examples
+
+### ✅ Good
+
+The PR template at `.github/PULL_REQUEST_TEMPLATE.md` contains:
+
+- Summary with issue reference
+- Verification evidence
+- AI disclosure
+- **Review rule self-check table** (Rule | Compliant? | Rationale)
+- Checklist
 
 ## Enforcement
 
@@ -33,3 +46,4 @@ Issue and pull request templates are provided:
 
 - Related: EG-DEV-30 (Every pull request references an issue)
 - Related: EG-DEV-31 (Issues carry type and area metadata)
+- Related: EG-DEV-40 (AI involvement is disclosed and has a human operator)
