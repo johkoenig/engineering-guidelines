@@ -22,17 +22,19 @@ AI involvement in commits and pull requests is disclosed. The attribution format
 
 - **No attribution at all** = human contribution (acceptable)
 - **AI contribution** must name the **exact LLM model used** — this is mandatory (blocking)
-- The **human operator** should be identifiable (appears in the commit or pull request)
+- When **AI is the author**, a **human co-author** must be present:
+  - With human co-author → **Warning** (soft fail, pipeline continues)
+  - Without human co-author → **Error** (blocking)
 - The **speaking name and email** of the AI or human are **optional** — only the model name is required
 
-### Acceptable attribution variants
+### Severity overview
 
 | Scenario | Author | Co-Author | Model line | Severity |
 |----------|--------|-----------|------------|----------|
-| AI as author | AI tool | Human (name + email) | `AI: <model>` or `Assisted-by: <model>` | ✅ OK |
-| AI as author, no human co-author | AI tool | — | `AI: <model>` | ⚠️ Warning (soft fail) |
-| Human as author | Human | AI tool (name + email) | `AI: <model>` or `Assisted-by: <model>` | ✅ OK |
-| Minimal | Human | — | `Assisted-by: <model>` or `Assisted-by: <name>` | ✅ OK |
+| AI as author + human co-author | AI tool | Human | `AI: <model>` | ⚠️ Warning (soft fail) |
+| AI as author, no human co-author | AI tool | — | `AI: <model>` | ❌ Error (blocking) |
+| Human as author + AI co-author | Human | AI tool | `AI: <model>` | ✅ OK |
+| Minimal attribution | Human | — | `Assisted-by: <model>` | ✅ OK |
 | Human only | Human | — | (none) | ✅ OK |
 | AI contribution without model | any | any | (none) | ❌ Error (blocking) |
 
@@ -41,59 +43,57 @@ AI involvement in commits and pull requests is disclosed. The attribution format
 ### ✅ Good
 
 ```
-# Variant 1: AI is author, human is co-author
-Author: Mistral Vibe <vibe@mistral.ai>
-Co-Authored-By: John Doe <john@example.com>
-AI: mistral-large-4-0
-```
-
-```
-# Variant 2: Human is author, AI is co-author
+# Human is author, AI is co-author
 Author: John Doe <john@example.com>
 Co-Authored-By: Mistral Vibe <vibe@mistral.ai>
 AI: mistral-large-4-0
 ```
 
 ```
-# Variant 3: Minimal — only model named
+# Minimal — only model named
 Author: John Doe <john@example.com>
 Assisted-by: mistral-large-4-0
 ```
 
 ```
-# Variant 4: Assisted-by with name instead of model
-Author: John Doe <john@example.com>
-Assisted-by: Mistral Vibe
-```
-
-```
-# Variant 5: Pure human contribution — no attribution needed
+# Pure human contribution — no attribution needed
 Author: John Doe <john@example.com>
 ```
 
 ### ⚠️ Warning (soft fail — pipeline continues)
 
 ```
-# AI is author without human co-author
+# AI is author WITH human co-author
 Author: Mistral Vibe <vibe@mistral.ai>
+Co-Authored-By: John Doe <john@example.com>
 AI: mistral-large-4-0
-# Warning: no human operator identified
+# Warning: AI as primary author (soft fail)
 ```
 
 ### ❌ Bad (blocking error)
 
 ```
+# AI is author WITHOUT human co-author
+Author: Mistral Vibe <vibe@mistral.ai>
+AI: mistral-large-4-0
+# Error: no human operator identified
+```
+
+```
 # AI contribution without model name
 Author: John Doe <john@example.com>
 Co-Authored-By: Mistral Vibe <vibe@mistral.ai>
-# Missing: AI: <model> or Assisted-by: <model>
+# Error: missing model name
 ```
 
 ## Enforcement
 
 - **Pipeline**: `.github/workflows/tools/check_ai_attribution.py` checks AI-attribution in commits
-- **Errors** (missing model name): blocking — pipeline fails
-- **Warnings** (AI as author without human co-author): soft fail — pipeline continues with warning
+- **Errors** (blocking):
+  - AI contribution without model name
+  - AI as author without human co-author
+- **Warnings** (soft fail, pipeline continues):
+  - AI as author with human co-author
 - Exit code 0 = success (warnings allowed), exit code 1 = errors (blocking)
 
 ## References
