@@ -14,46 +14,80 @@ last-change: 2.0.0-dev.0
 
 ## Purpose
 
-Responsibility stays with the human; AI involvement is transparent.
+Responsibility stays with the human; AI involvement is transparent. The exact attribution format is flexible — what matters is that AI involvement is disclosed and the model is named.
 
 ## Rule
 
-AI involvement in commits and pull requests is disclosed:
+AI involvement in commits and pull requests is disclosed. The attribution format is flexible, but the following principles apply:
 
-- An AI always has a **human operator** who appears in the commit and in the pull request
-- The human operator carries responsibility for everything submitted
-- The disclosure form is pinned in the commit conventions:
-  - A `Co-Authored-By` trailer crediting the AI
-  - Followed by a single `AI: <model>` line naming the model used
-- "Assisted-by" lines are retired and never allowed
+- **No attribution at all** = human contribution (acceptable)
+- **AI contribution** must name the **exact LLM model used** — this is mandatory
+- The **human operator** must be identifiable (appears in the commit or pull request)
+- The **speaking name and email** of the AI or human are **optional** — only the model name is required
+
+### Acceptable attribution variants
+
+| Scenario | Author | Co-Author | Model line |
+|----------|--------|-----------|------------|
+| AI as author | AI tool | Human (name + email) | `AI: <model>` or `Assisted-by: <model>` |
+| Human as author | Human | AI tool (name + email) | `AI: <model>` or `Assisted-by: <model>` |
+| Minimal | Human | — | `Assisted-by: <model>` or `Assisted-by: <name>` |
+| Human only | Human | — | (none) |
 
 ## Examples
 
 ### ✅ Good
 
 ```
-commit message
+# Variant 1: AI is author, human is co-author
+Author: Mistral Vibe <vibe@mistral.ai>
+Co-Authored-By: John Doe <john@example.com>
+AI: mistral-large-4-0
+```
 
+```
+# Variant 2: Human is author, AI is co-author
+Author: John Doe <john@example.com>
 Co-Authored-By: Mistral Vibe <vibe@mistral.ai>
 AI: mistral-large-4-0
+```
+
+```
+# Variant 3: Minimal — only model named
+Author: John Doe <john@example.com>
+Assisted-by: mistral-large-4-0
+```
+
+```
+# Variant 4: Assisted-by with name instead of model
+Author: John Doe <john@example.com>
+Assisted-by: Mistral Vibe
+```
+
+```
+# Variant 5: Pure human contribution — no attribution needed
+Author: John Doe <john@example.com>
 ```
 
 ### ❌ Bad
 
 ```
-commit message
-
-Assisted-by: Claude  # retired form
+# AI contribution without model name
+Author: John Doe <john@example.com>
+Co-Authored-By: Mistral Vibe <vibe@mistral.ai>
+# Missing: AI: <model> or Assisted-by: <model>
 ```
 
 ```
-commit message
-AI: gpt-4  # missing Co-Authored-By trailer
+# AI as author without human operator
+Author: Mistral Vibe <vibe@mistral.ai>
+# Missing: human co-author
 ```
 
 ## Enforcement
 
 - **Pipeline**: `.github/workflows/tools/check_ai_attribution.py` checks AI-attribution in commits
+- The check verifies that AI contributions name the model
 - Violations are blocking
 
 ## References

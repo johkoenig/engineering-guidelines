@@ -3,19 +3,22 @@
 
 """Check AI attribution consistency in commits (EG-DEV-40).
 
-DEV-40 form: AI involvement in a commit is disclosed by a Co-Authored-By
-trailer crediting the AI tool, followed by exactly one "AI: <model>" line
-naming the model used. Rules checked:
+DEV-40 form: AI involvement in a commit is disclosed flexibly. The exact
+format is not critical — what matters is that AI contributions name the
+model used. Acceptable variants:
 
+1. No attribution at all = human contribution (acceptable)
+2. AI as Author → human as Co-Authored-By operator
+3. Human as Author → AI as Co-Authored-By (name + email optional)
+4. Model named via "AI: <model>" or "Assisted-by: <model>" or "Assisted-by: <name>"
+5. Speaking name and email are optional — only the model name is required
+
+Rules checked:
 1. AI involvement = the git Author is a known AI tool, or a Co-Authored-By
-   trailer credits a known AI tool, or an "AI: <model>" line is present.
-2. Every commit with AI involvement needs an "AI: <model>" line.
-3. Every commit with AI involvement needs a Co-Authored-By trailer crediting
-   the AI tool — unless the AI tool is the git Author (metadata already
-   credits it).
-4. If the AI tool is the git Author, a human operator must appear as
-   Co-Authored-By.
-5. "Assisted-by" lines are retired and never allowed.
+   trailer credits a known AI tool, or an "AI:"/"Assisted-by:" line is present.
+2. Every commit with AI involvement needs a model name ("AI:" or "Assisted-by:" line).
+3. If the AI tool is the git Author, a human operator must appear as Co-Authored-By.
+4. "Assisted-by" lines are allowed (previously retired).
 
 Usage:
     python3 .github/workflows/tools/check_ai_attribution.py <base-sha> <head-sha>
@@ -124,27 +127,17 @@ def has_any_coauthor(message: str) -> bool:
 
 
 def has_ai_model_line(message: str) -> bool:
-    """Check if message has an 'AI: <model>' line.
+    """Check if message has an 'AI: <model>' or 'Assisted-by: <model>' line.
 
     Args:
         message (str): Full commit message to scan.
 
     Returns:
-        bool: True when an 'AI: <model>' line is present.
+        bool: True when an 'AI:' or 'Assisted-by:' line is present.
     """
-    return bool(re.search(r"^AI:\s*\S+", message, re.MULTILINE | re.IGNORECASE))
-
-
-def has_assisted_by_line(message: str) -> bool:
-    """Check if message has a retired 'Assisted-by: <model>' line.
-
-    Args:
-        message (str): Full commit message to scan.
-
-    Returns:
-        bool: True when a retired 'Assisted-by:' line is present.
-    """
-    return bool(re.search(r"^Assisted-by:\s*\S+", message, re.MULTILINE | re.IGNORECASE))
+    ai_pattern = re.compile(r"^AI:\s*\S+", re.MULTILINE | re.IGNORECASE)
+    assisted_pattern = re.compile(r"^Assisted-by:\s*\S+", re.MULTILINE | re.IGNORECASE)
+    return bool(ai_pattern.search(message) or assisted_pattern.search(message))
 
 
 def is_ancestor(sha: str, head: str) -> bool:
@@ -195,19 +188,14 @@ def main() -> int:
         ai_coauthor = has_ai_coauthor(msg)
         any_coauthor = has_any_coauthor(msg)
         has_model = has_ai_model_line(msg)
-        has_assisted = has_assisted_by_line(msg)
-        ai_involved = author_is_ai or ai_coauthor or has_model or has_assisted
+        ai_involved = author_is_ai or ai_coauthor or has_model
 
-        if has_assisted:
-            print(f"ERROR: 'Assisted-by' line is retired; use Co-Authored-By plus one 'AI: <model>' line (EG-DEV-40): {short_msg}")
-            errors += 1
         if ai_involved:
+            # AI contribution must name the model
             if not has_model:
-                print(f"ERROR: AI involvement without 'AI: <model>' line (EG-DEV-40): {short_msg}")
+                print(f"ERROR: AI involvement without model name ('AI:' or 'Assisted-by:' line) (EG-DEV-40): {short_msg}")
                 errors += 1
-            if not author_is_ai and not ai_coauthor:
-                print(f"ERROR: AI involvement without Co-Authored-By trailer crediting the AI tool (EG-DEV-40): {short_msg}")
-                errors += 1
+            # If AI is the author, a human operator must appear as co-author
             if author_is_ai and not any_coauthor:
                 print(f"ERROR: AI tool as Author without human Co-Authored-By operator (EG-DEV-40): {short_msg}")
                 errors += 1
