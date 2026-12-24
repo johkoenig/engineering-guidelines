@@ -119,7 +119,7 @@ def main() -> int:
     current = rule_metadata.read_current_version(REPO_ROOT)
     rules = [parse_rule(path, current) for path in sorted(RULES_DIR.glob("EG-*.md"))]
     if not rules:
-        print(f"SKIP: no rule files found in {RULES_DIR} — index not generated (EG-COD-54).")
+        print(f"SKIP: no rule files found in {RULES_DIR} — index not generated.")
         return 2
     expected = render(rules)
     if "--check" in sys.argv[1:]:

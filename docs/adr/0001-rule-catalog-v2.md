@@ -34,7 +34,7 @@ configurations. The catalog needed a redesign in which every rule is checkable a
 
 Chosen option: "Clean redesign with positive selection", because incremental evolution would have kept unverifiable rules and duplicated knowledge alive.
 
-The catalog consists of 54 rules in 5 subjects — code (`EG-COD`), docs (`EG-DOC`), dev (`EG-DEV`), sec (`EG-SEC`), law (`EG-LAW`) — one file per rule under
+The catalog consists of 46 rules in 5 subjects — code (`EG-COD`), docs (`EG-DOC`), dev (`EG-DEV`), sec (`EG-SEC`), law (`EG-LAW`) — one file per rule under
 `rules/` with exactly five frontmatter fields (`id`, `title`, `subject`, `enforcement`, `binding`) plus a normative body whose first sentence states the
 rationale. Enforcement is `pipeline` or `review` (`prevention` and `convention` were struck; linter and pre-commit are subsumed into `pipeline`, no git hooks).
 Binding is `MUST` (absolute, a violation blocks) or `SHOULD` (the rule applies in general, defined exceptions are allowed; a violation without an applicable

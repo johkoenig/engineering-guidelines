@@ -69,7 +69,7 @@ def main() -> int:
         return 2
     files = workflow_files()
     if not files:
-        print(f"SKIP: no workflow files found in {WORKFLOWS_DIR} — check did not run (EG-COD-54).")
+        print(f"SKIP: no workflow files found in {WORKFLOWS_DIR} — check did not run.")
         return 2
     errors = 0
     for path in files:

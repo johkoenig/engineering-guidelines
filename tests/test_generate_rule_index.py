@@ -233,7 +233,7 @@ class RepositoryTests(unittest.TestCase):
     def test_repository_index_is_current(self) -> None:
         current = rule_metadata.read_current_version(gen.REPO_ROOT)
         rules = [gen.parse_rule(path, current) for path in sorted(gen.RULES_DIR.glob("EG-*.md"))]
-        self.assertGreaterEqual(len(rules), 50)
+        self.assertGreaterEqual(len(rules), 46)
         self.assertEqual(gen.INDEX.read_text(encoding="utf-8"), gen.render(rules))
 
 

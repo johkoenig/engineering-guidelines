@@ -105,7 +105,7 @@ class AiAttributionTests(unittest.TestCase):
         self.assertIn("not an ancestor", out)
 
     def test_baseline_swallowing_range_fails_honestly(self) -> None:
-        """An empty effective range although base..head is non-empty is an error (EG-COD-54)."""
+        """An empty effective range although base..head is non-empty is an error."""
         with patch.object(check_ai_attribution, "is_ancestor", return_value=True):
             code, out = run_check([], env={"BASELINE_SHA": "baseline-sha"})
         self.assertEqual(2, code)
