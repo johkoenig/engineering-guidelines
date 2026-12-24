@@ -31,18 +31,16 @@ Every fact has exactly one authoritative location per language:
 
 ### ✅ Good
 
-```
+```text
 README.md → links to docs/installation.md for detailed instructions
 docs/installation.md → authoritative source for installation steps
-```
-
+```text
 ### ❌ Bad
 
-```
+```text
 README.md → "Install with: pip install myproject"
 docs/installation.md → "Install with: pip install myproject"  # duplicated!
-```
-
+```text
 ## Enforcement
 
 - **Review**: Human review checks for duplicated documentation

@@ -33,21 +33,18 @@ Only when none of these options fits, new code is written.
 ```python
 # Reuse existing internal utility
 from myproject.utils import format_date
-```
-
+```text
 ```java
 // Reuse framework code
 import org.apache.commons.lang3.StringUtils;
-```
-
+```text
 ### ❌ Bad
 
 ```python
 # Reinventing the wheel
 def format_date(date):
     return date.strftime("%Y-%m-%d")  # why not use existing utility?
-```
-
+```text
 ## Enforcement
 
 - **Review**: Human review checks whether existing code could be reused

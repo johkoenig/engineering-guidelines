@@ -30,18 +30,16 @@ Every layer has tests. Each test is scoped to the responsibility of the unit it 
 
 ### ✅ Good
 
-```
+```text
 Function A tests → test only function A's logic
 function B tests → test only function B's logic
 Integration test → tests the full flow through all layers
-```
-
+```text
 ### ❌ Bad
 
-```
+```text
 Function A tests → also test function B's edge cases (belongs to B's tests)
-```
-
+```text
 ## Enforcement
 
 - **Review**: Human review checks test scoping

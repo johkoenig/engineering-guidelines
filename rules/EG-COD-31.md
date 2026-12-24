@@ -37,30 +37,26 @@ public String getUserName(Long id) {  // specific type
 public Optional<User> findUser(String email) {  // specific, expresses absence
     // ...
 }
-```
-
+```text
 ### ❌ Bad (Java)
 
 ```java
 public Object getUserData(String id) {  // too generic
     // ...
 }
-```
-
+```text
 ### ✅ Good (Python)
 
 ```python
 def get_user(user_id: int) -> User | None:
     # ...
-```
-
+```text
 ### ❌ Bad (Python)
 
 ```python
 def get_user(user_id: int) -> Any:  # too generic
     # ...
-```
-
+```text
 ## Enforcement
 
 - **Pipeline**: Language-specific check runs in CI in the opposite direction of EG-COD-30

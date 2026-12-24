@@ -31,36 +31,33 @@ Deviations from the standard layout require a documented rationale.
 
 ### ✅ Good (Python)
 
-```
+```text
 myproject/
 ├── src/
 │   └── mymodule/
 ├── tests/
 ├── pyproject.toml
 └── README.md
-```
-
+```text
 ### ✅ Good (Java/Maven)
 
-```
+```text
 myproject/
 ├── src/
 │   ├── main/java/
 │   └── test/java/
 ├── pom.xml
 └── README.md
-```
-
+```text
 ### ❌ Bad
 
-```
+```text
 myproject/
 ├── code/
 │   └── stuff/
 ├── my_tests/
 └── config.xml  # wrong build file for the ecosystem
-```
-
+```text
 ## Enforcement
 
 - **Pipeline**: Repository-contract check (`tests/test_repository_contracts.py`)

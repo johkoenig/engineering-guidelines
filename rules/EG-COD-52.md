@@ -32,8 +32,7 @@ Each test focuses on one behavior and asserts it concretely:
 def test_calculate_total():
     result = calculate_total([10.0, 20.0], 0.19)
     assert result == 35.70  # concrete expected value
-```
-
+```text
 ### ❌ Bad
 
 ```python
@@ -41,8 +40,7 @@ def test_calculate_total():
     result = calculate_total([10.0, 20.0], 0.19)
     assert result is not None  # weak — just checks it's not NaN
     # or worse: no assertion at all
-```
-
+```text
 ## Enforcement
 
 - **Review**: Human review checks that tests assert concrete expectations

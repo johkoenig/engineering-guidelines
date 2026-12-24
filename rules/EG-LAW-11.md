@@ -33,23 +33,20 @@ itself are exempt.
 ```python
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
-```
-
+```text
 ### ✅ Good (with blank line)
 
 ```python
 # SPDX-License-Identifier: MIT
 
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
-```
-
+```text
 ### ❌ Bad
 
 ```python
 # Copyright 2026 John Doe  # missing SPDX format
 # Licensed under MIT       # missing SPDX format
-```
-
+```text
 ## Enforcement
 
 - **Pipeline**: `.github/workflows/tools/check_spdx_headers.py` in CI

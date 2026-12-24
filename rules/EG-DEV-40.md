@@ -41,47 +41,41 @@ AI involvement in commits and pull requests is disclosed. The attribution format
 
 ### ✅ Good
 
-```
+```text
 # Human is author, AI is co-author (sufficient — no model line needed)
 Author: John Doe <john@example.com>
 Co-Authored-By: Mistral Vibe <vibe@mistral.ai>
-```
-
-```
+```text
+```text
 # Human is author, AI is co-author with model line
 Author: John Doe <john@example.com>
 Co-Authored-By: Mistral Vibe <vibe@mistral.ai>
 AI: mistral-large-4-0
-```
-
-```
+```text
+```text
 # Minimal — only model named
 Author: John Doe <john@example.com>
 Assisted-by: mistral-large-4-0
-```
-
-```
+```text
+```text
 # Pure human contribution — no attribution needed
 Author: John Doe <john@example.com>
-```
-
+```text
 ### ⚠️ Warning (soft fail — pipeline continues)
 
-```
+```text
 # AI is author WITH human co-author
 Author: Mistral Vibe <vibe@mistral.ai>
 Co-Authored-By: John Doe <john@example.com>
 # Warning: AI as primary author (soft fail)
-```
-
+```text
 ### ❌ Bad (blocking error)
 
-```
+```text
 # AI is author WITHOUT human co-author
 Author: Mistral Vibe <vibe@mistral.ai>
 # Error: no human operator identified
-```
-
+```text
 ## Enforcement
 
 - **Pipeline**: `.github/workflows/tools/check_ai_attribution.py` checks AI-attribution in commits

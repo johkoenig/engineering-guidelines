@@ -48,16 +48,14 @@ def calculate_total(prices: list[float], tax_rate: float) -> float:
     if tax_rate < 0:
         raise ValueError("tax_rate must be non-negative")
     return sum(prices) * (1 + tax_rate)
-```
-
+```text
 ### ❌ Bad (Python)
 
 ```python
 def calculate_total(prices, tax_rate):
     # TODO: add tests
     return sum(prices) * (1 + tax_rate)  # no docstring, no types
-```
-
+```text
 ## Enforcement
 
 - **Pipeline**: `.github/workflows/tools/check_docstrings.py` enforces this with two pinned scanners:

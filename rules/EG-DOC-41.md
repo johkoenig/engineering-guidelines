@@ -34,17 +34,15 @@ The changelog is mandatory and follows [Keep a Changelog](https://keepachangelog
 ## [Unreleased]
 ### Added
 - User registration endpoint ([#42](https://github.com/owner/repo/issues/42))
-```
-
+```text
 ### ❌ Bad
 
-```
+```text
 ## [Unreleased]
 ### Changed
 - Refactored internal API structure  # no link, internal change
 - Fixed typo in variable name         # trivial, should be omitted
-```
-
+```text
 ## Enforcement
 
 - **Pipeline**: `.github/workflows/tools/check_changelog.py` checks format and line count

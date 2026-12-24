@@ -29,17 +29,15 @@ English is always the standard and the default for developer-facing documentatio
 
 ### ✅ Good
 
-```
+```text
 README.md          # English (authoritative)
 README.de.md       # German (supplementary)
-```
-
+```text
 ### ❌ Bad
 
-```
+```text
 README.de.md       # German only, no English version
-```
-
+```text
 ## Enforcement
 
 - **Review**: Human review checks documentation language

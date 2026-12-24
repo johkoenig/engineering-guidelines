@@ -31,8 +31,7 @@ Classic Markdown cannot handle tables properly, so dedicated formats and linters
 |---|---|
 | foo | bar |
 | longer-name | even-longer-value |
-```
-
+```text
 ### ❌ Bad
 
 ```markdown
@@ -40,8 +39,7 @@ Classic Markdown cannot handle tables properly, so dedicated formats and linters
 |---|---|
 | foo | bar |
 | longer-name | even-longer-value |
-```
-
+```text
 ## Enforcement
 
 - **Pipeline**: Pinned tooling runs in CI:
@@ -50,8 +48,7 @@ Classic Markdown cannot handle tables properly, so dedicated formats and linters
 mdformat --wrap 160 --number <files>
 python3 .github/workflows/tools/compact_tables.py <files>
 npx --yes markdownlint-cli2@0.25.0 --config .markdownlint.yaml "**/*.md"
-```
-
+```text
 - Violations are blocking
 
 ## References

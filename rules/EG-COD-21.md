@@ -31,28 +31,25 @@ Wherever possible and technically sensible, pinned versions are used:
 
 ### ✅ Good (Python)
 
-```
+```text
 # requirements.txt — exact pins for application
 requests==2.31.0
 flask==3.0.0
-```
-
-```
+```text
+```text
 # pyproject.toml — range for library
 [project]
 dependencies = [
     "requests>=2.28,<3.0",
 ]
-```
-
+```text
 ### ❌ Bad
 
-```
+```text
 # requirements.txt — no pins
 requests
 flask
-```
-
+```text
 ## Enforcement
 
 - **Pipeline**: `.github/workflows/tools/check_pinned_installs.py` verifies pinning of build tooling

@@ -20,14 +20,13 @@ A uniform commit format makes history machine-readable, the basis for version bu
 
 Commit messages follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/):
 
-```
+```text
 <type>[optional scope]: <description>
 
 [optional body]
 
 [optional footer(s)]
-```
-
+```text
 - **Type**: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, etc.
 - **Scope**: Optional, describes the affected area (mandatory in this repository)
 - **Description**: Short summary in imperative mood
@@ -40,22 +39,20 @@ Repository-specific details — mandatory scope, allowed types, subject and body
 
 ### ✅ Good
 
-```
+```text
 feat(api): add user registration endpoint
 
 fix(auth): resolve token expiration issue
 
 docs(readme): update installation instructions
-```
-
+```text
 ### ❌ Bad
 
-```
+```text
 added new stuff
 fix bug
 WIP
-```
-
+```text
 ## Enforcement
 
 - **Pipeline**: Commit-lint check in CI (configuration pinned in repository)

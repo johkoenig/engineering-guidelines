@@ -29,18 +29,16 @@ Code is organized in clear layers:
 
 ### ✅ Good
 
-```
+```text
 Presentation Layer → Business Logic Layer → Data Access Layer
-```
-
+```text
 Each layer depends only on the layer below it.
 
 ### ❌ Bad
 
-```
+```text
 Layer A ↔ Layer B  (circular dependency)
-```
-
+```text
 Layers that depend on each other bidirectionally.
 
 ## Enforcement

@@ -33,21 +33,18 @@ Names are descriptive and used consistently across the whole software:
 # Descriptive and consistent
 velocity = calculate_velocity(distance, time)
 user_id = get_user_id(username)
-```
-
+```text
 ```java
 // Established domain abbreviation
 double v = calculateVelocity(double distance, double time);
-```
-
+```text
 ### ❌ Bad
 
 ```python
 # Unclear, inconsistent
 d = calculate(x, y)  # what is d? what are x and y?
 uid = get_uid(un)    # inconsistent with user_id elsewhere
-```
-
+```text
 ## Enforcement
 
 - **Review**: Human review checks naming quality and consistency

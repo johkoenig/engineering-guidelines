@@ -32,15 +32,13 @@ Only **synthetic data** is used:
 ```python
 # Synthetic test data
 user = {"name": "Test User", "email": "test@example.com"}
-```
-
+```text
 ### ❌ Bad
 
 ```python
 # Real personal data
 user = {"name": "John Doe", "email": "john.doe@company.com"}
-```
-
+```text
 ## Enforcement
 
 - **Review**: Human review checks for real data

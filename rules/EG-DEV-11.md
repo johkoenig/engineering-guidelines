@@ -33,22 +33,20 @@ Version numbers follow [Semantic Versioning 2.0.0](https://semver.org/):
 
 ### ✅ Good
 
-```
+```text
 1.0.0          # first stable release
 1.1.0          # new feature, backwards compatible
 1.1.1          # bug fix
 2.0.0-dev.0    # development version (never tagged)
 2.0.0-rc.1     # release candidate (never tagged)
-```
-
+```text
 ### ❌ Bad
 
-```
+```text
 v1.0           # missing patch version
 1.0.0-beta     # beta tagged (only release tags allowed)
 2024.01.15     # date-based versioning
-```
-
+```text
 ## Enforcement
 
 - **Pipeline**: Release tagging checked in CI

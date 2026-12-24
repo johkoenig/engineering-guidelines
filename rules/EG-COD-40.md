@@ -35,8 +35,7 @@ try:
 except SpecificException as e:
     logger.error(f"Operation failed: {e}")
     raise  # re-raise after logging
-```
-
+```text
 ### ❌ Bad (Python)
 
 ```python
@@ -44,8 +43,7 @@ try:
     result = risky_operation()
 except Exception:
     pass  # swallowed!
-```
-
+```text
 ### ✅ Good (Java)
 
 ```java
@@ -55,8 +53,7 @@ try {
     logger.error("Operation failed", e);
     throw e;  // re-throw
 }
-```
-
+```text
 ### ❌ Bad (Java)
 
 ```java
@@ -65,8 +62,7 @@ try {
 } catch (Exception e) {
     // empty catch block — swallowed!
 }
-```
-
+```text
 ## Enforcement
 
 - **Pipeline**: Language-specific pattern linting in CI
