@@ -73,13 +73,12 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 
 ## By enforcement
 
-### pipeline (36)
+### pipeline (35)
 
 - [EG-COD-10 — Code is organized in clear layers](EG-COD-10.md)
 - [EG-COD-11 — Projects follow the standard layout of their framework or language](EG-COD-11.md)
 - [EG-COD-20 — Strict typing is enforced](EG-COD-20.md)
 - [EG-COD-22 — Builds are deterministic](EG-COD-22.md)
-- [EG-COD-30 — Input sides accept broad types](EG-COD-30.md)
 - [EG-COD-31 — Return values use distinct types](EG-COD-31.md)
 - [EG-COD-40 — Exceptions are never swallowed](EG-COD-40.md)
 - [EG-COD-51 — Code coverage is at least 80 percent](EG-COD-51.md)
@@ -112,10 +111,11 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - [EG-SEC-31 — Dependency updates are automated](EG-SEC-31.md)
 - [EG-SEC-32 — Known dependency vulnerabilities are handled by state](EG-SEC-32.md)
 
-### review (10)
+### review (11)
 
 - [EG-COD-12 — Names are descriptive and consistent](EG-COD-12.md)
 - [EG-COD-13 — Existing code is reused whenever possible](EG-COD-13.md)
+- [EG-COD-30 — Input sides accept broad types](EG-COD-30.md)
 - [EG-COD-50 — Tests are scoped to their own unit's responsibility](EG-COD-50.md)
 - [EG-COD-52 — Every test asserts a defined expectation](EG-COD-52.md)
 - [EG-DOC-10 — Documentation has exactly one authoritative location](EG-DOC-10.md)
