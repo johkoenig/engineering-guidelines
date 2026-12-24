@@ -30,7 +30,7 @@ All code is strictly typed, as strict as the language and tooling allow:
 
 ### ✅ Good (Python)
 
-```python
+````python
 def calculate_total(prices: list[float], tax_rate: float) -> float:
     return sum(prices) * (1 + tax_rate)
 ```text
@@ -39,10 +39,11 @@ def calculate_total(prices: list[float], tax_rate: float) -> float:
 ```python
 def calculate_total(prices, tax_rate):  # no type hints
     return sum(prices) * (1 + tax_rate)
-```text
+````
+
 ### ✅ Good (Java)
 
-```java
+````java
 public double calculateTotal(List<Double> prices, double taxRate) {
     return prices.stream().mapToDouble(Double::doubleValue).sum() * (1 + taxRate);
 }
@@ -53,7 +54,8 @@ public double calculateTotal(List<Double> prices, double taxRate) {
 public Object calculateTotal(List prices, Object taxRate) {  // raw types, Object return
     // ...
 }
-```text
+````
+
 ## Enforcement
 
 - **Pipeline**: `.github/workflows/tools/check_strict_typing.py` runs `mypy --strict` (pinned in `requirements-ci.txt`)

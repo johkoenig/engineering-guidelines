@@ -28,7 +28,7 @@ Input sides — parameters, constructor arguments, configuration — tend toward
 
 ### ✅ Good (Java)
 
-```java
+````java
 // Accept interface, not concrete implementation
 public void processData(Collection<String> data) {
     // ...
@@ -41,10 +41,11 @@ public void processData(Collection<String> data) {
 public void processData(ArrayList<String> data) {
     // ...
 }
-```text
+````
+
 ### ✅ Good (Python)
 
-```python
+````python
 from typing import Sequence
 
 def process_items(items: Sequence[str]) -> None:
@@ -55,7 +56,8 @@ def process_items(items: Sequence[str]) -> None:
 ```python
 def process_items(items: list[str]) -> None:  # too narrow
     # ...
-```text
+````
+
 ## Enforcement
 
 - **Review**: Human review checks whether broader types could be accepted

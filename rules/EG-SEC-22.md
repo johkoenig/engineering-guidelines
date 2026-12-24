@@ -28,7 +28,7 @@ Workflow permissions are **least privilege**:
 
 ### ✅ Good
 
-```yaml
+````yaml
 permissions:
   contents: read
   pull-requests: write
@@ -43,7 +43,8 @@ permissions:
 # No permissions block — defaults to broad permissions
 - uses: actions/checkout@...
   # missing persist-credentials: false
-```text
+````
+
 ## Enforcement
 
 - **Pipeline**: `.github/workflows/tools/check_workflow_hygiene.py` checks permissions

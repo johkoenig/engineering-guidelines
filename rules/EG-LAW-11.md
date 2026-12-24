@@ -30,7 +30,7 @@ itself are exempt.
 
 ### ✅ Good (Python)
 
-```python
+````python
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 ```text
@@ -40,10 +40,11 @@ itself are exempt.
 # SPDX-License-Identifier: MIT
 
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
-```text
+````
+
 ### ❌ Bad
 
-```python
+````python
 # Copyright 2026 John Doe  # missing SPDX format
 # Licensed under MIT       # missing SPDX format
 ```text
@@ -57,3 +58,4 @@ itself are exempt.
 - Tool: `.github/workflows/tools/check_spdx_headers.py`
 - Related: EG-LAW-10 (Every repository carries a LICENSE file)
 - Related: EG-SEC-12 (Authorship appears only in allowed places)
+````

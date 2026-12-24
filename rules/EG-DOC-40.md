@@ -34,7 +34,8 @@ docs/adr/
 ├── 0001-rule-catalog-v2.md
 ├── 0002-rule-metadata-last-change.md
 └── 0003-eg-yaml-deviations.md
-```text
+```
+
 ## Enforcement
 
 - **Review**: Human review checks that significant decisions are recorded as ADRs

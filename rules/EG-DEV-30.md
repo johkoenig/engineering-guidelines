@@ -31,18 +31,21 @@ Every pull request references the issue or issues it resolves, for example `Clos
 ```text
 Title: feat(api): add user registration endpoint
 Body: Closes #42
-```text
+```
+
 ```text
 Title: fix: correct typo in README
 Body: Trivial fix — typo correction. No issue needed.
 Label: trivial
-```text
+```
+
 ### ❌ Bad
 
 ```text
 Title: feat: new feature
 Body: (no issue reference)
-```text
+```
+
 ## Enforcement
 
 - **Pipeline**: `.github/workflows/tools/check_pr_issue_ref.py` checks pull-request body

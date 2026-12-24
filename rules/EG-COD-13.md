@@ -30,17 +30,18 @@ Only when none of these options fits, new code is written.
 
 ### ✅ Good
 
-```python
+````python
 # Reuse existing internal utility
 from myproject.utils import format_date
 ```text
 ```java
 // Reuse framework code
 import org.apache.commons.lang3.StringUtils;
-```text
+````
+
 ### ❌ Bad
 
-```python
+````python
 # Reinventing the wheel
 def format_date(date):
     return date.strftime("%Y-%m-%d")  # why not use existing utility?
@@ -53,3 +54,4 @@ def format_date(date):
 ## References
 
 - Related: EG-COD-12 (Names are descriptive and consistent)
+````

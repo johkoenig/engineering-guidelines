@@ -31,7 +31,7 @@ Every package, class, method, and field carries a documentation block, and the b
 
 ### ✅ Good (Python)
 
-```python
+````python
 def calculate_total(prices: list[float], tax_rate: float) -> float:
     """Calculate the total price including tax.
 
@@ -55,7 +55,8 @@ def calculate_total(prices: list[float], tax_rate: float) -> float:
 def calculate_total(prices, tax_rate):
     # TODO: add tests
     return sum(prices) * (1 + tax_rate)  # no docstring, no types
-```text
+````
+
 ## Enforcement
 
 - **Pipeline**: `.github/workflows/tools/check_docstrings.py` enforces this with two pinned scanners:

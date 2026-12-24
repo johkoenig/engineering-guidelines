@@ -29,7 +29,7 @@ Exceptions are never swallowed:
 
 ### ✅ Good (Python)
 
-```python
+````python
 try:
     result = risky_operation()
 except SpecificException as e:
@@ -43,10 +43,11 @@ try:
     result = risky_operation()
 except Exception:
     pass  # swallowed!
-```text
+````
+
 ### ✅ Good (Java)
 
-```java
+````java
 try {
     result = riskyOperation();
 } catch (SpecificException e) {
@@ -62,7 +63,8 @@ try {
 } catch (Exception e) {
     // empty catch block — swallowed!
 }
-```text
+````
+
 ## Enforcement
 
 - **Pipeline**: Language-specific pattern linting in CI

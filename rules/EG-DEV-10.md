@@ -26,7 +26,8 @@ Commit messages follow [Conventional Commits 1.0.0](https://www.conventionalcomm
 [optional body]
 
 [optional footer(s)]
-```text
+```
+
 - **Type**: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, etc.
 - **Scope**: Optional, describes the affected area (mandatory in this repository)
 - **Description**: Short summary in imperative mood
@@ -45,14 +46,16 @@ feat(api): add user registration endpoint
 fix(auth): resolve token expiration issue
 
 docs(readme): update installation instructions
-```text
+```
+
 ### ❌ Bad
 
 ```text
 added new stuff
 fix bug
 WIP
-```text
+```
+
 ## Enforcement
 
 - **Pipeline**: Commit-lint check in CI (configuration pinned in repository)

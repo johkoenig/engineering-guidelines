@@ -29,7 +29,7 @@ Only **synthetic data** is used:
 
 ### ✅ Good
 
-```python
+````python
 # Synthetic test data
 user = {"name": "Test User", "email": "test@example.com"}
 ```text
@@ -38,7 +38,8 @@ user = {"name": "Test User", "email": "test@example.com"}
 ```python
 # Real personal data
 user = {"name": "John Doe", "email": "john.doe@company.com"}
-```text
+````
+
 ## Enforcement
 
 - **Review**: Human review checks for real data

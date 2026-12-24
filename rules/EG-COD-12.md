@@ -29,7 +29,7 @@ Names are descriptive and used consistently across the whole software:
 
 ### ✅ Good
 
-```python
+````python
 # Descriptive and consistent
 velocity = calculate_velocity(distance, time)
 user_id = get_user_id(username)
@@ -37,10 +37,11 @@ user_id = get_user_id(username)
 ```java
 // Established domain abbreviation
 double v = calculateVelocity(double distance, double time);
-```text
+````
+
 ### ❌ Bad
 
-```python
+````python
 # Unclear, inconsistent
 d = calculate(x, y)  # what is d? what are x and y?
 uid = get_uid(un)    # inconsistent with user_id elsewhere
@@ -53,3 +54,4 @@ uid = get_uid(un)    # inconsistent with user_id elsewhere
 ## References
 
 - Related: EG-COD-60 (Code is fully documented at every level)
+````

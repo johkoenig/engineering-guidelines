@@ -35,13 +35,15 @@ Issue labels: bug, area/api
 Issue labels: feature, area/ui
 PR labels: bug
 Dependabot PR labels: dependencies
-```text
+```
+
 ### ❌ Bad
 
 ```text
 Issue labels: (none)
 Issue labels: bug, feature  # exactly one type allowed
-```text
+```
+
 ## Enforcement
 
 - **Pipeline**: Issue metadata checked in CI via triage workflow

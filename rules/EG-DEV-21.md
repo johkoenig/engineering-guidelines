@@ -34,14 +34,16 @@ feature/user-authentication
 fix/null-pointer-exception
 docs/update-readme
 chore/update-dependencies
-```text
+```
+
 ### ❌ Bad
 
 ```text
 feat/new-feature        # should be "feature/"
 bugfix/login-issue      # should be "fix/"
 Feature/uppercase       # must be lowercase
-```text
+```
+
 ## Enforcement
 
 - **Pipeline**: `.github/workflows/tools/check_branch_name.py` checks branch names

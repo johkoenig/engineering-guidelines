@@ -30,18 +30,22 @@ The changelog is mandatory and follows [Keep a Changelog](https://keepachangelog
 
 ### ✅ Good
 
-```markdown
+````markdown
 ## [Unreleased]
 ### Added
 - User registration endpoint ([#42](https://github.com/owner/repo/issues/42))
 ```text
 ### ❌ Bad
 
-```text
+````
+
 ## [Unreleased]
+
 ### Changed
-- Refactored internal API structure  # no link, internal change
-- Fixed typo in variable name         # trivial, should be omitted
+
+- Refactored internal API structure # no link, internal change
+- Fixed typo in variable name # trivial, should be omitted
+
 ```text
 ## Enforcement
 
@@ -52,3 +56,4 @@ The changelog is mandatory and follows [Keep a Changelog](https://keepachangelog
 
 - External: [Keep a Changelog](https://keepachangelog.com/)
 - Tool: `.github/workflows/tools/check_changelog.py`
+```

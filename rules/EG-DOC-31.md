@@ -26,7 +26,7 @@ Classic Markdown cannot handle tables properly, so dedicated formats and linters
 
 ### ✅ Good
 
-```markdown
+````markdown
 | Name | Value |
 |---|---|
 | foo | bar |
@@ -39,12 +39,13 @@ Classic Markdown cannot handle tables properly, so dedicated formats and linters
 |---|---|
 | foo | bar |
 | longer-name | even-longer-value |
-```text
+````
+
 ## Enforcement
 
 - **Pipeline**: Pinned tooling runs in CI:
 
-```bash
+````bash
 mdformat --wrap 160 --number <files>
 python3 .github/workflows/tools/compact_tables.py <files>
 npx --yes markdownlint-cli2@0.25.0 --config .markdownlint.yaml "**/*.md"
@@ -55,3 +56,4 @@ npx --yes markdownlint-cli2@0.25.0 --config .markdownlint.yaml "**/*.md"
 
 - Related: EG-DOC-30 (Markdown documents are formatted and uniform)
 - Tool: `.github/workflows/tools/compact_tables.py`
+````
