@@ -3,7 +3,7 @@
 """Verify that changed rule files carry the current version marker (ADR-0002).
 
 Every change to a rules/EG-*.md file must set its last-change marker to the
-current version from .guidelines-version (the full dev version during
+current version from .eg.yaml (the full dev version during
 development, the release version at release). The check compares base and head
 of a pull request and fails when a changed rule file carries any other marker.
 

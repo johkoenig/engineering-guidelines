@@ -45,7 +45,7 @@ Indexes are generated views (`rules/index.md`) that contain only links and title
 
 - Good, because every rule is now machine-checkable or consciously human-reviewed, and the catalog is small enough to be read and followed.
 - Good, because rule details live in pinned configs (for example `.markdownlint.yaml`, `commitlint.config.mjs`) instead of being duplicated in prose.
-- Bad, because the redesign is a breaking change: previous deep links and rule IDs are gone; consumers pin via `.guidelines-version`.
+- Bad, because the redesign is a breaking change: previous deep links and rule IDs are gone; consumers pin a catalog version.
 - Bad, because a pipeline rule without an implemented CI gate is a claim until the gate exists; the remaining gates are tracked in issue
   [#115](https://github.com/johkoenig/engineering-guidelines/issues/115).
 

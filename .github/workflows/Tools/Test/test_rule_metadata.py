@@ -43,21 +43,28 @@ class ParseAndKeyTests(unittest.TestCase):
 
 
 class CurrentVersionTests(unittest.TestCase):
-    """Reading the current version from .guidelines-version."""
+    """Reading the current version from .eg.yaml."""
 
     def test_read_from_working_tree(self) -> None:
-        """The working-tree file is read and normalized."""
-        with mock.patch.object(Path, "read_text", return_value="v2.0.0-dev.0\n"):
+        """The working-tree YAML is read and normalized."""
+        with mock.patch.object(Path, "read_text", return_value="guidelines_version: v2.0.0-dev.0\n"):
             self.assertEqual("2.0.0-dev.0", rule_metadata.read_current_version(Path("/repo")))
 
     def test_read_at_revision(self) -> None:
-        """At a revision the file is read via git show."""
+        """At a revision the .eg.yaml file is read via git show."""
         with mock.patch.object(subprocess, "run") as run:
-            run.return_value = mock.Mock(returncode=0, stdout="v2.0.0-dev.0\n", stderr="")
+            run.return_value = mock.Mock(returncode=0, stdout="guidelines_version: v2.0.0-dev.0\n", stderr="")
             self.assertEqual("2.0.0-dev.0", rule_metadata.read_current_version(Path("/repo"), rev="HEAD"))
+            self.assertIn(":.eg.yaml", run.call_args.args[0][2])
             run.return_value = mock.Mock(returncode=128, stdout="", stderr="missing")
             with self.assertRaises(RuntimeError):
                 rule_metadata.read_current_version(Path("/repo"), rev="HEAD")
+
+    def test_missing_version_field_fails(self) -> None:
+        """A configuration without a string version is rejected."""
+        with mock.patch.object(Path, "read_text", return_value="deviations: []\n"):
+            with self.assertRaises(RuntimeError):
+                rule_metadata.read_current_version(Path("/repo"))
 
 
 class MarkerErrorTests(unittest.TestCase):

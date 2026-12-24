@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 """Stamp prerelease last-change markers to the release version (ADR-0002).
 
-When the release commit is prepared, .guidelines-version already carries the
+When the release commit is prepared, .eg.yaml already carries the
 suffix-less release version. Every rule whose last-change marker is a
 prerelease (dev, alpha, rc) is stamped with that release version — without a
 semver comparison, even when the release version sorts higher than the dev
@@ -90,7 +90,7 @@ def main() -> int:
         print(f"ERROR: {error}")
         return 2
     if prerelease is not None:
-        print(f"ERROR: current version {current!r} is not a release version; finalize .guidelines-version first (ADR-0002).")
+        print(f"ERROR: current version {current!r} is not a release version; finalize .eg.yaml first (ADR-0002).")
         return 2
     try:
         stamped = stamp_rules(REPO_ROOT, current)

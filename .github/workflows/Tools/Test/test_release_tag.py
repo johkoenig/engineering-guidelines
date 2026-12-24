@@ -221,8 +221,9 @@ class FakeGitHub:
         if endpoint.startswith(f"{prefix}/contents/"):
             path = endpoint.split("/contents/", 1)[1].split("?", 1)[0]
             ref = endpoint.split("?ref=", 1)[1]
-            if path == ".guidelines-version":
-                content = self.previous_tag if ref == PREVIOUS_COMMIT else self.current_tag
+            if path == ".eg.yaml":
+                tag = self.previous_tag if ref == PREVIOUS_COMMIT else self.current_tag
+                content = f"guidelines_version: {tag}\n"
             elif path == "CHANGELOG.md":
                 content = self.changelog
             else:
@@ -380,6 +381,17 @@ class MetadataTests(unittest.TestCase):
                 with self.assertRaises(release_tag.ReleaseError):
                     release_tag.validate_metadata(**(valid | {key: value}))
 
+    def test_eg_version_parser_and_previous_version_fallback(self) -> None:
+        """The YAML parser and first-migration changelog fallback agree on versions."""
+        self.assertEqual("1.2.3", release_tag.parse_eg_version("guidelines_version: v1.2.3\n"))
+        with self.assertRaises(release_tag.ReleaseError):
+            release_tag.parse_eg_version("deviations: []\n")
+        with (
+            patch.object(release_tag, "read_repository_file_or_none", return_value=None),
+            patch.object(release_tag, "read_repository_file", return_value=make_changelog("1.3.0")),
+        ):
+            self.assertEqual("1.3.0", release_tag.read_previous_version(REPOSITORY, PREVIOUS_COMMIT))
+
     def test_release_notes_are_extracted_without_following_sections(self) -> None:
         """Notes stop at the next version heading or link definition."""
         self.assertEqual(NOTES, release_tag.extract_release_notes(make_changelog(), "1.2.3"))
@@ -455,7 +467,7 @@ class ApiTests(unittest.TestCase):
     def test_repository_file_decoding_and_validation(self) -> None:
         """Repository files are exact-commit, size-bounded base64 UTF-8 inputs."""
         with patch.object(release_tag, "api_json", return_value=content_response("v1.2.3\n")):
-            self.assertEqual("v1.2.3\n", release_tag.read_repository_file(REPOSITORY, ".guidelines-version", COMMIT))
+            self.assertEqual("v1.2.3\n", release_tag.read_repository_file(REPOSITORY, ".eg.yaml", COMMIT))
         invalid_responses: tuple[dict[str, object], ...] = (
             {},
             {"encoding": "base64", "content": "A" * (release_tag.MAX_CONTENT_CHARS + 1)},
@@ -978,7 +990,7 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
         """Main pushes and explicit recovery are supported; pull requests are not."""
         self.assertIn("  push:\n    branches:\n      - main", self.workflow)
         self.assertIn("workflow_dispatch:", self.workflow)
-        self.assertIn("      - .guidelines-version", self.workflow)
+        self.assertIn("      - .eg.yaml", self.workflow)
         self.assertIn("      - CHANGELOG.md", self.workflow)
         self.assertNotIn("\n  pull_request:", self.workflow)
 

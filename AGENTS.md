@@ -5,7 +5,7 @@
 # AGENTS.md — working rules for this repository
 
 > Language: English only — developer-facing documents are never translated. This repository is the golden master; its rules apply to itself (dogfooding), pinned
-> via [`.guidelines-version`](.guidelines-version). How we work — identical for humans and AI agents: [CONTRIBUTING.md](CONTRIBUTING.md).
+> via [`.eg.yaml`](.eg.yaml). How we work — identical for humans and AI agents: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Non-negotiables
 

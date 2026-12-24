@@ -13,6 +13,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
+- Consumer configuration `.eg.yaml` for explicit, owned, and expiring rule deviations, defined by ADR-0003, the structure document `docs/eg-conf-structure.md`,
+  and the JSON Schema `eg.schema.json`, with CI validation via the new `eg-config` gate ([#143](https://github.com/johkoenig/engineering-guidelines/issues/143))
+
 ### Changed
 
 - Complete Redesign (V2): the rule catalog now lives in five subjects (code, docs, dev, sec, law); the development-version flow is adopted in EG-DEV-11.
@@ -21,6 +24,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Deprecated
 
 ### Removed
+
+- Completed the v1→v2 migration: `.eg.yaml` `guidelines_version` is now the sole version source; the legacy version file and compatibility references were
+  removed ([#143](https://github.com/johkoenig/engineering-guidelines/issues/143))
 
 ### Fixed
 

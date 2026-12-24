@@ -160,7 +160,7 @@ class MainTests(unittest.TestCase):
         return code, buffer.getvalue()
 
     def test_dev_version_refused(self) -> None:
-        (self.root / ".guidelines-version").write_text("v2.0.0-dev.0\n", encoding="utf-8")
+        (self.root / ".eg.yaml").write_text("guidelines_version: 2.0.0-dev.0\n", encoding="utf-8")
         code, out = self.run_main()
         self.assertEqual(code, 2)
         self.assertIn("not a release version", out)
@@ -171,7 +171,7 @@ class MainTests(unittest.TestCase):
         self.assertIn("ERROR", out)
 
     def test_release_version_stamps(self) -> None:
-        (self.root / ".guidelines-version").write_text("v2.0.0\n", encoding="utf-8")
+        (self.root / ".eg.yaml").write_text("guidelines_version: 2.0.0\n", encoding="utf-8")
         (self.root / "rules" / "EG-COD-10.md").write_text(rule_text("EG-COD-10", "2.0.0-dev.0"), encoding="utf-8")
         code, out = self.run_main()
         self.assertEqual(code, 0)
@@ -179,7 +179,7 @@ class MainTests(unittest.TestCase):
         self.assertIn("last-change: 2.0.0\n", (self.root / "rules" / "EG-COD-10.md").read_text(encoding="utf-8"))
 
     def test_nothing_to_stamp(self) -> None:
-        (self.root / ".guidelines-version").write_text("v2.0.0\n", encoding="utf-8")
+        (self.root / ".eg.yaml").write_text("guidelines_version: 2.0.0\n", encoding="utf-8")
         (self.root / "rules" / "EG-COD-10.md").write_text(rule_text("EG-COD-10", "1.3.0"), encoding="utf-8")
         code, out = self.run_main()
         self.assertEqual(code, 0)

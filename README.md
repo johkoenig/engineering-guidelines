@@ -5,7 +5,7 @@
 # Engineering guidelines 💻
 
 The golden master for how I build software: a small, checkable rule catalog that applies across all my repositories — written so that humans *and* AI agents can
-work with them. This repository applies its own rules to itself (dogfooding), pinned via [`.guidelines-version`](.guidelines-version).
+work with them. This repository applies its own rules to itself (dogfooding), pinned via [`.eg.yaml`](.eg.yaml).
 
 ## 🧭 Quick tour
 
@@ -32,7 +32,9 @@ All rules with their titles and enforcement: [rules/index.md](rules/index.md).
 
 ## 🚀 Use it in your repository
 
-1. Pin the version you apply via [`.guidelines-version`](.guidelines-version).
+1. Pin the version you apply and record intentional rule deviations in [`.eg.yaml`](.eg.yaml) — its structure is defined by
+   [ADR-0003](docs/adr/0003-eg-yaml-deviations.md), [docs/eg-conf-structure.md](docs/eg-conf-structure.md), and the JSON Schema
+   [eg.schema.json](eg.schema.json); CI validates it with the `eg-config` gate.
 2. Start new projects from this template repository ("Use this template"): the `template/` directory carries the file blueprint and the EG gates.
 3. Check your repository against the rules: pipeline rules are enforced by the EG pipeline, review rules by human review.
 4. After pulling a newer version, re-check the rules whose `last-change` marker is semver-newer than your pinned version — the index view

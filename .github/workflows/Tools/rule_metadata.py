@@ -3,17 +3,19 @@
 """Shared rule-metadata helpers (ADR-0002): last-change version markers.
 
 A rule's `last-change` frontmatter field carries the version in which the rule
-was last changed: the full current version from `.guidelines-version` during
-development (for example `2.1.0-dev.0`) and the plain release version after
-stamping (for example `2.1.0`). Markers are compared with semver precedence.
+was last changed: the full current version from `.eg.yaml` during development
+(for example `2.1.0-dev.0`) and the plain release version after stamping (for
+example `2.1.0`). Markers are compared with semver precedence.
 """
 
 import re
 import subprocess
 from pathlib import Path
 
+import yaml
+
 MARKER_PATTERN = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$")
-VERSION_FILE = ".guidelines-version"
+CONFIG_FILE = ".eg.yaml"
 
 
 def normalize_version(text: str) -> str:
@@ -65,32 +67,56 @@ def version_key(marker: str) -> tuple[int, int, int, int, str]:
     return major, minor, patch, 0 if prerelease else 1, prerelease or ""
 
 
+def _version_from_config(text: str) -> str:
+    """Extract and normalize ``guidelines_version`` from .eg.yaml content.
+
+    Args:
+        text (str): Raw YAML content of .eg.yaml.
+
+    Returns:
+        str: The normalized current version string.
+
+    Raises:
+        RuntimeError: When the YAML or the required version field is invalid.
+    """
+    try:
+        config = yaml.safe_load(text)
+    except yaml.YAMLError as error:
+        raise RuntimeError(f"cannot parse {CONFIG_FILE}: {error}") from error
+    if not isinstance(config, dict):
+        raise RuntimeError(f"{CONFIG_FILE} root must be a mapping")
+    version = config.get("guidelines_version")
+    if not isinstance(version, str):
+        raise RuntimeError(f"{CONFIG_FILE} must contain a string guidelines_version")
+    return normalize_version(version)
+
+
 def read_current_version(root: Path, rev: str | None = None) -> str:
-    """Read the normalized current version from .guidelines-version.
+    """Read the normalized current version from .eg.yaml.
 
     With rev, the file is read at that git revision; without, from the working
     tree.
 
     Args:
-        root (Path): Repository root directory containing the .guidelines-version file.
+        root (Path): Repository root directory containing the .eg.yaml file.
         rev (str | None): Git revision to read the file at, or None to read the working tree.
 
     Returns:
         str: The normalized current version string.
 
     Raises:
-        RuntimeError: When the file cannot be read at the given revision.
+        RuntimeError: When the file cannot be read or parsed at the given revision.
     """
     if rev is None:
-        text = (root / VERSION_FILE).read_text(encoding="utf-8")
+        text = (root / CONFIG_FILE).read_text(encoding="utf-8")
     else:
         result = subprocess.run(
-            ["git", "show", f"{rev}:{VERSION_FILE}"], capture_output=True, text=True, cwd=root
+            ["git", "show", f"{rev}:{CONFIG_FILE}"], capture_output=True, text=True, cwd=root
         )
         if result.returncode != 0:
-            raise RuntimeError(f"cannot read {VERSION_FILE} at {rev}: {result.stderr.strip()}")
+            raise RuntimeError(f"cannot read {CONFIG_FILE} at {rev}: {result.stderr.strip()}")
         text = result.stdout
-    return normalize_version(text)
+    return _version_from_config(text)
 
 
 def marker_errors(marker: str, current: str) -> list[str]:
@@ -103,7 +129,7 @@ def marker_errors(marker: str, current: str) -> list[str]:
 
     Args:
         marker (str): Last-change marker found in the rule file.
-        current (str): Current version read from .guidelines-version.
+        current (str): Current version read from .eg.yaml.
 
     Returns:
         list[str]: Validation error messages, empty when the marker is valid.

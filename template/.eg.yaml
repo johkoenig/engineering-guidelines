@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
+# Template: copy into your repository root and adjust (ADR-0003).
+# Structure: docs/eg-conf-structure.md in johkoenig/engineering-guidelines;
+# JSON Schema: eg.schema.json in the same repository.
+# Dates must be quoted ISO 8601 calendar dates (YYYY-MM-DD).
+guidelines_version: 0.0.0-dev.0
+guidelines_repository: https://github.com/example-owner/engineering-guidelines
+schema_version: 1
+deviations: []
+# Example deviations (synthetic; replace or remove):
+# deviations:
+#   - rule: EG-DEV-20
+#     status: temporary
+#     reason: Synthetic example for a temporary repository-wide exception
+#     owner: example-owner
+#     approved_at: "2099-01-01"
+#     review_by: "2099-01-02"
+#     issue: "#0"
+#   - rule: EG-DOC-11
+#     status: standing
+#     paths:
+#       - "**.md"
+#     reason: Synthetic example for a documentation-language exception
+#     owner: example-owner
+#     approved_at: "2099-01-01"
+#     review_by: "2099-01-02"
