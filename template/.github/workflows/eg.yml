@@ -136,8 +136,18 @@ jobs:
         run: python3 .github/workflows/tools/check_authors.py
       - name: Check authorship places (SEC-12)
         run: python3 .github/workflows/tools/check_authorship.py
+      # AI attribution in commits: Co-Authored-By trailer plus AI: <model> line (EG-DEV-40).
+      - name: Check AI attribution (DEV-40)
+        if: github.event_name == 'pull_request'
+        run: python3 .github/workflows/tools/check_ai_attribution.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+      # Changelog structure and ticket references (EG-DOC-41).
+      - name: Check changelog (DOC-41)
+        run: python3 .github/workflows/tools/check_changelog.py
       - name: Install pinned CI toolchain
         run: pip install -r requirements-ci.txt
+      # Consumer .eg.yaml against the JSON Schema and semantic rules (ADR-0003).
+      - name: Check EG config (ADR-0003)
+        run: python3 .github/workflows/tools/check_eg_config.py
       - name: Check strict typing (COD-20)
         run: python3 .github/workflows/tools/check_strict_typing.py
       - name: Check code documentation (COD-60)

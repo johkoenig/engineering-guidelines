@@ -1,12 +1,13 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Sync tests between the template tools and the root tools (EG-COD-11).
+"""Sync tests between the template and the root repository (EG-COD-11, ADR-0003).
 
 The pipeline tools are duplicated: template/.github/workflows/tools distributes
 the generic modules to consumer repositories, while .github/workflows/tools
 holds the root repository's full set, including repo-specific modules. Modules
-present in both trees must stay identical; the sync test enforces that.
+present in both trees must stay identical; the sync test enforces that. The
+consumer configuration JSON Schema eg.schema.json is duplicated as well.
 """
 
 import unittest
@@ -38,6 +39,17 @@ class TemplateSyncTests(unittest.TestCase):
                     root_file.read_text(encoding="utf-8"),
                     f"template and root copies differ: {template_file.name}",
                 )
+
+
+    def test_schema_is_identical(self) -> None:
+        """The consumer configuration JSON Schema matches in template and root (ADR-0003)."""
+        template_schema = REPOSITORY_ROOT / "template" / "eg.schema.json"
+        root_schema = REPOSITORY_ROOT / "eg.schema.json"
+        self.assertEqual(
+            root_schema.read_text(encoding="utf-8"),
+            template_schema.read_text(encoding="utf-8"),
+            "template and root eg.schema.json differ",
+        )
 
 
 if __name__ == "__main__":

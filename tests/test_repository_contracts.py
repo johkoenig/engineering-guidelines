@@ -153,6 +153,9 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("python3 .github/workflows/tools/check_authorship.py", template_ci)
         self.assertIn("python3 .github/workflows/tools/check_strict_typing.py", template_ci)
         self.assertIn("python3 .github/workflows/tools/check_docstrings.py", template_ci)
+        self.assertIn("python3 .github/workflows/tools/check_changelog.py", template_ci)
+        self.assertIn("python3 .github/workflows/tools/check_ai_attribution.py", template_ci)
+        self.assertIn("python3 .github/workflows/tools/check_eg_config.py", template_ci)
 
     def test_every_tool_module_has_tests(self) -> None:
         """Every tool module in .github/workflows/tools has a matching tests/test_* module (EG-COD-11, #130)."""
