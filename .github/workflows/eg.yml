@@ -81,7 +81,7 @@ jobs:
       - name: Install pinned CI toolchain
         run: pip install -r requirements-ci.txt
       - name: Tool contract tests
-        run: python3 -m unittest discover -s .github/workflows/Tools/Test -t .github/workflows/Tools -p 'test_*.py'
+        run: python3 -m unittest discover -s .github/workflows/tools/Test -t .github/workflows/tools -p 'test_*.py'
 
   markdownlint:
     name: "DOC-30: markdown files are lint-clean"
@@ -117,7 +117,7 @@ jobs:
         run: |
           FILES=$(git ls-files '*.md' | grep -v -e '/.github/' -e '^.github/' -e 'SKILL.md' -e '^rules/index.md$')
           mdformat --wrap 160 --number $FILES
-          python3 .github/workflows/Tools/compact_tables.py $FILES
+          python3 .github/workflows/tools/compact_tables.py $FILES
           git diff --exit-code
 
   spdx-headers:
@@ -132,7 +132,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: SPDX headers
-        run: python3 .github/workflows/Tools/check_spdx_headers.py
+        run: python3 .github/workflows/tools/check_spdx_headers.py
 
   branch-name:
     name: "DEV-21: branch names are valid"
@@ -147,7 +147,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Branch name check (DEV-21)
-        run: python3 .github/workflows/Tools/check_branch_name.py "${{ github.head_ref }}"
+        run: python3 .github/workflows/tools/check_branch_name.py "${{ github.head_ref }}"
 
   ai-attribution:
     name: "DEV-40: AI contributions are attributed"
@@ -169,7 +169,7 @@ jobs:
           # full. Remove the baseline once legacy history is gone.
           BASELINE_SHA: 0d85eae1db5c2f4ee1ccccba176551414e666e99
         run: |
-          python3 .github/workflows/Tools/check_ai_attribution.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+          python3 .github/workflows/tools/check_ai_attribution.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
 
   pr-metadata:
     name: "DEV-31: PR type and label are set"
@@ -184,7 +184,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: PR metadata check (DEV-31)
-        run: python3 .github/workflows/Tools/check_issue_metadata.py
+        run: python3 .github/workflows/tools/check_issue_metadata.py
 
   pr-issue-ref:
     name: "DEV-30: pull requests reference issues"
@@ -199,7 +199,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: PR issue reference check (DEV-30)
-        run: python3 .github/workflows/Tools/check_pr_issue_ref.py
+        run: python3 .github/workflows/tools/check_pr_issue_ref.py
 
   doc-links:
     name: "DOC-32: documentation links are valid"
@@ -213,7 +213,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Documentation link check (DOC-32)
-        run: python3 .github/workflows/Tools/check_doc_links.py
+        run: python3 .github/workflows/tools/check_doc_links.py
 
   pinned-installs:
     name: "COD-22: CI installs are hard-pinned"
@@ -227,7 +227,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Pinning check (COD-22)
-        run: python3 .github/workflows/Tools/check_pinned_installs.py
+        run: python3 .github/workflows/tools/check_pinned_installs.py
 
   third-party-licenses:
     name: "LAW-21: third-party licenses are complete"
@@ -241,7 +241,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Third-party license completeness check (LAW-21)
-        run: python3 .github/workflows/Tools/check_third_party_licenses.py
+        run: python3 .github/workflows/tools/check_third_party_licenses.py
 
   dependency-audit:
     name: "SEC-32: known vulnerabilities are handled by state"
@@ -257,7 +257,7 @@ jobs:
       - name: Install pinned CI toolchain
         run: pip install -r requirements-ci.txt
       - name: Dependency vulnerability audit (SEC-32)
-        run: python3 .github/workflows/Tools/check_dependency_audit.py
+        run: python3 .github/workflows/tools/check_dependency_audit.py
 
   secrets-scan:
     name: "SEC-10: no secrets are stored in the repository"
@@ -271,7 +271,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Secrets scan (SEC-10)
-        run: python3 .github/workflows/Tools/check_secrets.py
+        run: python3 .github/workflows/tools/check_secrets.py
 
   authors:
     name: "LAW-20: AUTHORS.md names every contributor"
@@ -286,7 +286,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Authors-vs-git-history check (LAW-20)
-        run: python3 .github/workflows/Tools/check_authors.py
+        run: python3 .github/workflows/tools/check_authors.py
 
   authorship-scan:
     name: "SEC-12: authorship appears only in allowed places"
@@ -301,7 +301,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Authorship scan (SEC-12)
-        run: python3 .github/workflows/Tools/check_authorship.py
+        run: python3 .github/workflows/tools/check_authorship.py
 
   strict-typing:
     name: "COD-20: strict typing is enforced"
@@ -317,9 +317,9 @@ jobs:
       - name: Install pinned CI toolchain
         run: pip install -r requirements-ci.txt
       - name: Strict typing over root tools (COD-20)
-        run: python3 .github/workflows/Tools/check_strict_typing.py
+        run: python3 .github/workflows/tools/check_strict_typing.py
       - name: Strict typing over template tools (COD-20)
-        run: python3 template/.github/workflows/Tools/check_strict_typing.py
+        run: python3 template/.github/workflows/tools/check_strict_typing.py
 
   docstrings:
     name: "COD-60: code is fully documented at every level"
@@ -335,9 +335,9 @@ jobs:
       - name: Install pinned CI toolchain
         run: pip install -r requirements-ci.txt
       - name: Code documentation over root tools (COD-60)
-        run: python3 .github/workflows/Tools/check_docstrings.py
+        run: python3 .github/workflows/tools/check_docstrings.py
       - name: Code documentation over template tools (COD-60)
-        run: python3 template/.github/workflows/Tools/check_docstrings.py
+        run: python3 template/.github/workflows/tools/check_docstrings.py
 
   commit-messages:
     name: "DEV-10: commit messages are conventional"
@@ -373,7 +373,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Workflow permission hygiene (SEC-22)
-        run: python3 .github/workflows/Tools/check_workflow_hygiene.py --check permissions
+        run: python3 .github/workflows/tools/check_workflow_hygiene.py --check permissions
 
   changelog:
     name: "DOC-41: changelog follows Keep a Changelog"
@@ -387,7 +387,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Changelog structure (DOC-41)
-        run: python3 .github/workflows/Tools/check_changelog.py
+        run: python3 .github/workflows/tools/check_changelog.py
 
   coverage:
     name: "COD-51: tool coverage meets floor"
@@ -403,8 +403,8 @@ jobs:
       - name: Tool coverage floor 80 percent (COD-51)
         run: |
           pip install -r requirements-ci.txt
-          coverage run --source=. -m unittest discover -s .github/workflows/Tools/Test -t .github/workflows/Tools -p 'test_*.py'
-          coverage report --include='.github/workflows/Tools/*.py' --omit='.github/workflows/Tools/Test/*.py' --fail-under=80
+          coverage run --source=. -m unittest discover -s .github/workflows/tools/Test -t .github/workflows/tools -p 'test_*.py'
+          coverage report --include='.github/workflows/tools/*.py' --omit='.github/workflows/tools/Test/*.py' --fail-under=80
 
   action-pins:
     name: "SEC-21: actions are pinned to commit SHAs"
@@ -418,7 +418,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Action pinning (SEC-21)
-        run: python3 .github/workflows/Tools/check_action_pins.py
+        run: python3 .github/workflows/tools/check_action_pins.py
 
   rule-index:
     name: "DOC-10: rule index is generated and current"
@@ -434,7 +434,7 @@ jobs:
       - name: Install pinned CI toolchain
         run: pip install -r requirements-ci.txt
       - name: Rule index freshness (DOC-10)
-        run: python3 .github/workflows/Tools/generate_rule_index.py --check
+        run: python3 .github/workflows/tools/generate_rule_index.py --check
 
   rule-last-change:
     name: "rule changes bump their last-change version marker"
@@ -452,7 +452,7 @@ jobs:
       - name: Install pinned CI toolchain
         run: pip install -r requirements-ci.txt
       - name: Last-change bump check (ADR-0002)
-        run: python3 .github/workflows/Tools/check_rule_last_change.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+        run: python3 .github/workflows/tools/check_rule_last_change.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
 
   eg-config:
     name: ".eg.yaml configuration and deviations are valid"
@@ -468,4 +468,4 @@ jobs:
       - name: Install pinned CI toolchain
         run: pip install -r requirements-ci.txt
       - name: EG config check (ADR-0003)
-        run: python3 .github/workflows/Tools/check_eg_config.py
+        run: python3 .github/workflows/tools/check_eg_config.py

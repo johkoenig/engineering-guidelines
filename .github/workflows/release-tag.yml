@@ -55,7 +55,7 @@ jobs:
           RELEASE_REPOSITORY: ${{ github.repository }}
           RELEASE_COMMIT: ${{ github.event_name == 'push' && github.sha || inputs.commit }}
         run: >-
-          python3 .github/workflows/Tools/release_tag.py wait-ci
+          python3 .github/workflows/tools/release_tag.py wait-ci
           --repository "$RELEASE_REPOSITORY"
           --commit "$RELEASE_COMMIT"
       - name: Finalize the exact-commit release
@@ -77,4 +77,4 @@ jobs:
               args+=(--release-id "$RELEASE_ID")
             fi
           fi
-          python3 .github/workflows/Tools/release_tag.py finalize "${args[@]}"
+          python3 .github/workflows/tools/release_tag.py finalize "${args[@]}"

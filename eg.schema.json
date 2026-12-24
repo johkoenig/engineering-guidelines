@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/johkoenig/engineering-guidelines/eg.schema.json",
   "title": "Engineering Guidelines consumer configuration (.eg.yaml)",
-  "description": "Structure of the consumer-local .eg.yaml file defined by ADR-0003 and docs/eg-conf-structure.md. CI binds .eg.yaml to this schema through schema_version and .github/workflows/Tools/check_eg_config.py.",
+  "description": "Structure of the consumer-local .eg.yaml file defined by ADR-0003 and docs/eg-conf-structure.md. CI binds .eg.yaml to this schema through schema_version and .github/workflows/tools/check_eg_config.py.",
   "type": "object",
   "additionalProperties": false,
   "required": ["guidelines_version", "guidelines_repository", "schema_version", "deviations"],

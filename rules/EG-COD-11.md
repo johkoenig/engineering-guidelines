@@ -14,5 +14,5 @@ last-change: 2.0.0-dev.0
 
 Standard layouts are understood by tools and humans without convention overhead. The project layout follows the standard structure of the framework or
 programming language in use. A structure check in CI verifies the layout. For this repository the check
-(.github/workflows/Tools/Test/test_repository_contracts.py) verifies the pipeline-tools layout: the directory .github/workflows/Tools exists, holds the pipeline
+(.github/workflows/tools/Test/test_repository_contracts.py) verifies the pipeline-tools layout: the directory .github/workflows/tools exists, holds the pipeline
 tool modules, and every tool module has a matching test module in its Test/ subdirectory.

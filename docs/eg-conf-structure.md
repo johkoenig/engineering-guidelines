@@ -6,7 +6,7 @@
 
 Authoritative structure document for the consumer-local configuration file `.eg.yaml` (ADR-0003,
 [#143](https://github.com/johkoenig/engineering-guidelines/issues/143)). The machine-readable counterpart is the JSON Schema
-[eg.schema.json](../eg.schema.json); CI validates `.eg.yaml` against it with `.github/workflows/Tools/check_eg_config.py`. This document and the schema together
+[eg.schema.json](../eg.schema.json); CI validates `.eg.yaml` against it with `.github/workflows/tools/check_eg_config.py`. This document and the schema together
 define the format; rule details remain in the rule files under [rules/](../rules/).
 
 ## Purpose
@@ -56,7 +56,7 @@ stays with the owner.
 
 ## Validation
 
-CI runs `.github/workflows/Tools/check_eg_config.py` (job `eg-config` in the EG workflow). Validation fails when:
+CI runs `.github/workflows/tools/check_eg_config.py` (job `eg-config` in the EG workflow). Validation fails when:
 
 - `.eg.yaml` violates [eg.schema.json](../eg.schema.json): missing required fields, wrong data types, invalid enums, or disallowed properties
 - a deviation references an unknown rule ID

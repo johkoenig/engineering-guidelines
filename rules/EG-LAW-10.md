@@ -13,4 +13,4 @@ last-change: 2.0.0-dev.0
 # Every repository carries a LICENSE file
 
 Clarity about the conditions under which the project may be used and passed on. Every repository carries a LICENSE file at its root that states the project's
-license in full. Existence is enforced by the repository-contract check (.github/workflows/Tools/test_repository_contracts.py) in CI.
+license in full. Existence is enforced by the repository-contract check (.github/workflows/tools/test_repository_contracts.py) in CI.

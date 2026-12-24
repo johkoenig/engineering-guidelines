@@ -22,5 +22,5 @@ links to CONTRIBUTING.md.
 AGENTS.md contains above all how far the AI may act autonomously (for example pushing or creating pull requests) and further instructions that steer automation.
 How to work is identical for humans and machines and therefore lives in CONTRIBUTING.md or the ADRs, not duplicated in AGENTS.md.
 
-Required files are enforced by the repository-contract check (.github/workflows/Tools/test_repository_contracts.py) in CI. AGENTS.md lies at the repository
+Required files are enforced by the repository-contract check (.github/workflows/tools/test_repository_contracts.py) in CI. AGENTS.md lies at the repository
 root.

@@ -14,4 +14,4 @@ last-change: 2.0.0-dev.0
 
 Reporters find a confidential way to report vulnerabilities, without public pressure. Every repository has a SECURITY.md that describes a confidential channel
 for vulnerability reports. The channel form (platform-private reporting, security mailbox, or equivalent) is pinned per platform by the project owner. Existence
-is enforced by the repository-contract check (.github/workflows/Tools/test_repository_contracts.py) in CI.
+is enforced by the repository-contract check (.github/workflows/tools/test_repository_contracts.py) in CI.

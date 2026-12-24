@@ -61,7 +61,7 @@ implementations such as CI gates, compact tables, or SPDX headers are not deviat
 `.eg.yaml` is the sole authoritative version source. `guidelines_version` is normalized without a leading `v` and is used directly by rule metadata and release
 tooling. The v1 compatibility file is removed during the v2 migration; no generated copy is required.
 
-Enforcement: `.github/workflows/Tools/eg_config.py` implements loading, schema validation, and the semantic checks; `.github/workflows/Tools/check_eg_config.py`
+Enforcement: `.github/workflows/tools/eg_config.py` implements loading, schema validation, and the semantic checks; `.github/workflows/tools/check_eg_config.py`
 runs them in CI as the `eg-config` job of the EG workflow.
 
 ### Consequences
