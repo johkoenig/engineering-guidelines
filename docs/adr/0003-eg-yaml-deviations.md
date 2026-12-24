@@ -11,9 +11,9 @@
 
 ## Context and Problem Statement
 
-Consumer repositories pin the engineering guidelines through [`.guidelines-version`](../.guidelines-version), but intentional deviations from individual rules
-are only described in prose. This makes exceptions difficult to discover, scope, approve, expire, and verify in CI. Missing implementations must not be confused
-with accepted deviations: a rule whose CI gate does not exist yet is an implementation task, not a deviation.
+Consumer repositories pin the engineering guidelines through [`.guidelines-version`](../../.guidelines-version), but intentional deviations from individual
+rules are only described in prose. This makes exceptions difficult to discover, scope, approve, expire, and verify in CI. Missing implementations must not be
+confused with accepted deviations: a rule whose CI gate does not exist yet is an implementation task, not a deviation.
 
 Deviations are consumer-specific and can contain private context, so they cannot live in the public guideline catalog. They need a machine-readable,
 consumer-local configuration that CI can validate.
@@ -43,10 +43,10 @@ consuming repository.
 
 Each consumer repository carries a `.eg.yaml` at its root. It starts with the pinned guideline version and the guideline repository URL, followed by
 `schema_version` and an explicit `deviations` list; an empty list is valid. The authoritative structure is documented in
-[docs/eg-conf-structure.md](../eg-conf-structure.md) and enforced by the machine-readable JSON Schema [eg.schema.json](../eg.schema.json). YAML does not provide
-a schema-location header; CI binds `.eg.yaml` to `eg.schema.json` through `schema_version` and the repository tooling. The optional top-level `schema` field
-remains allowed as a convention pointing to the schema location. YAML comments introduced by `#` are allowed and ignored by parsers; they can document examples
-or decisions but do not replace the structure document or the schema.
+[docs/eg-conf-structure.md](../eg-conf-structure.md) and enforced by the machine-readable JSON Schema [eg.schema.json](../../eg.schema.json). YAML does not
+provide a schema-location header; CI binds `.eg.yaml` to `eg.schema.json` through `schema_version` and the repository tooling. The optional top-level `schema`
+field remains allowed as a convention pointing to the schema location. YAML comments introduced by `#` are allowed and ignored by parsers; they can document
+examples or decisions but do not replace the structure document or the schema.
 
 Top-level fields: `guidelines_version` (pinned guideline version), `guidelines_repository` (HTTPS URL of the catalog), `schema_version` (version of the
 `.eg.yaml` format itself), and `deviations` (list of deviations). Deviation fields: `rule` (affected rule ID), `status` (`temporary`, `standing`, or `open`),
@@ -78,7 +78,7 @@ runs them in CI as the `eg-config` job of the EG workflow.
 
 - Issue: [#143](https://github.com/johkoenig/engineering-guidelines/issues/143)
 - Structure document: [docs/eg-conf-structure.md](../eg-conf-structure.md)
-- JSON Schema: [eg.schema.json](../eg.schema.json)
-- Rule catalog: [rules/index.md](../rules/index.md)
+- JSON Schema: [eg.schema.json](../../eg.schema.json)
+- Rule catalog: [rules/index.md](../../rules/index.md)
 - ADR-0001: [0001-rule-catalog-v2.md](0001-rule-catalog-v2.md) — extending the rule catalog
 - ADR-0002: [0002-rule-metadata-last-change.md](0002-rule-metadata-last-change.md) — version markers and `.guidelines-version`
