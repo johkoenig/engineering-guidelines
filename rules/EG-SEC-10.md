@@ -13,4 +13,6 @@ last-change: 2.0.0-dev.0
 # Secrets are provided only via secured channels
 
 Secrets stay outside the repository, so a leak into the repo is excluded. Secrets are stored as secrets on the code development platform and are only provided
-to the pipeline at runtime; secrets are never stored in the repository.
+to the pipeline at runtime; secrets are never stored in the repository. A pipeline check (`tools/check_secrets.py`) scans every tracked text file for common
+secret material (private key blocks, platform token forms, credential assignments); a documented pragma exempts synthetic test fixtures, and matches are
+reported without echoing the matched text.
