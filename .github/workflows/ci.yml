@@ -48,7 +48,7 @@ jobs:
   ci:
     name: "EG-DEV-50: all checks are green before merge"
     if: always()
-    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, pr-metadata, pr-issue-ref, commit-messages, workflow-permissions, changelog, coverage, action-pins, rule-index, rule-last-change, doc-links, pinned-installs, third-party-licenses, dependency-audit, secrets-scan, authors, authorship-scan]
+    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, pr-metadata, pr-issue-ref, commit-messages, workflow-permissions, changelog, coverage, action-pins, rule-index, rule-last-change, doc-links, pinned-installs, third-party-licenses, dependency-audit, secrets-scan, authors, authorship-scan, strict-typing, docstrings]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -78,7 +78,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Tool contract tests
-        run: python3 -m unittest discover -s tools -p 'test_*.py'
+        run: python3 -m unittest discover -s .github/workflows/Tools/Test -t .github/workflows/Tools -p 'test_*.py'
 
   markdownlint:
     name: "EG-DOC-30: markdown files are lint-clean"
@@ -114,7 +114,7 @@ jobs:
         run: |
           FILES=$(git ls-files '*.md' | grep -v -e '/.github/' -e '^.github/' -e 'SKILL.md' -e '^rules/index.md$')
           mdformat --wrap 160 --number $FILES
-          python3 tools/compact_tables.py $FILES
+          python3 .github/workflows/Tools/compact_tables.py $FILES
           git diff --exit-code
 
   spdx-headers:
@@ -129,7 +129,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: SPDX headers
-        run: python3 tools/check_spdx_headers.py
+        run: python3 .github/workflows/Tools/check_spdx_headers.py
 
   branch-name:
     name: "EG-DEV-21: branch names are valid"
@@ -144,7 +144,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Branch name check (EG-DEV-21)
-        run: python3 tools/check_branch_name.py "${{ github.head_ref }}"
+        run: python3 .github/workflows/Tools/check_branch_name.py "${{ github.head_ref }}"
 
   ai-attribution:
     name: "EG-DEV-40: AI contributions are attributed"
@@ -166,7 +166,7 @@ jobs:
           # full. Remove the baseline once legacy history is gone.
           BASELINE_SHA: 0d85eae1db5c2f4ee1ccccba176551414e666e99
         run: |
-          python3 tools/check_ai_attribution.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+          python3 .github/workflows/Tools/check_ai_attribution.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
 
   pr-metadata:
     name: "EG-DEV-31: PR type and label are set"
@@ -181,7 +181,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: PR metadata check (EG-DEV-31)
-        run: python3 tools/check_issue_metadata.py
+        run: python3 .github/workflows/Tools/check_issue_metadata.py
 
   pr-issue-ref:
     name: "EG-DEV-30: pull requests reference issues"
@@ -196,7 +196,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: PR issue reference check (EG-DEV-30)
-        run: python3 tools/check_pr_issue_ref.py
+        run: python3 .github/workflows/Tools/check_pr_issue_ref.py
 
   doc-links:
     name: "EG-DOC-32: documentation links are valid"
@@ -210,7 +210,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Documentation link check (EG-DOC-32)
-        run: python3 tools/check_doc_links.py
+        run: python3 .github/workflows/Tools/check_doc_links.py
 
   pinned-installs:
     name: "EG-COD-22: CI installs are hard-pinned"
@@ -224,7 +224,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Pinning check (EG-COD-22)
-        run: python3 tools/check_pinned_installs.py
+        run: python3 .github/workflows/Tools/check_pinned_installs.py
 
   third-party-licenses:
     name: "EG-LAW-21: third-party licenses are complete"
@@ -238,7 +238,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Third-party license completeness check (EG-LAW-21)
-        run: python3 tools/check_third_party_licenses.py
+        run: python3 .github/workflows/Tools/check_third_party_licenses.py
 
   dependency-audit:
     name: "EG-SEC-32: known vulnerabilities are handled by state"
@@ -254,7 +254,7 @@ jobs:
       - name: Install pinned CI toolchain
         run: pip install -r requirements-ci.txt
       - name: Dependency vulnerability audit (EG-SEC-32)
-        run: python3 tools/check_dependency_audit.py
+        run: python3 .github/workflows/Tools/check_dependency_audit.py
 
   secrets-scan:
     name: "EG-SEC-10: no secrets are stored in the repository"
@@ -268,7 +268,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Secrets scan (EG-SEC-10)
-        run: python3 tools/check_secrets.py
+        run: python3 .github/workflows/Tools/check_secrets.py
 
   authors:
     name: "EG-LAW-20: AUTHORS.md names every contributor"
@@ -283,7 +283,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Authors-vs-git-history check (EG-LAW-20)
-        run: python3 tools/check_authors.py
+        run: python3 .github/workflows/Tools/check_authors.py
 
   authorship-scan:
     name: "EG-SEC-12: authorship appears only in allowed places"
@@ -298,7 +298,43 @@ jobs:
         with:
           python-version: "3.13"
       - name: Authorship scan (EG-SEC-12)
-        run: python3 tools/check_authorship.py
+        run: python3 .github/workflows/Tools/check_authorship.py
+
+  strict-typing:
+    name: "EG-COD-20: strict typing is enforced"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install pinned CI toolchain
+        run: pip install -r requirements-ci.txt
+      - name: Strict typing over root tools (EG-COD-20)
+        run: python3 .github/workflows/Tools/check_strict_typing.py
+      - name: Strict typing over template tools (EG-COD-20)
+        run: python3 template/.github/workflows/Tools/check_strict_typing.py
+
+  docstrings:
+    name: "EG-COD-60: code is fully documented at every level"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install pinned CI toolchain
+        run: pip install -r requirements-ci.txt
+      - name: Code documentation over root tools (EG-COD-60)
+        run: python3 .github/workflows/Tools/check_docstrings.py
+      - name: Code documentation over template tools (EG-COD-60)
+        run: python3 template/.github/workflows/Tools/check_docstrings.py
 
   commit-messages:
     name: "EG-DEV-10: commit messages are conventional"
@@ -334,7 +370,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Workflow permission hygiene (EG-SEC-22)
-        run: python3 tools/check_workflow_hygiene.py --check permissions
+        run: python3 .github/workflows/Tools/check_workflow_hygiene.py --check permissions
 
   changelog:
     name: "EG-DOC-41: changelog follows Keep a Changelog"
@@ -348,7 +384,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Changelog structure (EG-DOC-41)
-        run: python3 tools/check_changelog.py
+        run: python3 .github/workflows/Tools/check_changelog.py
 
   coverage:
     name: "EG-COD-51: tool coverage meets floor"
@@ -364,8 +400,8 @@ jobs:
       - name: Tool coverage floor 80 percent (EG-COD-51)
         run: |
           pip install -r requirements-ci.txt
-          coverage run --source=. -m unittest discover -s tools -p 'test_*.py'
-          coverage report --include='tools/*.py' --omit='tools/test_*.py' --fail-under=80
+          coverage run --source=. -m unittest discover -s .github/workflows/Tools/Test -t .github/workflows/Tools -p 'test_*.py'
+          coverage report --include='.github/workflows/Tools/*.py' --omit='.github/workflows/Tools/Test/*.py' --fail-under=80
 
   action-pins:
     name: "EG-SEC-21: actions are pinned to commit SHAs"
@@ -379,7 +415,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Action pinning (EG-SEC-21)
-        run: python3 tools/check_action_pins.py
+        run: python3 .github/workflows/Tools/check_action_pins.py
 
   rule-index:
     name: "EG-DOC-10: rule index is generated and current"
@@ -393,7 +429,7 @@ jobs:
         with:
           python-version: "3.13"
       - name: Rule index freshness (EG-DOC-10)
-        run: python3 tools/generate_rule_index.py --check
+        run: python3 .github/workflows/Tools/generate_rule_index.py --check
 
   rule-last-change:
     name: "rule changes bump their last-change version marker"
@@ -409,4 +445,4 @@ jobs:
         with:
           python-version: "3.13"
       - name: Last-change bump check (ADR-0002)
-        run: python3 tools/check_rule_last_change.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+        run: python3 .github/workflows/Tools/check_rule_last_change.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"

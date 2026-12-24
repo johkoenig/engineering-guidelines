@@ -24,3 +24,6 @@ Python packages the CI toolchain installs, pinned in [requirements-ci.txt](requi
 | [mdformat-frontmatter](https://pypi.org/project/mdformat-frontmatter/) | CI Markdown formatter frontmatter plugin | MIT | PyPI package mdformat-frontmatter 2.3.0 |
 | [coverage](https://pypi.org/project/coverage/) | CI coverage measurement | Apache-2.0 | PyPI package coverage 7.18.0 |
 | [pip-audit](https://pypi.org/project/pip-audit/) | CI dependency vulnerability audit (EG-SEC-32) | Apache-2.0 | PyPI package pip-audit 2.10.1 |
+| [mypy](https://pypi.org/project/mypy/) | CI strict typing gate (EG-COD-20) | MIT | PyPI package mypy 2.5.0 |
+| [ruff](https://pypi.org/project/ruff/) | CI docstring presence and format lint (EG-COD-60) | MIT | PyPI package ruff 0.17.8 |
+| [pydoclint](https://pypi.org/project/pydoclint/) | CI docstring completeness lint (EG-COD-60) | MIT | PyPI package pydoclint 0.12.0 |

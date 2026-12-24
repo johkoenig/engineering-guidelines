@@ -38,6 +38,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Wait for type/labels set right after creation, then re-fetch the
-          # current issue state before deciding (see tools/issue_triage_bot.py).
+          # current issue state before deciding (see .github/workflows/Tools/issue_triage_bot.py).
           TRIAGE_DELAY_SECONDS: "30"
-        run: python3 tools/issue_triage_bot.py
+        run: python3 .github/workflows/Tools/issue_triage_bot.py

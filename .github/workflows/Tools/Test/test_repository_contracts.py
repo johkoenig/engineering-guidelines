@@ -1,0 +1,179 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
+
+"""Repository-contract tests for issue metadata and branch enforcement."""
+
+from pathlib import Path
+import unittest
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
+
+
+def read_frontmatter(path: Path) -> dict[str, str]:
+    """Read simple scalar frontmatter fields from an issue template.
+
+    Args:
+        path (Path): Issue template file whose frontmatter is read.
+
+    Returns:
+        dict[str, str]: Frontmatter fields mapped from key to value.
+
+    Raises:
+        ValueError: When the file has no valid frontmatter block.
+    """
+    parts = path.read_text(encoding="utf-8").split("---", 2)
+    if len(parts) != 3:
+        raise ValueError(f"Invalid frontmatter: {path}")
+    fields = {}
+    for line in parts[1].splitlines():
+        if ": " in line:
+            key, value = line.split(": ", 1)
+            fields[key] = value
+    return fields
+
+
+class RepositoryContractTests(unittest.TestCase):
+    """Keep templates, workflows, and CI aligned with the metadata rules.
+
+    Attributes:
+        REQUIRED_FILES (tuple[str, ...]): Repository files that must exist.
+    """
+
+    REQUIRED_FILES: tuple[str, ...] = (
+        "LICENSE",
+        "CONTRIBUTING.md",
+        "AGENTS.md",
+        "README.md",
+        "AUTHORS.md",
+        "THIRD-PARTY-LICENSES.md",
+        "SECURITY.md",
+        ".github/PULL_REQUEST_TEMPLATE.md",
+        ".github/ISSUE_TEMPLATE",
+        ".github/dependabot.yml",
+    )
+
+    def test_required_files_exist(self) -> None:
+        """Required repository files exist (EG-LAW-10, EG-LAW-20, EG-LAW-21, EG-SEC-30, EG-SEC-31, EG-DOC-20, EG-DEV-51)."""
+        for relative in self.REQUIRED_FILES:
+            with self.subTest(file=relative):
+                self.assertTrue(
+                    (REPOSITORY_ROOT / relative).exists(),
+                    f"missing required file: {relative}",
+                )
+
+    def test_dependabot_is_weekly_and_grouped(self) -> None:
+        """Dependabot runs at least weekly and groups updates per ecosystem (EG-SEC-31)."""
+        config = (REPOSITORY_ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8")
+        self.assertIn("interval: weekly", config)
+        self.assertIn("groups:", config)
+
+    def test_dependabot_watches_template_workflows(self) -> None:
+        """Dependabot keeps the template action pins current as well (EG-SEC-31, #129)."""
+        config = (REPOSITORY_ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8")
+        self.assertIn('directory: "/template/.github/workflows"', config)
+
+    def test_template_action_pins_match_root(self) -> None:
+        """Template workflows use the same action pins as root workflows (EG-SEC-21, #129)."""
+        import re
+
+        pin_pattern = re.compile(r"uses:\s*(\S+@[0-9a-f]{40})")
+        root_pins = set()
+        for name in ("ci.yml", "issue.yaml", "release-tag.yml"):
+            path = REPOSITORY_ROOT / ".github" / "workflows" / name
+            if path.exists():
+                root_pins.update(pin_pattern.findall(path.read_text(encoding="utf-8")))
+        for name in ("ci.yml", "issue.yaml"):
+            template_path = REPOSITORY_ROOT / "template" / ".github" / "workflows" / name
+            template_pins = set(pin_pattern.findall(template_path.read_text(encoding="utf-8")))
+            for pin in template_pins:
+                action = pin.split("@")[0]
+                root_pin = next((p for p in root_pins if p.startswith(action + "@")), None)
+                self.assertIsNotNone(root_pin, f"template action {action} has no root counterpart")
+                self.assertEqual(root_pin, pin, f"template pin for {action} drifts from root")
+
+    def test_issue_templates_set_native_types_and_labels(self) -> None:
+        """Root and template copies declare the expected independent metadata."""
+        expected = {
+            "bug_report.md": ("Bug", "[bug]"),
+            "feature_request.md": ("Feature", "[enhancement]"),
+            "documentation_task.md": ("Task", "[documentation]"),
+        }
+        directories = (
+            REPOSITORY_ROOT / ".github" / "ISSUE_TEMPLATE",
+            REPOSITORY_ROOT / "template" / ".github" / "ISSUE_TEMPLATE",
+        )
+        for directory in directories:
+            for filename, (issue_type, labels) in expected.items():
+                with self.subTest(directory=directory, filename=filename):
+                    fields = read_frontmatter(directory / filename)
+                    self.assertEqual(issue_type, fields.get("type"))
+                    self.assertEqual(labels, fields.get("labels"))
+
+    def test_metadata_workflow_covers_type_and_label_changes(self) -> None:
+        """Issue triage and PR metadata validation cover the relevant events."""
+        issue_workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "issue.yaml").read_text(encoding="utf-8")
+        self.assertIn("types: [opened, edited, labeled, unlabeled, typed, untyped]", issue_workflow)
+        self.assertIn("run: python3 .github/workflows/Tools/issue_triage_bot.py", issue_workflow)
+        self.assertIn("TRIAGE_DELAY_SECONDS", issue_workflow)
+        self.assertIn("issue-triage-", issue_workflow)
+        root_ci = (REPOSITORY_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        self.assertIn("run: python3 .github/workflows/Tools/check_issue_metadata.py", root_ci)
+        # Template mirrors the same two-workflow architecture.
+        template_issue = (
+            REPOSITORY_ROOT / "template" / ".github" / "workflows" / "issue.yaml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("types: [opened, edited, labeled, unlabeled, typed, untyped]", template_issue)
+        self.assertIn("run: python3 .github/workflows/Tools/issue_triage_bot.py", template_issue)
+        self.assertIn("TRIAGE_DELAY_SECONDS", template_issue)
+        template_ci = (
+            REPOSITORY_ROOT / "template" / ".github" / "workflows" / "ci.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("run: python3 .github/workflows/Tools/check_issue_metadata.py", template_ci)
+
+    def test_ci_runs_branch_and_tool_checks(self) -> None:
+        """Root and template CI execute the branch check; root CI runs tool tests."""
+        root_ci = (REPOSITORY_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        template_ci = (REPOSITORY_ROOT / "template" / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        self.assertIn("python3 .github/workflows/Tools/check_branch_name.py", root_ci)
+        self.assertIn("python3 .github/workflows/Tools/check_branch_name.py", template_ci)
+        self.assertIn("python3 -m unittest discover -s .github/workflows/Tools/Test -t .github/workflows/Tools -p 'test_*.py'", root_ci)
+
+    def test_template_ci_runs_generic_gates(self) -> None:
+        """Template CI runs the generic gates root has (EG-SEC-21, EG-SEC-22, #129)."""
+        template_ci = (REPOSITORY_ROOT / "template" / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        self.assertIn("python3 .github/workflows/Tools/check_action_pins.py", template_ci)
+        self.assertIn("python3 .github/workflows/Tools/check_workflow_hygiene.py --check permissions", template_ci)
+        self.assertIn("python3 .github/workflows/Tools/check_spdx_headers.py", template_ci)
+        self.assertIn("python3 .github/workflows/Tools/check_doc_links.py", template_ci)
+        self.assertIn("python3 .github/workflows/Tools/check_pinned_installs.py", template_ci)
+        self.assertIn("python3 .github/workflows/Tools/check_third_party_licenses.py", template_ci)
+        self.assertIn("python3 .github/workflows/Tools/check_dependency_audit.py", template_ci)
+        self.assertIn("python3 .github/workflows/Tools/check_secrets.py", template_ci)
+        self.assertIn("python3 .github/workflows/Tools/check_authors.py", template_ci)
+        self.assertIn("python3 .github/workflows/Tools/check_authorship.py", template_ci)
+        self.assertIn("python3 .github/workflows/Tools/check_strict_typing.py", template_ci)
+        self.assertIn("python3 .github/workflows/Tools/check_docstrings.py", template_ci)
+
+    def test_every_tool_module_has_tests(self) -> None:
+        """Every tool module in .github/workflows/Tools has a matching test module in Test/ (EG-COD-11, #130)."""
+        tools_dir = REPOSITORY_ROOT / ".github" / "workflows" / "Tools"
+        test_dir = tools_dir / "Test"
+        self.assertTrue(tools_dir.is_dir(), "missing standard tools directory (EG-COD-11)")
+        self.assertTrue(test_dir.is_dir(), "missing standard tools test directory (EG-COD-11)")
+        modules = {
+            path.stem
+            for path in tools_dir.glob("*.py")
+            if not path.stem.startswith("test_") and path.stem != "__init__"
+        }
+        tests = {path.stem for path in test_dir.glob("test_*.py")}
+        self.assertTrue(modules, "no tool modules found in .github/workflows/Tools (EG-COD-11)")
+        for module in sorted(modules):
+            self.assertIn(
+                f"test_{module}",
+                tests,
+                f"Tools/{module}.py has no matching Tools/Test/test_{module}.py (EG-COD-11)",
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

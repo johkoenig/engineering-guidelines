@@ -32,3 +32,13 @@ updates:
     groups:
       minor-patch:
         update-types: ["minor", "patch"]
+  # The template carries its own pinned toolchain manifest (EG-COD-22);
+  # Dependabot keeps those pins current as well (EG-SEC-31).
+  - package-ecosystem: "pip"
+    directory: "/template"
+    schedule:
+      interval: weekly
+    rebase-strategy: "auto"
+    groups:
+      minor-patch:
+        update-types: ["minor", "patch"]

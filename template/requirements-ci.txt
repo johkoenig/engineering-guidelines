@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
+
+# Pinned CI toolchain for the documentation and typing gates (EG-COD-20,
+# EG-COD-60). Every requirement is hard-pinned with ==; install via
+# pip install -r requirements-ci.txt in the workflow that runs the gates.
+mypy==2.5.0
+ruff==0.17.8
+pydoclint==0.12.0
