@@ -22,8 +22,11 @@
 When an AI agent creates a pull request:
 
 1. **Use the PR template**: Fill in `.github/PULL_REQUEST_TEMPLATE.md` — never create a PR with an empty or custom body.
-2. **Identify affected review rules**: Determine which rules with `enforcement: review` from the [engineering-guidelines rule index](https://github.com/johkoenig/engineering-guidelines/blob/main/rules/index.md#by-enforcement) are touched by the changes. List them explicitly in the PR body.
-3. **Self-check each review rule**: For every affected review rule, perform an AI-side pre-check and state in the PR body whether the rule is complied with or not, with a brief rationale.
+2. **Identify affected review rules**: Determine which rules with `enforcement: review` from the
+   [engineering-guidelines rule index](https://github.com/johkoenig/engineering-guidelines/blob/main/rules/index.md#by-enforcement) are touched by the changes.
+   List them explicitly in the PR body.
+3. **Self-check each review rule**: For every affected review rule, perform an AI-side pre-check and state in the PR body whether the rule is complied with or
+   not, with a brief rationale.
 4. **Reference an issue**: The PR body must reference the issue it resolves (for example `Closes #42`), unless marked as trivial.
 
 ## AI autonomy
