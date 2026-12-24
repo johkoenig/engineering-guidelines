@@ -179,7 +179,7 @@ class MainTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.rules_dir = self.root / "rules"
         self.rules_dir.mkdir()
-        (self.root / ".guidelines-version").write_text("v2.0.0-dev.0\n", encoding="utf-8")
+        (self.root / ".eg.yaml").write_text("guidelines_version: 2.0.0-dev.0\n", encoding="utf-8")
 
     def tearDown(self) -> None:
         self.tmp.cleanup()

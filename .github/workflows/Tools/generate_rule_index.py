@@ -5,7 +5,7 @@
 Rule metadata: id, title, enforcement, binding, last-change (version marker).
 The subject is derived from the ID prefix and is not stored in the file
 (ADR-0002). Markers are validated against the current version from
-.guidelines-version via tools/rule_metadata.py. The index contains only links,
+.eg.yaml via tools/rule_metadata.py. The index contains only links,
 titles, and markers; the rule files remain the single source of truth.
 
 Usage:

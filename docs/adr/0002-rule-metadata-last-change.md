@@ -41,8 +41,8 @@ change.
 Rule files carry exactly five frontmatter fields: `id`, `title`, `enforcement`, `binding`, `last-change`. The `subject` field is replaced by `last-change`; the
 field count stays five.
 
-`last-change` is the full current version from `.guidelines-version`, normalized without a leading `v` (for example `2.0.0-dev.0` during development, `2.0.0` at
-release). A marker is valid if and only if:
+`last-change` is the full current version from `guidelines_version` in `.eg.yaml`, normalized without a leading `v` (for example `2.0.0-dev.0` during
+development, `2.0.0` at release). A marker is valid if and only if:
 
 - it equals the current version, or
 - it is a plain release version (no pre-release suffix) that is semver-older than the current version.
@@ -64,8 +64,8 @@ validates the field set, the ID prefix, and the marker against the current versi
 - Good, because the marker names the release that introduced a change, which is the information a consumer needs.
 - Bad, because every change to a rule file must bump `last-change` to the current version; the CI check catches forgotten bumps.
 - Good, because release stamping is automated: `.github/workflows/Tools/stamp_release_markers.py` replaces every prerelease marker with the release version when
-  the release commit is prepared (without a semver comparison), and the rule-index CI gate rejects any leftover prerelease marker once `.guidelines-version` is
-  a plain release version, which also blocks `.github/workflows/Tools/release_tag.py` finalization.
+  the release commit is prepared (without a semver comparison), and the rule-index CI gate rejects any leftover prerelease marker once `.eg.yaml` carries a
+  plain release version, which also blocks `.github/workflows/Tools/release_tag.py` finalization.
 
 ## More Information
 
@@ -73,5 +73,5 @@ validates the field set, the ID prefix, and the marker against the current versi
 - Rule catalog: [rules/index.md](../../rules/index.md)
 - Shared marker logic: `.github/workflows/Tools/rule_metadata.py`
 - Bump check: `.github/workflows/Tools/check_rule_last_change.py`
-- Release stamping: `.github/workflows/Tools/stamp_release_markers.py` — run before committing the release commit, after `.guidelines-version` carries the
-  suffix-less release version; it stamps every prerelease `last-change` marker to the release version and refreshes the rule index
+- Release stamping: `.github/workflows/Tools/stamp_release_markers.py` — run before committing the release commit, after `.eg.yaml` carries the suffix-less
+  release version; it stamps every prerelease `last-change` marker to the release version and refreshes the rule index

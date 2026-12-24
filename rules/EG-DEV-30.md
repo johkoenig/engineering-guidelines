@@ -3,7 +3,7 @@ id: EG-DEV-30
 title: Every pull request references an issue
 enforcement: pipeline
 binding: SHOULD
-last-change: 2.0.0-dev.0
+last-change: 2.0.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

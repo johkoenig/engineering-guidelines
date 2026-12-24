@@ -15,6 +15,8 @@ import sys
 import time
 from urllib.parse import quote
 
+import yaml
+
 COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}")
 REPOSITORY_PATTERN = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 NUMERIC_IDENTIFIER = r"(?:0|[1-9][0-9]*)"
@@ -276,22 +278,19 @@ def get_paginated(endpoint: str) -> list[object]:
         page += 1
 
 
-def read_repository_file(repository: str, path: str, commit: str) -> str:
-    """Read a size-bounded UTF-8 repository file at the exact release commit.
+def decode_repository_file(response: object, path: str) -> str:
+    """Decode a size-bounded UTF-8 contents API response.
 
     Args:
-        repository (str): Owner/name repository slug.
-        path (str): Repository-relative path of the file to read.
-        commit (str): Exact commit SHA to read the file from.
+        response (object): Decoded GitHub contents API response.
+        path (str): Repository-relative path used in diagnostics.
 
     Returns:
         str: The decoded UTF-8 content of the file.
 
     Raises:
-        ReleaseError: When the file is unavailable, oversized, or not base64-encoded UTF-8.
+        ReleaseError: When the response is unavailable, oversized, or not base64-encoded UTF-8.
     """
-    endpoint = f"repos/{repository}/contents/{quote(path, safe='/')}?ref={commit}"
-    response = api_json(endpoint)
     if not isinstance(response, dict) or response.get("encoding") != "base64" or not isinstance(response.get("content"), str):
         raise ReleaseError(f"Repository file is unavailable at the release commit: {path}")
     content = response["content"]
@@ -304,20 +303,111 @@ def read_repository_file(repository: str, path: str, commit: str) -> str:
         raise ReleaseError(f"Repository file is not valid base64-encoded UTF-8: {path}") from error
 
 
+def read_repository_file(repository: str, path: str, commit: str) -> str:
+    """Read a size-bounded UTF-8 repository file at the exact release commit.
+
+    Args:
+        repository (str): Owner/name repository slug.
+        path (str): Repository-relative path of the file to read.
+        commit (str): Exact commit SHA to read the file from.
+
+    Returns:
+        str: The decoded UTF-8 content of the file.
+    """
+    endpoint = f"repos/{repository}/contents/{quote(path, safe='/')}?ref={commit}"
+    return decode_repository_file(api_json(endpoint), path)
+
+
+def read_repository_file_or_none(repository: str, path: str, commit: str) -> str | None:
+    """Read a repository file, returning None only when it does not exist.
+
+    Args:
+        repository (str): Owner/name repository slug.
+        path (str): Repository-relative path of the file to read.
+        commit (str): Exact commit SHA to read the file from.
+
+    Returns:
+        str | None: Decoded file content, or None for an HTTP 404.
+    """
+    endpoint = f"repos/{repository}/contents/{quote(path, safe='/')}?ref={commit}"
+    response = api_json(endpoint, allow_not_found=True)
+    if response is None:
+        return None
+    return decode_repository_file(response, path)
+
+
+def parse_eg_version(text: str) -> str:
+    """Extract and normalize ``guidelines_version`` from .eg.yaml content.
+
+    Args:
+        text (str): Raw YAML content of .eg.yaml.
+
+    Returns:
+        str: The version without a leading ``v``.
+
+    Raises:
+        ReleaseError: When the YAML or required version field is invalid.
+    """
+    try:
+        config = yaml.safe_load(text)
+    except yaml.YAMLError as error:
+        raise ReleaseError(f"cannot parse .eg.yaml: {error}") from error
+    if not isinstance(config, dict):
+        raise ReleaseError(".eg.yaml root must be a mapping")
+    version = config.get("guidelines_version")
+    if not isinstance(version, str):
+        raise ReleaseError(".eg.yaml must contain a string guidelines_version")
+    normalized = version.strip()
+    return normalized[1:] if normalized.startswith(("v", "V")) else normalized
+
+
+def read_previous_version(repository: str, commit: str) -> str:
+    """Read the previous main version, including the first v2 migration commit.
+
+    Before the migration, the previous commit has no .eg.yaml. In that case the
+    newest release heading in its changelog provides a fail-closed fallback.
+
+    Args:
+        repository (str): Owner/name repository slug.
+        commit (str): Exact previous main commit SHA.
+
+    Returns:
+        str: The normalized previous version without a leading ``v``.
+
+    Raises:
+        ReleaseError: When neither version source is available or invalid.
+    """
+    config = read_repository_file_or_none(repository, ".eg.yaml", commit)
+    if config is not None:
+        return parse_eg_version(config)
+    changelog = read_repository_file(repository, "CHANGELOG.md", commit)
+    headings = re.findall(
+        r"^## \[v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)\] - \d{4}-\d{2}-\d{2}$",
+        changelog,
+        re.MULTILINE,
+    )
+    if not headings:
+        raise ReleaseError("Previous commit has neither .eg.yaml nor a release heading in CHANGELOG.md")
+    return parse_tag(f"v{headings[0]}")
+
+
 def validate_metadata(tag: str, version: str, guidelines_version: str, changelog: str) -> None:
-    """Require the tag, version file, and changelog to agree.
+    """Require the tag, .eg.yaml version, and changelog to agree.
 
     Args:
         tag (str): Requested release tag.
         version (str): SemVer version derived from the tag.
-        guidelines_version (str): Content of the .guidelines-version file.
+        guidelines_version (str): Normalized version from .eg.yaml.
         changelog (str): Content of CHANGELOG.md at the release commit.
 
     Raises:
-        ReleaseError: When the version file disagrees with the tag or the changelog heading is missing, duplicated, or badly dated.
+        ReleaseError: When .eg.yaml disagrees with the tag or the changelog heading is missing, duplicated, or badly dated.
     """
-    if guidelines_version.strip() != tag:
-        raise ReleaseError(".guidelines-version does not match the requested tag")
+    normalized = guidelines_version.strip()
+    if normalized.startswith(("v", "V")):
+        normalized = normalized[1:]
+    if version != normalized:
+        raise ReleaseError(f".eg.yaml guidelines_version {guidelines_version!r} does not match requested tag {tag!r}")
     headings = re.findall(rf"^## \[{re.escape(version)}\] - (\d{{4}}-\d{{2}}-\d{{2}})$", changelog, re.MULTILINE)
     if len(headings) != 1:
         raise ReleaseError("Changelog must contain exactly one heading for the requested version")
@@ -633,7 +723,7 @@ def run_automatic_release(
 
     Args:
         repository (str): Owner/name repository slug.
-        tag (str | None): Requested release tag; derived from .guidelines-version when omitted.
+        tag (str | None): Requested release tag; derived from .eg.yaml when omitted.
         commit (str): Exact commit SHA to finalize.
         previous_commit (str | None): Previous main commit used for automatic rollover comparisons.
         automatic (bool): Whether the run is triggered by a push to main.
@@ -664,16 +754,15 @@ def run_automatic_release(
     if not isinstance(commit_response, dict) or commit_response.get("sha") != commit:
         raise ReleaseError("Requested release commit could not be verified")
 
-    guidelines_version = read_repository_file(repository, ".guidelines-version", commit)
+    guidelines_version = parse_eg_version(read_repository_file(repository, ".eg.yaml", commit))
     if not tag:
-        tag = guidelines_version.strip()
+        tag = f"v{guidelines_version}"
     version = parse_tag(tag)
 
     if automatic:
         # The input guard above rejects automatic runs without a previous commit.
         assert previous_commit is not None
-        previous_guidelines = read_repository_file(repository, ".guidelines-version", previous_commit)
-        previous_version = parse_tag(previous_guidelines.strip())
+        previous_version = parse_tag(f"v{read_previous_version(repository, previous_commit)}")
         if version == previous_version:
             return None
         if compare_versions(version, previous_version) <= 0:

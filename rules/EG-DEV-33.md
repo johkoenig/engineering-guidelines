@@ -3,7 +3,7 @@ id: EG-DEV-33
 title: Pull requests are merged with a merge commit
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.0-dev.0
+last-change: 2.0.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

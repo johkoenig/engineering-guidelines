@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[4]  # .github/workflows/Tools/Test/
 TODAY = date(2026, 12, 24)
 
 VALID_YAML = """\
-guidelines_version: 2.0.0-dev.0
+guidelines_version: 2.0.0
 guidelines_repository: https://github.com/johkoenig/engineering-guidelines
 schema_version: 1
 deviations:
@@ -28,7 +28,7 @@ deviations:
 
 
 def make_root(tmp: Path, config_text: str | None) -> Path:
-    """Create a minimal repository root with schema, version file, rule, and optional .eg.yaml.
+    """Create a minimal repository root with schema, rule, and optional .eg.yaml.
 
     Args:
         tmp (Path): Temporary directory to populate.
@@ -39,7 +39,6 @@ def make_root(tmp: Path, config_text: str | None) -> Path:
     """
     (tmp / "rules").mkdir()
     (tmp / "rules" / "EG-DEV-20.md").write_text("---\nid: EG-DEV-20\n---\n", encoding="utf-8")
-    (tmp / ".guidelines-version").write_text("v2.0.0-dev.0\n", encoding="utf-8")
     (tmp / "eg.schema.json").write_text((REPO_ROOT / "eg.schema.json").read_text(encoding="utf-8"), encoding="utf-8")
     if config_text is not None:
         (tmp / ".eg.yaml").write_text(config_text, encoding="utf-8")
@@ -61,7 +60,7 @@ class ParseConfigTests(unittest.TestCase):
     def test_valid_mapping(self) -> None:
         """A valid .eg.yaml document parses into a dict."""
         config = eg_config.parse_config(VALID_YAML)
-        self.assertEqual(config["guidelines_version"], "2.0.0-dev.0")
+        self.assertEqual(config["guidelines_version"], "2.0.0")
         self.assertEqual(config["schema_version"], 1)
         self.assertEqual(len(config["deviations"]), 1)
 
@@ -157,7 +156,7 @@ class KnownRuleIdsTests(unittest.TestCase):
 
 
 class SemanticErrorsTests(unittest.TestCase):
-    """semantic_errors enforces version match, known rules, and date semantics."""
+    """semantic_errors enforces known rules and date semantics."""
 
     def check(self, config: dict[str, Any], known: set[str] | None = None) -> list[str]:
         """Run semantic_errors with catalog defaults.
@@ -169,24 +168,23 @@ class SemanticErrorsTests(unittest.TestCase):
         Returns:
             list[str]: Semantic validation errors.
         """
-        return eg_config.semantic_errors(config, known or {"EG-DEV-20"}, "2.0.0-dev.0", TODAY)
+        return eg_config.semantic_errors(config, known or {"EG-DEV-20"}, TODAY)
 
     def test_valid_temporary_deviation_passes(self) -> None:
         """A matching, unexpired temporary deviation produces no errors."""
         self.assertEqual(self.check(valid_config()), [])
 
-    def test_version_mismatch_fails(self) -> None:
-        """A guidelines_version differing from .guidelines-version fails."""
+    def test_guidelines_version_is_authoritative(self) -> None:
+        """The version in .eg.yaml needs no external match."""
         config = valid_config()
         config["guidelines_version"] = "1.0.0"
-        errors = self.check(config)
-        self.assertTrue(any("does not match" in error for error in errors))
+        self.assertEqual(self.check(config), [])
 
     def test_v_prefixed_version_passes(self) -> None:
-        """A leading v in guidelines_version is normalized away."""
+        """A leading v in guidelines_version remains accepted."""
         config = valid_config()
-        config["guidelines_version"] = "v2.0.0-dev.0"
-        self.assertFalse(any("does not match" in error for error in self.check(config)))
+        config["guidelines_version"] = "v2.0.0"
+        self.assertEqual(self.check(config), [])
 
     def test_unknown_rule_fails(self) -> None:
         """A deviation referencing an unknown rule ID fails."""

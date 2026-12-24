@@ -25,6 +25,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Removed
 
+- Completed the v1→v2 migration: `.eg.yaml` `guidelines_version` is now the sole version source; the legacy version file and compatibility references were
+  removed ([#143](https://github.com/johkoenig/engineering-guidelines/issues/143))
+
 ### Fixed
 
 ### Security

@@ -20,7 +20,7 @@ deviation; only accepted deviations belong in this file.
 
 | Field | Required | Description |
 |---|---|---|
-| `guidelines_version` | yes | Pinned guideline version; must match `.guidelines-version` normalized without a leading `v` |
+| `guidelines_version` | yes | Pinned guideline version; the sole authoritative version source, normalized without a leading `v` |
 | `guidelines_repository` | yes | HTTPS URL of the guideline catalog |
 | `schema_version` | yes | Version of the `.eg.yaml` format itself; currently `1`; CI binds the file to `eg.schema.json` through it |
 | `schema` | no | Convention field pointing to the JSON Schema location; not required by YAML or JSON Schema |
@@ -59,7 +59,6 @@ stays with the owner.
 CI runs `.github/workflows/Tools/check_eg_config.py` (job `eg-config` in the EG workflow). Validation fails when:
 
 - `.eg.yaml` violates [eg.schema.json](../eg.schema.json): missing required fields, wrong data types, invalid enums, or disallowed properties
-- `guidelines_version` does not match `.guidelines-version` (normalized without a leading `v`)
 - a deviation references an unknown rule ID
 - a deviation has status `open` (not approved; CI or review stays blocked)
 - a `temporary` deviation is expired (`review_by` before the current date) or a `standing` deviation has an overdue review
@@ -68,16 +67,10 @@ CI runs `.github/workflows/Tools/check_eg_config.py` (job `eg-config` in the EG 
 When no `.eg.yaml` exists, the check passes with a notice; repositories without deviations are not forced to adopt the file. The template ships a starting
 `.eg.yaml`.
 
-## Compatibility with .guidelines-version
-
-`.guidelines-version` remains the compatibility pin for the applied catalog version and stays authoritative during migration. `guidelines_version` in `.eg.yaml`
-must match it (normalized without a leading `v`). Once all tools read `.eg.yaml` directly, `.guidelines-version` can be generated from `guidelines_version` or
-removed; that step is deferred (ADR-0003).
-
 ## Example
 
 ```yaml
-guidelines_version: 2.0.0-dev.0
+guidelines_version: 2.0.0
 guidelines_repository: https://github.com/johkoenig/engineering-guidelines
 schema_version: 1
 deviations:

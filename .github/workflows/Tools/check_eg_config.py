@@ -4,8 +4,8 @@
 
 The check loads the consumer-local .eg.yaml from the repository root, validates
 it against the JSON Schema eg.schema.json, and applies the semantic checks of
-ADR-0003: the pinned version must match .guidelines-version, deviation rule IDs
-must exist in the catalog, open deviations keep CI or review blocked, and
+ADR-0003: deviation rule IDs must exist in the catalog, open deviations keep CI
+or review blocked, and
 temporary or standing deviations must not be expired or overdue for review. A
 missing .eg.yaml passes with a notice.
 

@@ -3,10 +3,10 @@
 """Shared .eg.yaml configuration helpers (ADR-0003).
 
 Loads the consumer-local .eg.yaml file, validates it against the JSON Schema
-eg.schema.json, and applies the semantic checks: the pinned version must match
-.guidelines-version, deviation rule IDs must exist in the rule catalog, open
-deviations keep CI or review blocked, and temporary or standing deviations must
-not be expired or overdue for review.
+eg.schema.json, and applies the semantic checks: deviation rule IDs must exist
+in the rule catalog, open deviations keep CI or review blocked, and temporary
+or standing deviations must not be expired or overdue for review. The pinned
+version in guidelines_version is authoritative and needs no external match.
 """
 
 import json
@@ -17,8 +17,6 @@ from typing import Any, cast
 
 import jsonschema
 import yaml
-
-import rule_metadata
 
 CONFIG_FILE = ".eg.yaml"
 SCHEMA_FILE = "eg.schema.json"
@@ -121,22 +119,18 @@ def _parse_date(value: Any) -> date | None:
         return None
 
 
-def semantic_errors(config: dict[str, Any], known_rules: set[str], current_version: str, today: date) -> list[str]:
+def semantic_errors(config: dict[str, Any], known_rules: set[str], today: date) -> list[str]:
     """Return semantic validation errors beyond the JSON Schema (ADR-0003).
 
     Args:
         config (dict[str, Any]): Parsed .eg.yaml configuration.
         known_rules (set[str]): Rule IDs present in the rule catalog.
-        current_version (str): Normalized version from .guidelines-version.
         today (date): Current date used for expiry and review checks.
 
     Returns:
         list[str]: One error per semantic violation, empty when valid.
     """
-    errors = []
-    version = config.get("guidelines_version")
-    if not isinstance(version, str) or rule_metadata.normalize_version(version) != current_version:
-        errors.append(f"guidelines_version {version!r} does not match .guidelines-version {current_version!r} (ADR-0003)")
+    errors: list[str] = []
     deviations = config.get("deviations")
     if not isinstance(deviations, list):
         return errors
@@ -184,6 +178,5 @@ def config_errors(root: Path, today: date) -> list[str]:
         return []
     config = parse_config(config_path.read_text(encoding="utf-8"))
     errors = schema_errors(config, load_schema(root))
-    current_version = rule_metadata.read_current_version(root)
-    errors.extend(semantic_errors(config, known_rule_ids(root), current_version, today))
+    errors.extend(semantic_errors(config, known_rule_ids(root), today))
     return errors

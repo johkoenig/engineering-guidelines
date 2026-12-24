@@ -10,7 +10,7 @@
     "guidelines_version": {
       "type": "string",
       "pattern": "^v?\\d+\\.\\d+\\.\\d+([0-9A-Za-z.-]*)$",
-      "description": "Pinned guideline version; must match .guidelines-version (normalized without a leading v)."
+      "description": "Pinned guideline version; sole authoritative version source (ADR-0003)."
     },
     "guidelines_repository": {
       "type": "string",
