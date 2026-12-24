@@ -205,7 +205,7 @@ def main() -> int:
             api("POST", f"/issues/{number}/comments", token, repo, {"body": COMMENT})
             print(f"Posted triage guidance comment on issue #{number}.")
         return 0
-    except Exception as error:  # never fail the workflow: no failure emails, only warnings
+    except Exception as error:  # noqa: BLE001 - trust boundary: report and never fail the workflow
         print(f"WARNING: triage bot could not complete: {type(error).__name__}: {error}")
         return 0
 

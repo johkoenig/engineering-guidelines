@@ -13,11 +13,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
+- New pipeline gates for EG-COD-10 (layer structure), EG-COD-31 (distinct return types), and EG-COD-40 (exception handling); EG-SEC-32 now names PHP/Composer as
+  ecosystem example ([#115](https://github.com/johkoenig/engineering-guidelines/issues/115))
 - Consumer configuration `.eg.yaml` for explicit, owned, and expiring rule deviations, defined by ADR-0003, the structure document `docs/eg-conf-structure.md`,
   and the JSON Schema `eg.schema.json`, with CI validation via the new `eg-config` gate ([#143](https://github.com/johkoenig/engineering-guidelines/issues/143))
 
 ### Changed
 
+- V2.2 rule curation: eight rules removed (EG-COD-21/23/24/53/54, EG-DEV-12/32/33) and fourteen refined; the catalog now comprises 46 rules with fewer review
+  rules and language-specific enforcement examples ([#115](https://github.com/johkoenig/engineering-guidelines/issues/115))
 - Complete Redesign (V2): the rule catalog now lives in five subjects (code, docs, dev, sec, law); the development-version flow is adopted in EG-DEV-11.
   ([#115](https://github.com/johkoenig/engineering-guidelines/issues/115))
 

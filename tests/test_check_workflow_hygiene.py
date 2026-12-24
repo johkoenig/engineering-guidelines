@@ -45,7 +45,7 @@ class RepositoryTests(unittest.TestCase):
     def test_repository_workflows_pass(self) -> None:
         """Root workflows declare permissions and pin checkout credentials."""
         files = check_workflow_hygiene.workflow_files()
-        self.assertTrue(files, "no workflow files found — the check would run on nothing (EG-COD-54)")
+        self.assertTrue(files, "no workflow files found — the check would run on nothing")
         for path in files:
             with open(path, encoding="utf-8") as workflow_file:
                 content = workflow_file.read()

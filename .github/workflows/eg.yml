@@ -49,7 +49,7 @@ jobs:
   eg:
     name: "DEV-50: all checks are green before merge"
     if: always()
-    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, pr-metadata, pr-issue-ref, commit-messages, workflow-permissions, changelog, coverage, action-pins, rule-index, rule-last-change, doc-links, pinned-installs, third-party-licenses, dependency-audit, secrets-scan, authors, authorship-scan, strict-typing, docstrings, eg-config]
+    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, pr-metadata, pr-issue-ref, commit-messages, workflow-permissions, changelog, coverage, action-pins, rule-index, rule-last-change, doc-links, pinned-installs, third-party-licenses, dependency-audit, secrets-scan, authors, authorship-scan, strict-typing, docstrings, eg-config, return-types, exception-handling, layer-structure]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -216,7 +216,7 @@ jobs:
         run: python3 .github/workflows/tools/check_doc_links.py
 
   pinned-installs:
-    name: "COD-22: CI installs are hard-pinned"
+    name: "COD-21: CI installs are hard-pinned"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -226,7 +226,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - name: Pinning check (COD-22)
+      - name: Pinning check (COD-21)
         run: python3 .github/workflows/tools/check_pinned_installs.py
 
   third-party-licenses:
@@ -338,6 +338,56 @@ jobs:
         run: python3 .github/workflows/tools/check_docstrings.py
       - name: Code documentation over template tools (COD-60)
         run: python3 template/.github/workflows/tools/check_docstrings.py
+
+  return-types:
+    name: "COD-31: return values use distinct types"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Return type distinctness over root tools (COD-31)
+        run: python3 .github/workflows/tools/check_return_types.py
+      - name: Return type distinctness over template tools (COD-31)
+        run: python3 template/.github/workflows/tools/check_return_types.py
+
+  exception-handling:
+    name: "COD-40: exceptions are never swallowed"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install pinned CI toolchain
+        run: pip install -r requirements-ci.txt
+      - name: Exception safety over root tools (COD-40)
+        run: python3 .github/workflows/tools/check_exception_handling.py
+      - name: Exception safety over template tools (COD-40)
+        run: python3 template/.github/workflows/tools/check_exception_handling.py
+
+  layer-structure:
+    name: "COD-10: code is organized in clear layers"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Layer structure over root tools (COD-10)
+        run: python3 .github/workflows/tools/check_layer_structure.py
+      - name: Layer structure over template tools (COD-10)
+        run: python3 template/.github/workflows/tools/check_layer_structure.py
 
   commit-messages:
     name: "DEV-10: commit messages are conventional"

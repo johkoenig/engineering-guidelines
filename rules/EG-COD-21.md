@@ -1,8 +1,8 @@
 ---
 id: EG-COD-21
-title: The core is free of side effects
-enforcement: review
-binding: SHOULD
+title: Builds are deterministic
+enforcement: pipeline
+binding: MUST
 last-change: 2.0.0-dev.0
 ---
 
@@ -10,8 +10,11 @@ last-change: 2.0.0-dev.0
 
 <!-- SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors -->
 
-# The core is free of side effects
+# Builds are deterministic
 
-Pure units produce the same output for the same input and are testable without infrastructure; determinism starts at the single calculation, and testability
-follows automatically. Business logic is pure: the same input produces the same output, without I/O, network, clock, or hidden state. Side effects are pushed to
-the boundaries (adapters, entry points); the core depends on nothing outside itself.
+The same inputs produce the same outputs, reproducible up to the complete build. Wherever possible and technically sensible, pinned versions are used: tools,
+runtimes, and build dependencies are hard-pinned in the project manifest (for example the POM, pyproject.toml, or a requirements file), lockfiles, and CI
+images; workflow actions are pinned per EG-SEC-21. Libraries declare version ranges for what they ship — for Python libraries for example as wide ranges as
+appropriate — and consumers resolve them; the goal is that a program behaves as specified, which appropriate range choices of the libraries in the cycle ensure.
+A check in CI (`.github/workflows/tools/check_pinned_installs.py`) verifies the pinning of build tooling: workflow install commands must carry hard pins, and
+requirements files must pin every dependency with `==`.

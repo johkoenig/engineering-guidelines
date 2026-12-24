@@ -11,32 +11,41 @@ from unittest.mock import patch
 
 import support  # noqa: F401  # puts .github/workflows/tools on sys.path for tool imports
 import check_branch_name
-from check_branch_name import TECHNICAL_PREFIXES, is_valid_branch_name
+from check_branch_name import FORBIDDEN_PREFIXES, is_valid_branch_name
 
 
 class BranchNameTests(unittest.TestCase):
-    """Cover allowed prefixes, optional issue numbers, and invalid forms."""
+    """Cover arbitrary allowed prefixes, the forbidden list, and invalid forms."""
 
-    def test_all_technical_prefixes_accept_issue_numbers(self) -> None:
-        """Every derived technical prefix accepts the issue-number form."""
-        for prefix in TECHNICAL_PREFIXES:
-            with self.subTest(prefix=prefix):
-                self.assertTrue(is_valid_branch_name(f"{prefix}/42-update-dependencies"))
+    def test_any_lowercase_prefix_is_allowed(self) -> None:
+        """Any lowercase prefix is allowed, including initials and technical names."""
+        valid_names = (
+            "djk/42-update-dependencies",
+            "ab/fixed-login",
+            "feature/update-dependencies",
+            "fix/login-timeout",
+            "release/v1-2-0",
+            "maint/cleanup",
+            "random/update-dependencies",
+            "dependabot/update-dependencies",
+            "vibe/update-dependencies",
+        )
+        for name in valid_names:
+            with self.subTest(name=name):
+                self.assertTrue(is_valid_branch_name(name))
 
-    def test_type_list_is_derived_from_commitlint_config(self) -> None:
-        """The prefixes come from commitlint.config.mjs, feat written out as feature."""
-        self.assertIn("feature", TECHNICAL_PREFIXES)
-        self.assertNotIn("feat", TECHNICAL_PREFIXES)
-        self.assertIn("fix", TECHNICAL_PREFIXES)
-        self.assertIn("chore", TECHNICAL_PREFIXES)
-        self.assertIn("dependabot", TECHNICAL_PREFIXES)
-        self.assertIn("vibe", TECHNICAL_PREFIXES)
+    def test_forbidden_prefixes_fail(self) -> None:
+        """Feat and bugfix are forbidden to avoid duplicates with feature and fix."""
+        self.assertEqual(("feat", "bugfix"), FORBIDDEN_PREFIXES)
+        for name in ("feat/42-new-login", "feat/new-login", "bugfix/42-login", "bugfix/login"):
+            with self.subTest(name=name):
+                self.assertFalse(is_valid_branch_name(name))
 
-    def test_written_out_feature_and_extras_accept_descriptions_without_issues(self) -> None:
-        """Feature (written out) and the additional prefixes accept the form without an issue."""
-        self.assertTrue(is_valid_branch_name("feature/update-dependencies"))
-        self.assertTrue(is_valid_branch_name("dependabot/update-dependencies"))
-        self.assertTrue(is_valid_branch_name("vibe/update-dependencies"))
+    def test_optional_issue_number_form(self) -> None:
+        """The issue-number form is accepted with any allowed prefix."""
+        self.assertTrue(is_valid_branch_name("djk/42-update-dependencies"))
+        self.assertTrue(is_valid_branch_name("release/7-bump-version"))
+        self.assertFalse(is_valid_branch_name("feat/42-new-login"))
 
     def test_dependabot_native_names_are_valid(self) -> None:
         """Dependabot branches keep their native generated names (EG-DEV-21)."""
@@ -57,31 +66,15 @@ class BranchNameTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertFalse(is_valid_branch_name(name))
 
-    def test_vibe_branches_keep_the_standard_pattern(self) -> None:
-        """Vibe branches do not get the native name form (no evidence, strict pattern)."""
-        self.assertFalse(is_valid_branch_name("vibe/42-update_dependencies"))
-        self.assertFalse(is_valid_branch_name("vibe/some_feature.x"))
-
-    def test_author_initials_remain_valid(self) -> None:
-        """Lowercase author initials remain a valid prefix variant."""
-        self.assertTrue(is_valid_branch_name("ab/42-fix-login-timeout"))
-        self.assertTrue(is_valid_branch_name("ab/fixed-login"))
-
-    def test_retired_prefixes_fail(self) -> None:
-        """Feat (abbreviated), release, and maint are no longer allowed prefixes."""
-        for name in ("feat/42-new-login", "release/42-v1-2-0", "maint/42-cleanup"):
-            with self.subTest(name=name):
-                self.assertFalse(is_valid_branch_name(name))
-
     def test_invalid_branch_names_fail(self) -> None:
-        """Unknown prefixes, uppercase text, underscores, and extra slashes fail."""
+        """Uppercase, underscores, extra slashes, and missing descriptions fail."""
         invalid_names = (
             "main",
-            "random/42-update-dependencies",
-            "chore/42-Update-dependencies",
-            "vibe/42-update_dependencies",
+            "djk/42-Update-dependencies",
+            "djk/42-update_dependencies",
             "fix/42-update-dependencies/extra",
             "fix/-update-dependencies",
+            "DJK/42-update",
         )
         for name in invalid_names:
             with self.subTest(name=name):
@@ -89,7 +82,7 @@ class BranchNameTests(unittest.TestCase):
 
     def test_main_entry_point(self) -> None:
         """The branch CLI covers usage, invalid input, and successful validation."""
-        cases: tuple[tuple[list[str], int], ...] = (([], 2), (["not-a-branch"], 1), (["vibe/valid-branch"], 0))
+        cases: tuple[tuple[list[str], int], ...] = (([], 2), (["not-a-branch"], 1), (["djk/valid-branch"], 0))
         for arguments, expected in cases:
             with self.subTest(arguments=arguments):
                 with patch.object(sys, "argv", ["check_branch_name.py", *arguments]), redirect_stdout(io.StringIO()):

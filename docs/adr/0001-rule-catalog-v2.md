@@ -20,7 +20,7 @@ configurations. The catalog needed a redesign in which every rule is checkable a
 - Every rule must be checkable — pipeline first, review only when a machine check is infeasible
 - The catalog stays lean: fewer rules that are followed rather than many that are ignored
 - Single source of truth: rule details live in pinned configs, documents link instead of replicating
-- Stable, subject-derived IDs; exactly one file per rule
+- Subject-derived IDs, stable from the first release; exactly one file per rule
 - Deterministic tooling: formatted documents land in the repo and are verified in CI
 
 ## Considered Options
@@ -34,12 +34,13 @@ configurations. The catalog needed a redesign in which every rule is checkable a
 
 Chosen option: "Clean redesign with positive selection", because incremental evolution would have kept unverifiable rules and duplicated knowledge alive.
 
-The catalog consists of 54 rules in 5 subjects — code (`EG-COD`), docs (`EG-DOC`), dev (`EG-DEV`), sec (`EG-SEC`), law (`EG-LAW`) — one file per rule under
+The catalog consists of 46 rules in 5 subjects — code (`EG-COD`), docs (`EG-DOC`), dev (`EG-DEV`), sec (`EG-SEC`), law (`EG-LAW`) — one file per rule under
 `rules/` with exactly five frontmatter fields (`id`, `title`, `subject`, `enforcement`, `binding`) plus a normative body whose first sentence states the
 rationale. Enforcement is `pipeline` or `review` (`prevention` and `convention` were struck; linter and pre-commit are subsumed into `pipeline`, no git hooks).
 Binding is `MUST` (absolute, a violation blocks) or `SHOULD` (the rule applies in general, defined exceptions are allowed; a violation without an applicable
-exception is reported). IDs follow the subject prefix; 01–09 stay empty per subject and the groups start at 10, 20, 30, …; IDs are never renumbered or reused.
-Indexes are generated views (`rules/index.md`) that contain only links and titles — the rule files remain the single source of truth.
+exception is reported). IDs follow the subject prefix; 01–09 stay empty per subject and the groups start at 10, 20, 30, …; IDs are stable from the first
+release; during the development phase rules may be renumbered to close gaps. Indexes are generated views (`rules/index.md`) that contain only links and titles —
+the rule files remain the single source of truth.
 
 ### Consequences
 
