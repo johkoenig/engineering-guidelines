@@ -12,7 +12,60 @@ last-change: 2.0.0-dev.0
 
 # Return values use distinct types
 
-Distinct return types make APIs predictable and machine-checkable. Be strict in what you return: whenever a more specific datatype is available, it is used —
-output sides use distinct, defined types rather than generic ones (for example Java's Object is never a return value). An exception is a return value and must
-be a distinct, specific exception class. The check is language-specific and runs in CI in the opposite direction of EG-COD-30: it looks for a more precise or
-narrowed type that fulfills the rule.
+## Purpose
+
+Distinct return types make APIs predictable and machine-checkable. They improve type safety and self-documentation.
+
+## Rule
+
+Output sides use distinct, defined types rather than generic ones:
+
+- Whenever a more specific datatype is available, it is used
+- Generic types like `Object` (Java), `Any` (Python) are never return values (unless truly unavoidable)
+- Return values are as specific as possible
+- Exceptions are return values and must be distinct, specific exception classes
+
+## Examples
+
+### ✅ Good (Java)
+
+````java
+public String getUserName(Long id) {  // specific type
+    // ...
+}
+
+public Optional<User> findUser(String email) {  // specific, expresses absence
+    // ...
+}
+```text
+### ❌ Bad (Java)
+
+```java
+public Object getUserData(String id) {  // too generic
+    // ...
+}
+````
+
+### ✅ Good (Python)
+
+````python
+def get_user(user_id: int) -> User | None:
+    # ...
+```text
+### ❌ Bad (Python)
+
+```python
+def get_user(user_id: int) -> Any:  # too generic
+    # ...
+````
+
+## Enforcement
+
+- **Pipeline**: Language-specific check runs in CI in the opposite direction of EG-COD-30
+- Looks for a more precise or narrowed type that fulfills the rule
+- Violations are blocking
+
+## References
+
+- Related: EG-COD-30 (Input sides accept broad types)
+- Related: EG-COD-20 (Strict typing is enforced)

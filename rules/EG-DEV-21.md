@@ -12,8 +12,44 @@ last-change: 2.0.0-dev.0
 
 # Branch names are lowercase and carry a prefix
 
-Uniform names make branches findable; delete-on-merge keeps the repository clean. Branch names are lowercase and carry a prefix. Any prefix is allowed except a
-small forbidden list that avoids duplicates: `feat` is not allowed — it must be written `feature` — and `bugfix` is not allowed — it must be `fix`. Branches
-opened by dependabot keep their native generated names (for example `dependabot/github_actions/actions/checkout-7.0.1`). Delete-on-merge is enabled: when a pull
-request is merged, its branch is deleted automatically. The executable pattern lives in the pinned branch-name check
-(.github/workflows/tools/check_branch_name.py).
+## Purpose
+
+Uniform names make branches findable; delete-on-merge keeps the repository clean.
+
+## Rule
+
+Branch names are lowercase and carry a prefix:
+
+- **Allowed prefixes**: Any prefix except a small forbidden list
+- **Forbidden**: `feat` (must be `feature`), `bugfix` (must be `fix`)
+- **Dependabot branches** keep their native generated names (e.g., `dependabot/github_actions/actions/checkout-7.0.1`)
+- **Delete-on-merge** is enabled: when a pull request is merged, its branch is deleted automatically
+
+## Examples
+
+### ✅ Good
+
+```text
+feature/user-authentication
+fix/null-pointer-exception
+docs/update-readme
+chore/update-dependencies
+```
+
+### ❌ Bad
+
+```text
+feat/new-feature        # should be "feature/"
+bugfix/login-issue      # should be "fix/"
+Feature/uppercase       # must be lowercase
+```
+
+## Enforcement
+
+- **Pipeline**: `.github/workflows/tools/check_branch_name.py` checks branch names
+- Delete-on-merge configured at repository level
+- Violations are blocking
+
+## References
+
+- Tool: `.github/workflows/tools/check_branch_name.py`

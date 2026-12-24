@@ -12,7 +12,29 @@ last-change: 2.0.0-dev.0
 
 # Authorship appears only in allowed places
 
-Authorship is visible only in a few machine-checkable places; no scattered personal references. In project files, authorship information (names and email
-addresses of contributors) appears only in SPDX headers, in AUTHORS.md, and in the Deciders attribution line of architecture decision records under docs/adr/;
-commit metadata and trailers are exempt. A pipeline check scans project files for the names and email addresses of human contributors (derived from the git
-author history) and fails on any occurrence outside these allowed places.
+## Purpose
+
+Authorship is visible only in a few machine-checkable places; no scattered personal references.
+
+## Rule
+
+In project files, authorship information (names and email addresses of contributors) appears **only** in:
+
+1. **SPDX headers**
+2. **AUTHORS.md**
+3. **Deciders attribution line** of architecture decision records under `docs/adr/`
+4. **Commit metadata and trailers** are exempt
+
+A pipeline check scans project files for the names and email addresses of human contributors (derived from the git author history) and fails on any occurrence
+outside these allowed places.
+
+## Enforcement
+
+- **Pipeline**: Pipeline check scans project files for contributor names/emails
+- Violations are blocking
+
+## References
+
+- Related: EG-LAW-11 (Commentable files carry SPDX headers)
+- Related: EG-LAW-20 (AUTHORS.md names every contributor)
+- Related: EG-DEV-40 (AI involvement is disclosed and has a human operator)

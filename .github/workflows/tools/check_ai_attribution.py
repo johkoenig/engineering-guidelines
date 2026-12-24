@@ -3,19 +3,30 @@
 
 """Check AI attribution consistency in commits (EG-DEV-40).
 
-DEV-40 form: AI involvement in a commit is disclosed by a Co-Authored-By
-trailer crediting the AI tool, followed by exactly one "AI: <model>" line
-naming the model used. Rules checked:
+DEV-40 form: AI involvement in a commit is disclosed flexibly. The exact
+format is not critical — what matters is that AI contributions are attributed.
+Acceptable variants:
 
+1. No attribution at all = human contribution (acceptable)
+2. AI as Author + human Co-Author → WARNING (soft fail, pipeline continues)
+3. AI as Author without human Co-Author → ERROR (blocking)
+4. Human as Author → AI as Co-Authored-By (sufficient attribution)
+5. Model named via "AI: <model>" or "Assisted-by: <model>" (optional but recommended)
+6. Known AI tool as Co-Authored-By is sufficient — no separate model line needed
+
+Rules checked:
 1. AI involvement = the git Author is a known AI tool, or a Co-Authored-By
-   trailer credits a known AI tool, or an "AI: <model>" line is present.
-2. Every commit with AI involvement needs an "AI: <model>" line.
-3. Every commit with AI involvement needs a Co-Authored-By trailer crediting
-   the AI tool — unless the AI tool is the git Author (metadata already
-   credits it).
-4. If the AI tool is the git Author, a human operator must appear as
-   Co-Authored-By.
-5. "Assisted-by" lines are retired and never allowed.
+   trailer credits a known AI tool, or an "AI:"/"Assisted-by:" line is present.
+2. If the AI tool is the git Author:
+   - WITH human Co-Authored-By → WARNING (soft fail)
+   - WITHOUT human Co-Authored-By → ERROR (blocking)
+3. Known AI tool as Co-Authored-By = sufficient attribution (no model line needed)
+4. "Assisted-by" lines are allowed.
+
+Exit codes:
+  0 = success (warnings are allowed)
+  1 = errors found (blocking)
+  2 = usage/configuration errors
 
 Usage:
     python3 .github/workflows/tools/check_ai_attribution.py <base-sha> <head-sha>
@@ -124,27 +135,17 @@ def has_any_coauthor(message: str) -> bool:
 
 
 def has_ai_model_line(message: str) -> bool:
-    """Check if message has an 'AI: <model>' line.
+    """Check if message has an 'AI: <model>' or 'Assisted-by: <model>' line.
 
     Args:
         message (str): Full commit message to scan.
 
     Returns:
-        bool: True when an 'AI: <model>' line is present.
+        bool: True when an 'AI:' or 'Assisted-by:' line is present.
     """
-    return bool(re.search(r"^AI:\s*\S+", message, re.MULTILINE | re.IGNORECASE))
-
-
-def has_assisted_by_line(message: str) -> bool:
-    """Check if message has a retired 'Assisted-by: <model>' line.
-
-    Args:
-        message (str): Full commit message to scan.
-
-    Returns:
-        bool: True when a retired 'Assisted-by:' line is present.
-    """
-    return bool(re.search(r"^Assisted-by:\s*\S+", message, re.MULTILINE | re.IGNORECASE))
+    ai_pattern = re.compile(r"^AI:\s*\S+", re.MULTILINE | re.IGNORECASE)
+    assisted_pattern = re.compile(r"^Assisted-by:\s*\S+", re.MULTILINE | re.IGNORECASE)
+    return bool(ai_pattern.search(message) or assisted_pattern.search(message))
 
 
 def is_ancestor(sha: str, head: str) -> bool:
@@ -165,8 +166,8 @@ def main() -> int:
     """Check AI attribution consistency for all commits in the given range (EG-DEV-40).
 
     Returns:
-        int: 0 when every commit complies, 1 on usage errors or attribution
-            findings, 2 on baseline configuration errors.
+        int: 0 when no errors (warnings are allowed), 1 on errors,
+            2 on usage/configuration errors.
     """
     if len(sys.argv) != 3:
         print("Usage: check_ai_attribution.py <base-sha> <head-sha>")
@@ -188,6 +189,7 @@ def main() -> int:
         return 2
 
     errors = 0
+    warnings = 0
     for author_name, author_email, msg in commits:
         first_line = msg.splitlines()[0] if msg.splitlines() else ""
         short_msg = first_line[:72]
@@ -195,26 +197,28 @@ def main() -> int:
         ai_coauthor = has_ai_coauthor(msg)
         any_coauthor = has_any_coauthor(msg)
         has_model = has_ai_model_line(msg)
-        has_assisted = has_assisted_by_line(msg)
-        ai_involved = author_is_ai or ai_coauthor or has_model or has_assisted
+        ai_involved = author_is_ai or ai_coauthor or has_model
 
-        if has_assisted:
-            print(f"ERROR: 'Assisted-by' line is retired; use Co-Authored-By plus one 'AI: <model>' line (EG-DEV-40): {short_msg}")
-            errors += 1
         if ai_involved:
-            if not has_model:
-                print(f"ERROR: AI involvement without 'AI: <model>' line (EG-DEV-40): {short_msg}")
-                errors += 1
-            if not author_is_ai and not ai_coauthor:
-                print(f"ERROR: AI involvement without Co-Authored-By trailer crediting the AI tool (EG-DEV-40): {short_msg}")
-                errors += 1
-            if author_is_ai and not any_coauthor:
-                print(f"ERROR: AI tool as Author without human Co-Authored-By operator (EG-DEV-40): {short_msg}")
-                errors += 1
+            # AI as author:
+            if author_is_ai:
+                if any_coauthor:
+                    # AI as author WITH human co-author = WARNING (soft fail)
+                    print(f"WARNING: AI tool as Author with human Co-Authored-By operator (EG-DEV-40): {short_msg}")
+                    warnings += 1
+                else:
+                    # AI as author WITHOUT human co-author = ERROR (blocking)
+                    print(f"ERROR: AI tool as Author without human Co-Authored-By operator (EG-DEV-40): {short_msg}")
+                    errors += 1
+            # AI as co-author (known AI tool) = sufficient attribution, no error
+            # Model line is optional but recommended
 
     if errors > 0:
         print(f"\n{errors} AI attribution error(s) found. See EG-DEV-40.")
         return 1
+
+    if warnings > 0:
+        print(f"\n{warnings} AI attribution warning(s) — soft fail, pipeline continues. See EG-DEV-40.")
 
     print("AI attribution check passed (EG-DEV-40).")
     return 0

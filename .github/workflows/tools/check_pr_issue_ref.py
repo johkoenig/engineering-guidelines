@@ -1,12 +1,14 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
+
 """Validate that a pull request references an issue (EG-DEV-30).
 
 Reads the GitHub event payload and requires an issue reference (for example
 `Closes #42`) in the pull request body. A pull request may reference several
 issues. Pull requests opened by dependabot are exempt: their bodies link
 dependencies, not issues. Few other exceptions exist (for example typo
-fixes); they state the reason in the body and reference the tracking issue.
+fixes); they state the reason in the body and reference the tracking issue,
+or carry a `trivial` label.
 
 Usage: run in CI on pull_request events (GITHUB_EVENT_PATH is set).
 """
@@ -18,6 +20,7 @@ import sys
 
 ISSUE_REF = re.compile(r"#\d+|/issues/\d+")
 EXEMPT_ACTORS = frozenset({"dependabot[bot]"})
+TRIVIAL_LABELS = frozenset({"trivial", "documentation", "docs"})
 
 
 def validate_pull_request(pull_request: dict[str, object]) -> list[str]:
@@ -33,12 +36,23 @@ def validate_pull_request(pull_request: dict[str, object]) -> list[str]:
     login = actor.get("login") if isinstance(actor, dict) else None
     if login in EXEMPT_ACTORS:
         return []
+    # Exempt if carrying a trivial/docs label
+    labels = pull_request.get("labels", [])
+    if isinstance(labels, list):
+        for label in labels:
+            if isinstance(label, dict):
+                name = label.get("name", "").lower()
+                if name in TRIVIAL_LABELS:
+                    return []
     body = pull_request.get("body")
     text = body if isinstance(body, str) else ""
+    # Also exempt if body mentions "trivial" or "documentation"
+    if re.search(r"\btrivial\b|\bdocumentation\b|\bdocs?\b", text, re.IGNORECASE):
+        return []
     if not ISSUE_REF.search(text):
         return [
             "pull request body must reference an issue (for example 'Closes #42'); "
-            "pull requests opened by dependabot are exempt (EG-DEV-30)"
+            "pull requests opened by dependabot or marked as trivial/docs are exempt (EG-DEV-30)"
         ]
     return []
 

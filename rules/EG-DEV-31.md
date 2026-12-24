@@ -12,6 +12,45 @@ last-change: 2.0.0-dev.0
 
 # Issues carry type and area metadata
 
-Metadata makes issues triageable and findable. Every issue has exactly one native type (Bug, Feature, or Task) and carries at least one type label and, where
-applicable, area labels. Type and area are independent metadata layers and are never inferred from each other. Pull requests carry at least one type label from
-the same set; automated dependency updates carry the `dependencies` label. Details live in the pinned issue templates and the triage workflow.
+## Purpose
+
+Metadata makes issues triageable and findable.
+
+## Rule
+
+Every issue has exactly one native type (Bug, Feature, or Task) and carries:
+
+- At least one **type label** (bug, feature, task)
+- Where applicable, **area labels** (e.g., `area/api`, `area/docs`)
+- Type and area are independent metadata layers and are never inferred from each other
+- Pull requests carry at least one type label from the same set
+- Automated dependency updates carry the `dependencies` label
+
+## Examples
+
+### ✅ Good
+
+```text
+Issue labels: bug, area/api
+Issue labels: feature, area/ui
+PR labels: bug
+Dependabot PR labels: dependencies
+```
+
+### ❌ Bad
+
+```text
+Issue labels: (none)
+Issue labels: bug, feature  # exactly one type allowed
+```
+
+## Enforcement
+
+- **Pipeline**: Issue metadata checked in CI via triage workflow
+- Details live in the pinned issue templates and the triage workflow
+- Violations are blocking
+
+## References
+
+- Related: EG-DEV-30 (Every pull request references an issue)
+- Related: EG-DEV-51 (Issue and pull request templates are provided)

@@ -12,7 +12,48 @@ last-change: 2.0.0-dev.0
 
 # Every pull request references an issue
 
-Every change is bound to a discussed issue, which keeps it traceable. Every pull request references the issue or issues it resolves, for example `Closes #42`. A
-pull request may resolve more than one issue. Few exceptions exist for trivial fixes that cannot reasonably be discussed first (for example typos); such a pull
-request is marked as trivial in the pull request — for example with a label or a note in the body — and the reason is stated there. Enforced by a pull-request
-body check in CI (`.github/workflows/tools/check_pr_issue_ref.py`): the body must contain an issue reference; pull requests opened by dependabot are exempt.
+## Purpose
+
+Every change is bound to a discussed issue, which keeps it traceable.
+
+## Rule
+
+Every pull request references the issue or issues it resolves, for example `Closes #42`:
+
+- A pull request may resolve more than one issue
+- Few exceptions exist for trivial fixes that cannot reasonably be discussed first (for example typos)
+- Such a pull request is marked as trivial in the pull request (label or note in body) and the reason is stated
+
+## Examples
+
+### ✅ Good
+
+```text
+Title: feat(api): add user registration endpoint
+Body: Closes #42
+```
+
+```text
+Title: fix: correct typo in README
+Body: Trivial fix — typo correction. No issue needed.
+Label: trivial
+```
+
+### ❌ Bad
+
+```text
+Title: feat: new feature
+Body: (no issue reference)
+```
+
+## Enforcement
+
+- **Pipeline**: `.github/workflows/tools/check_pr_issue_ref.py` checks pull-request body
+- The body must contain an issue reference
+- Pull requests opened by dependabot are exempt
+- Violations are blocking
+
+## References
+
+- Tool: `.github/workflows/tools/check_pr_issue_ref.py`
+- Related: EG-DEV-31 (Issues carry type and area metadata)
