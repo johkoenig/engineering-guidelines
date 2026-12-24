@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+import support  # noqa: F401  # puts .github/workflows/tools on sys.path for tool imports
 from check_issue_metadata import PR_TYPE_LABELS, main, validate_issue, validate_labels
 
 

@@ -10,6 +10,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
+import support  # noqa: F401  # puts .github/workflows/tools on sys.path for tool imports
 import generate_rule_index as gen
 import rule_metadata
 

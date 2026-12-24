@@ -17,6 +17,7 @@ from typing import cast
 import unittest
 from unittest.mock import patch
 
+import support  # noqa: F401  # puts .github/workflows/tools on sys.path for tool imports
 import release_tag
 
 COMMIT = "1" * 40
@@ -26,7 +27,7 @@ ANNOTATED_TAG_SHA = "a" * 40
 TAG = "v1.2.3"
 DETACHED_TAG = "untagged-8ca8586ebb1d5ad62998"
 REPOSITORY = "example/project"
-REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 NOTES = "### Security\n\n- Automate release finalization.\n"
 
 
@@ -1034,7 +1035,7 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
     def test_ci_runs_release_tool_tests(self) -> None:
         """The main CI workflow executes the release tool unit tests."""
         workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
-        self.assertIn("python3 -m unittest discover -s .github/workflows/tools/Test -t .github/workflows/tools -p 'test_*.py'", workflow)
+        self.assertIn("python3 -m unittest discover -s tests -p 'test_*.py'", workflow)
 
 
 if __name__ == "__main__":

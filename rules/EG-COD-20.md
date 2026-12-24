@@ -16,4 +16,4 @@ Strict typing surfaces as many errors as possible in the IDE or at compile time 
 tooling allow: no weak typing, no untyped signatures, and variables carry explicit type annotations wherever inference is not unambiguous. Packages ship their
 type information (for example py.typed for Python). Static checks run with the strictest available settings in the IDE and in CI; violations are blocking. For
 Python, the pipeline gate .github/workflows/tools/check_strict_typing.py runs mypy --strict (pinned in requirements-ci.txt) over the .github/workflows/tools/
-directory, covering both the root tools and the template copies.
+directory (root and template copies) and, in the root repository, the top-level tests/ directory.

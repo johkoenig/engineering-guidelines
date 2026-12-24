@@ -14,5 +14,5 @@ last-change: 2.0.0-dev.0
 
 All third-party content and its licenses are documented in one place. THIRD-PARTY-LICENSES.md at the repository root lists all third-party content the project
 relies on — dependencies and external sources — each with its license and provenance. Adapted third-party text carries an attribution with source and license.
-Existence and completeness are enforced in CI: the repository-contract check (.github/workflows/tools/test_repository_contracts.py) verifies existence, and
+Existence and completeness are enforced in CI: the repository-contract check (tests/test_repository_contracts.py) verifies existence, and
 .github/workflows/tools/check_third_party_licenses.py verifies that every dependency declared in a requirements manifest is listed in the file.

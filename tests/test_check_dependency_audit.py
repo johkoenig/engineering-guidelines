@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 from typing import Any
 from unittest.mock import patch
 
+import support  # noqa: F401  # puts .github/workflows/tools on sys.path for tool imports
 import check_dependency_audit as audit
 
 
@@ -171,7 +172,7 @@ class RepositoryTests(unittest.TestCase):
 
     def test_real_audit_runs_as_dedicated_ci_gate(self) -> None:
         """Document that the live audit is covered by the dependency-audit job."""
-        workflow = (Path(__file__).resolve().parents[4] / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
+        workflow = (Path(__file__).resolve().parents[1] / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
         self.assertIn("python3 .github/workflows/tools/check_dependency_audit.py", workflow)
         self.assertIn("pip install -r requirements-ci.txt", workflow)
 

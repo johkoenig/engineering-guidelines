@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+import support  # noqa: F401  # puts .github/workflows/tools on sys.path for tool imports
 import rule_metadata
 
 

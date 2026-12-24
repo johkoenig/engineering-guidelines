@@ -11,6 +11,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
+import support  # noqa: F401  # puts .github/workflows/tools on sys.path for tool imports
 import check_docstrings as docstring_gate
 
 
@@ -126,6 +127,43 @@ class MainTests(unittest.TestCase):
             ):
                 with redirect_stdout(io.StringIO()):
                     self.assertEqual(0, docstring_gate.main())
+
+
+    def test_tests_directory_is_scanned(self) -> None:
+        """The top-level tests directory joins the scanner targets when present."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tools = root / ".github" / "workflows" / "tools"
+            tools.mkdir(parents=True)
+            (tools / "example.py").write_text("x = 1\n", encoding="utf-8")
+            (root / "tests").mkdir()
+            (root / "tests" / "test_example.py").write_text("x = 1\n", encoding="utf-8")
+            commands: list[list[str]] = []
+
+            def capturing_run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+                """Record the scanner command and report success.
+
+                Args:
+                    command (list[str]): Scanner command line (recorded).
+                    **kwargs (object): Further subprocess.run arguments (unused).
+
+                Returns:
+                    subprocess.CompletedProcess[str]: A successful process result.
+                """
+                commands.append(command)
+                return completed(0)
+
+            with (
+                patch.object(docstring_gate, "REPO_ROOT", root),
+                patch.object(subprocess, "run", side_effect=capturing_run),
+                patch.object(importlib.util, "find_spec", return_value=object()),
+            ):
+                with redirect_stdout(io.StringIO()):
+                    self.assertEqual(0, docstring_gate.main())
+            self.assertEqual(2, len(commands))
+            for command in commands:
+                self.assertIn(".github/workflows/tools", command)
+                self.assertIn("tests", command)
 
 
 if __name__ == "__main__":

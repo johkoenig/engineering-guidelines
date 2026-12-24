@@ -12,6 +12,7 @@ from contextlib import redirect_stdout
 from typing import Any
 from unittest.mock import mock_open, patch
 
+import support  # noqa: F401  # puts .github/workflows/tools on sys.path for tool imports
 import issue_triage_bot
 
 

@@ -10,6 +10,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
+import support  # noqa: F401  # puts .github/workflows/tools on sys.path for tool imports
 import check_authors
 import check_authorship as authorship
 

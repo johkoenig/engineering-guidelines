@@ -5,7 +5,8 @@
 Every package, class, method, and field carries a documentation block, and the
 block is complete: methods document all input parameters, the return value,
 and every exception that can be thrown. This gate runs two pinned scanners
-over the pipeline tools in .github/workflows/tools (including Test/):
+over the pipeline tools in .github/workflows/tools and, in the root repository,
+over the top-level tests directory:
 
 - ruff with the pydocstyle rules (presence and format). Test methods are
   exempt from the presence rule D102 — their descriptive names carry the
@@ -30,6 +31,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]  # .github/workflows/tools/<file>.py -> repository root
 TOOLS_TARGET = ".github/workflows/tools"
+TESTS_TARGET = "tests"
 RUFF_RULES = ",".join(
     [
         "D100",
@@ -54,7 +56,7 @@ RUFF_RULES = ",".join(
         "D415",
     ]
 )
-TEST_METHOD_IGNORE = ".github/workflows/tools/Test/*.py:D102"
+TEST_METHOD_IGNORE = "tests/*.py:D102"
 # Overrides the pydoclint default (\.git|\.tox): the default would match the
 # ".github" path component and skip every file. This pattern excludes .tox and
 # real .git directories (path component) without touching .github.
@@ -84,7 +86,7 @@ def run_scanner(command: list[str], name: str) -> int:
 
 
 def main() -> int:
-    """Run both documentation scanners over the pipeline tools directory.
+    """Run both documentation scanners over the pipeline tools and the tests.
 
     Returns:
         int: 0 when clean, 1 on violations, 2 on scanner failure.
@@ -97,11 +99,15 @@ def main() -> int:
     if not target.is_dir() or not any(target.glob("*.py")):
         print("SKIP: no pipeline tools found (EG-COD-60).")
         return 0
+    targets = [TOOLS_TARGET]
+    tests_target = REPO_ROOT / TESTS_TARGET
+    if tests_target.is_dir() and any(tests_target.glob("*.py")):
+        targets.append(TESTS_TARGET)
     worst = 0
     worst = max(
         worst,
         run_scanner(
-            [sys.executable, "-m", "ruff", "check", "--isolated", "--select", RUFF_RULES, "--per-file-ignores", TEST_METHOD_IGNORE, TOOLS_TARGET],
+            [sys.executable, "-m", "ruff", "check", "--isolated", "--select", RUFF_RULES, "--per-file-ignores", TEST_METHOD_IGNORE, *targets],
             "ruff",
         ),
     )
@@ -117,7 +123,7 @@ def main() -> int:
                 "--allow-init-docstring=True",
                 "--exclude",
                 PYDOCLINT_EXCLUDE,
-                TOOLS_TARGET,
+                *targets,
             ],
             "pydoclint",
         ),

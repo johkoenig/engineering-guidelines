@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 
+import support  # noqa: F401  # puts .github/workflows/tools on sys.path for tool imports
 import compact_tables
 
 

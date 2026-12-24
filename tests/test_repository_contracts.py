@@ -6,7 +6,7 @@
 from pathlib import Path
 import unittest
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 
 
 def read_frontmatter(path: Path) -> dict[str, str]:
@@ -136,7 +136,7 @@ class RepositoryContractTests(unittest.TestCase):
         template_ci = (REPOSITORY_ROOT / "template" / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
         self.assertIn("python3 .github/workflows/tools/check_branch_name.py", root_ci)
         self.assertIn("python3 .github/workflows/tools/check_branch_name.py", template_ci)
-        self.assertIn("python3 -m unittest discover -s .github/workflows/tools/Test -t .github/workflows/tools -p 'test_*.py'", root_ci)
+        self.assertIn("python3 -m unittest discover -s tests -p 'test_*.py'", root_ci)
 
     def test_template_ci_runs_generic_gates(self) -> None:
         """Template CI runs the generic gates root has (EG-SEC-21, EG-SEC-22, #129)."""
@@ -155,11 +155,11 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("python3 .github/workflows/tools/check_docstrings.py", template_ci)
 
     def test_every_tool_module_has_tests(self) -> None:
-        """Every tool module in .github/workflows/tools has a matching test module in Test/ (EG-COD-11, #130)."""
+        """Every tool module in .github/workflows/tools has a matching tests/test_* module (EG-COD-11, #130)."""
         tools_dir = REPOSITORY_ROOT / ".github" / "workflows" / "tools"
-        test_dir = tools_dir / "Test"
+        test_dir = REPOSITORY_ROOT / "tests"
         self.assertTrue(tools_dir.is_dir(), "missing standard tools directory (EG-COD-11)")
-        self.assertTrue(test_dir.is_dir(), "missing standard tools test directory (EG-COD-11)")
+        self.assertTrue(test_dir.is_dir(), "missing standard tests directory (EG-COD-11)")
         modules = {
             path.stem
             for path in tools_dir.glob("*.py")
@@ -171,8 +171,13 @@ class RepositoryContractTests(unittest.TestCase):
             self.assertIn(
                 f"test_{module}",
                 tests,
-                f"tools/{module}.py has no matching tools/Test/test_{module}.py (EG-COD-11)",
+                f"tools/{module}.py has no matching tests/test_{module}.py (EG-COD-11)",
             )
+
+    def test_github_workflows_are_test_free(self) -> None:
+        """No test modules below .github; contract tests live in top-level tests/ (EG-COD-11)."""
+        leftovers = sorted((REPOSITORY_ROOT / ".github").rglob("test_*.py"))
+        self.assertEqual([], leftovers)
 
 
 if __name__ == "__main__":
