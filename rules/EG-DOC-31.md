@@ -18,6 +18,6 @@ desired behavior is produced by the pinned tooling, which runs in CI:
 
 ```bash
 mdformat --wrap 160 --number <files>
-python3 .github/workflows/Tools/compact_tables.py <files>
+python3 .github/workflows/tools/compact_tables.py <files>
 npx --yes markdownlint-cli2@0.25.0 --config .markdownlint.yaml "**/*.md"
 ```
