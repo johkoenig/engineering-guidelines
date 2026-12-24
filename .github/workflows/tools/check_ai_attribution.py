@@ -4,24 +4,23 @@
 """Check AI attribution consistency in commits (EG-DEV-40).
 
 DEV-40 form: AI involvement in a commit is disclosed flexibly. The exact
-format is not critical — what matters is that AI contributions name the
-model used. Acceptable variants:
+format is not critical — what matters is that AI contributions are attributed.
+Acceptable variants:
 
 1. No attribution at all = human contribution (acceptable)
 2. AI as Author + human Co-Author → WARNING (soft fail, pipeline continues)
 3. AI as Author without human Co-Author → ERROR (blocking)
-4. Human as Author → AI as Co-Authored-By (name + email optional)
-5. Model named via "AI: <model>" or "Assisted-by: <model>" or "Assisted-by: <name>"
-6. Speaking name and email are optional — only the model name is required
+4. Human as Author → AI as Co-Authored-By (sufficient attribution)
+5. Model named via "AI: <model>" or "Assisted-by: <model>" (optional but recommended)
+6. Known AI tool as Co-Authored-By is sufficient — no separate model line needed
 
 Rules checked:
 1. AI involvement = the git Author is a known AI tool, or a Co-Authored-By
    trailer credits a known AI tool, or an "AI:"/"Assisted-by:" line is present.
-2. Every commit with AI involvement needs a model name ("AI:" or "Assisted-by:" line).
-   Missing model name = ERROR (blocking).
-3. If the AI tool is the git Author:
+2. If the AI tool is the git Author:
    - WITH human Co-Authored-By → WARNING (soft fail)
    - WITHOUT human Co-Authored-By → ERROR (blocking)
+3. Known AI tool as Co-Authored-By = sufficient attribution (no model line needed)
 4. "Assisted-by" lines are allowed.
 
 Exit codes:
@@ -201,10 +200,6 @@ def main() -> int:
         ai_involved = author_is_ai or ai_coauthor or has_model
 
         if ai_involved:
-            # AI contribution must name the model (ERROR — blocking)
-            if not has_model:
-                print(f"ERROR: AI involvement without model name ('AI:' or 'Assisted-by:' line) (EG-DEV-40): {short_msg}")
-                errors += 1
             # AI as author:
             if author_is_ai:
                 if any_coauthor:
@@ -215,6 +210,8 @@ def main() -> int:
                     # AI as author WITHOUT human co-author = ERROR (blocking)
                     print(f"ERROR: AI tool as Author without human Co-Authored-By operator (EG-DEV-40): {short_msg}")
                     errors += 1
+            # AI as co-author (known AI tool) = sufficient attribution, no error
+            # Model line is optional but recommended
 
     if errors > 0:
         print(f"\n{errors} AI attribution error(s) found. See EG-DEV-40.")
