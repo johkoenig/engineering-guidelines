@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
-"""Verify that CI installs are hard-pinned (EG-COD-22).
+"""Verify that CI installs are hard-pinned (EG-COD-21).
 
 Scans every git-tracked workflow file for install commands: `pip install`
 package arguments must carry an `==` pin (installing from a requirements file
@@ -99,7 +99,7 @@ def main() -> int:
             failures += 1
     if failures:
         return 1
-    print("All CI installs are hard-pinned (EG-COD-22).")
+    print("All CI installs are hard-pinned (EG-COD-21).")
     return 0
 
 

@@ -120,7 +120,7 @@ jobs:
         run: python3 .github/workflows/tools/check_spdx_headers.py
       - name: Check documentation links (DOC-32)
         run: python3 .github/workflows/tools/check_doc_links.py
-      - name: Check pinned installs (COD-22)
+      - name: Check pinned installs (COD-21)
         run: python3 .github/workflows/tools/check_pinned_installs.py
       - name: Check action pins (SEC-21)
         run: python3 .github/workflows/tools/check_action_pins.py

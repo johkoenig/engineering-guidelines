@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
-"""Tests for .github/workflows/tools/check_pinned_installs.py (EG-COD-22)."""
+"""Tests for .github/workflows/tools/check_pinned_installs.py (EG-COD-21)."""
 
 import io
 import unittest
@@ -88,7 +88,7 @@ class MainTests(unittest.TestCase):
 
 
 class RepositoryTests(unittest.TestCase):
-    """The real repository passes its own pinning check (EG-COD-22)."""
+    """The real repository passes its own pinning check (EG-COD-21)."""
 
     def test_repository_installs_are_pinned(self) -> None:
         output = io.StringIO()
