@@ -73,9 +73,12 @@ jobs:
     timeout-minutes: 10
     steps:
       # Pin every action to a full commit SHA (version in comment, EG-SEC-21).
+      # fetch-depth 0: the authors-vs-git-history check (EG-LAW-20) needs the
+      # full history.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Check branch name
         if: github.event_name == 'pull_request'
         run: python3 tools/check_branch_name.py "${{ github.head_ref }}"
@@ -127,6 +130,10 @@ jobs:
         run: python3 tools/check_third_party_licenses.py
       - name: Check dependency vulnerability audit (EG-SEC-32)
         run: python3 tools/check_dependency_audit.py
+      - name: Check for stored secrets (EG-SEC-10)
+        run: python3 tools/check_secrets.py
+      - name: Check authors versus git history (EG-LAW-20)
+        run: python3 tools/check_authors.py
 
   # Pull request metadata: at least one type label (EG-DEV-31).
   pr-metadata:
