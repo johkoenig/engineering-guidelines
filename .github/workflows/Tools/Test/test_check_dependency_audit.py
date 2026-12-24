@@ -171,7 +171,7 @@ class RepositoryTests(unittest.TestCase):
 
     def test_real_audit_runs_as_dedicated_ci_gate(self) -> None:
         """Document that the live audit is covered by the dependency-audit job."""
-        workflow = (Path(__file__).resolve().parents[4] / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        workflow = (Path(__file__).resolve().parents[4] / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
         self.assertIn("python3 .github/workflows/Tools/check_dependency_audit.py", workflow)
         self.assertIn("pip install -r requirements-ci.txt", workflow)
 

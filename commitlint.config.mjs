@@ -4,7 +4,7 @@
 // Commit message rules per EG-DEV-10. Only the machine-checkable
 // parts are encoded here; imperative mood remains a review responsibility.
 // Legacy commits before the enforcement baseline are exempt via the
-// BASELINE_SHA in .github/workflows/ci.yml (grandfather clause).
+// BASELINE_SHA in .github/workflows/eg.yml (grandfather clause).
 export default {
   rules: {
     'type-enum': [

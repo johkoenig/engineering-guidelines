@@ -78,11 +78,11 @@ class RepositoryContractTests(unittest.TestCase):
 
         pin_pattern = re.compile(r"uses:\s*(\S+@[0-9a-f]{40})")
         root_pins = set()
-        for name in ("ci.yml", "issue.yaml", "release-tag.yml"):
+        for name in ("eg.yml", "issue.yaml", "release-tag.yml"):
             path = REPOSITORY_ROOT / ".github" / "workflows" / name
             if path.exists():
                 root_pins.update(pin_pattern.findall(path.read_text(encoding="utf-8")))
-        for name in ("ci.yml", "issue.yaml"):
+        for name in ("eg.yml", "issue.yaml"):
             template_path = REPOSITORY_ROOT / "template" / ".github" / "workflows" / name
             template_pins = set(pin_pattern.findall(template_path.read_text(encoding="utf-8")))
             for pin in template_pins:
@@ -116,7 +116,7 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("run: python3 .github/workflows/Tools/issue_triage_bot.py", issue_workflow)
         self.assertIn("TRIAGE_DELAY_SECONDS", issue_workflow)
         self.assertIn("issue-triage-", issue_workflow)
-        root_ci = (REPOSITORY_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        root_ci = (REPOSITORY_ROOT / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
         self.assertIn("run: python3 .github/workflows/Tools/check_issue_metadata.py", root_ci)
         # Template mirrors the same two-workflow architecture.
         template_issue = (
@@ -126,21 +126,21 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("run: python3 .github/workflows/Tools/issue_triage_bot.py", template_issue)
         self.assertIn("TRIAGE_DELAY_SECONDS", template_issue)
         template_ci = (
-            REPOSITORY_ROOT / "template" / ".github" / "workflows" / "ci.yml"
+            REPOSITORY_ROOT / "template" / ".github" / "workflows" / "eg.yml"
         ).read_text(encoding="utf-8")
         self.assertIn("run: python3 .github/workflows/Tools/check_issue_metadata.py", template_ci)
 
     def test_ci_runs_branch_and_tool_checks(self) -> None:
         """Root and template CI execute the branch check; root CI runs tool tests."""
-        root_ci = (REPOSITORY_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-        template_ci = (REPOSITORY_ROOT / "template" / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        root_ci = (REPOSITORY_ROOT / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
+        template_ci = (REPOSITORY_ROOT / "template" / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
         self.assertIn("python3 .github/workflows/Tools/check_branch_name.py", root_ci)
         self.assertIn("python3 .github/workflows/Tools/check_branch_name.py", template_ci)
         self.assertIn("python3 -m unittest discover -s .github/workflows/Tools/Test -t .github/workflows/Tools -p 'test_*.py'", root_ci)
 
     def test_template_ci_runs_generic_gates(self) -> None:
         """Template CI runs the generic gates root has (EG-SEC-21, EG-SEC-22, #129)."""
-        template_ci = (REPOSITORY_ROOT / "template" / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        template_ci = (REPOSITORY_ROOT / "template" / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
         self.assertIn("python3 .github/workflows/Tools/check_action_pins.py", template_ci)
         self.assertIn("python3 .github/workflows/Tools/check_workflow_hygiene.py --check permissions", template_ci)
         self.assertIn("python3 .github/workflows/Tools/check_spdx_headers.py", template_ci)

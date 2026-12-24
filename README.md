@@ -24,7 +24,7 @@ binding (`MUST` or `SHOULD`). IDs are never renumbered, and deleted IDs are neve
 |---|---|---|
 | 💻 code | `EG-COD` | How code is written: structure, typing, APIs, tests, code documentation |
 | 📖 docs | `EG-DOC` | Documentation, Markdown, links, changelog, ADRs |
-| 🌿 dev | `EG-DEV` | How code emerges: commits, versions, branches, pull requests, CI gates |
+| 🌿 dev | `EG-DEV` | How code emerges: commits, versions, branches, pull requests, EG gates |
 | 🛡️ sec | `EG-SEC` | Secrets, synthetic data, scanning, workflow hardening, dependencies |
 | ⚖️ law | `EG-LAW` | License, SPDX headers, authors, third-party licenses |
 
@@ -33,8 +33,8 @@ All rules with their titles and enforcement: [rules/index.md](rules/index.md).
 ## 🚀 Use it in your repository
 
 1. Pin the version you apply via [`.guidelines-version`](.guidelines-version).
-2. Start new projects from this template repository ("Use this template"): the `template/` directory carries the file blueprint and the CI gates.
-3. Check your repository against the rules: pipeline rules are enforced by CI, review rules by human review.
+2. Start new projects from this template repository ("Use this template"): the `template/` directory carries the file blueprint and the EG gates.
+3. Check your repository against the rules: pipeline rules are enforced by the EG pipeline, review rules by human review.
 4. After pulling a newer version, re-check the rules whose `last-change` marker is semver-newer than your pinned version — the index view
    [By last change](rules/index.md#by-last-change) lists them with their markers, newest first (ADR-0002).
 

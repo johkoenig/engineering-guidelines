@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
-name: CI
+name: EG
 
 # Quality gates on every pull request and every push to main (EG-DEV-50).
 # Never merge before this run is green.
 #
 # - Job names state what the job ensures as a verb phrase and reference the
 #   enforced V2 rule ID followed by a colon where a single rule is checked,
-#   for example "EG-DEV-21: branch names are valid".
+#   for example "DEV-21: branch names are valid".
 # - Issue triage lives in the separate issue.yaml workflow (EG-DEV-31).
 # - Optional mechanical merge gate (EG-DEV-50 pattern): add one aggregate job
 #   and pin exactly its name in the branch protection ruleset. It runs on every
@@ -16,7 +16,7 @@ name: CI
 #   tolerates. Uncomment and adapt the needs list to your jobs:
 #
 #   all-checks:
-#     name: "EG-DEV-50: all checks are green before merge"
+#     name: "DEV-50: all checks are green before merge"
 #     if: always()
 #     needs: [quality, repo-contract, pr-metadata]
 #     runs-on: ubuntu-latest
@@ -41,7 +41,7 @@ on:
     branches: [main]
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: eg-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -49,7 +49,7 @@ permissions:
 
 jobs:
   quality:
-    name: "EG-DEV-50: quality gates pass"
+    name: "DEV-50: quality gates pass"
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -118,34 +118,34 @@ jobs:
       # are accepted: contiguous lines or one blank line in between.
       - name: Check SPDX headers
         run: python3 .github/workflows/Tools/check_spdx_headers.py
-      - name: Check documentation links (EG-DOC-32)
+      - name: Check documentation links (DOC-32)
         run: python3 .github/workflows/Tools/check_doc_links.py
-      - name: Check pinned installs (EG-COD-22)
+      - name: Check pinned installs (COD-22)
         run: python3 .github/workflows/Tools/check_pinned_installs.py
-      - name: Check action pins (EG-SEC-21)
+      - name: Check action pins (SEC-21)
         run: python3 .github/workflows/Tools/check_action_pins.py
-      - name: Check workflow permissions (EG-SEC-22)
+      - name: Check workflow permissions (SEC-22)
         run: python3 .github/workflows/Tools/check_workflow_hygiene.py --check permissions
-      - name: Check third-party license completeness (EG-LAW-21)
+      - name: Check third-party license completeness (LAW-21)
         run: python3 .github/workflows/Tools/check_third_party_licenses.py
-      - name: Check dependency vulnerability audit (EG-SEC-32)
+      - name: Check dependency vulnerability audit (SEC-32)
         run: python3 .github/workflows/Tools/check_dependency_audit.py
-      - name: Check for stored secrets (EG-SEC-10)
+      - name: Check for stored secrets (SEC-10)
         run: python3 .github/workflows/Tools/check_secrets.py
-      - name: Check authors versus git history (EG-LAW-20)
+      - name: Check authors versus git history (LAW-20)
         run: python3 .github/workflows/Tools/check_authors.py
-      - name: Check authorship places (EG-SEC-12)
+      - name: Check authorship places (SEC-12)
         run: python3 .github/workflows/Tools/check_authorship.py
       - name: Install pinned CI toolchain
         run: pip install -r requirements-ci.txt
-      - name: Check strict typing (EG-COD-20)
+      - name: Check strict typing (COD-20)
         run: python3 .github/workflows/Tools/check_strict_typing.py
-      - name: Check code documentation (EG-COD-60)
+      - name: Check code documentation (COD-60)
         run: python3 .github/workflows/Tools/check_docstrings.py
 
   # Pull request metadata: at least one type label (EG-DEV-31).
   pr-metadata:
-    name: "EG-DEV-31: PR type and label are set"
+    name: "DEV-31: PR type and label are set"
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -155,5 +155,5 @@ jobs:
           persist-credentials: false
       - name: Check pull request metadata
         run: python3 .github/workflows/Tools/check_issue_metadata.py
-      - name: Check pull request issue reference (EG-DEV-30)
+      - name: Check pull request issue reference (DEV-30)
         run: python3 .github/workflows/Tools/check_pr_issue_ref.py

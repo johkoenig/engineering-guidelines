@@ -28,6 +28,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
+- Pipeline renamed from `CI` to `EG`: `.github/workflows/ci.yml` becomes `.github/workflows/eg.yml` (root and template); job and step names drop the `EG-`
+  prefix; required check is now `DEV-50: all checks are green before merge` ([#137](https://github.com/johkoenig/engineering-guidelines/issues/137))
 - Pipeline tools moved from `tools/` to `.github/workflows/Tools/` (tests in `Test/`); workflows, rules, ADRs, and the template follow the new layout
   ([#135](https://github.com/johkoenig/engineering-guidelines/issues/135))
 - Template workflows are kept in parity with root: Dependabot now watches `template/.github/workflows`, template action pins match root, and the template CI

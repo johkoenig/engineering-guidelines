@@ -9,7 +9,7 @@
 
 ## Non-negotiables
 
-- CI is the gate: `.github/workflows/ci.yml` runs the quality gates (lint, format, SPDX headers, tool tests, coverage, metadata checks) on every pull request
+- EG is the gate: `.github/workflows/eg.yml` runs the quality gates (lint, format, SPDX headers, tool tests, coverage, metadata checks) on every pull request
   and every push to `main`; never merge before it is green.
 - `main` is protected (this repository is public): changes only via pull request referencing an issue, with at least one human review; auto-merge and
   delete-on-merge enabled.
