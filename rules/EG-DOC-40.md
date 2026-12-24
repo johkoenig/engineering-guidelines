@@ -12,6 +12,36 @@ last-change: 2.0.0-dev.0
 
 # Architecture decisions are recorded as ADRs
 
-This raises documentation quality: decisions remain traceably documented. ADRs are specifications, not documentation in the classical sense. Architecture
-decisions are recorded as ADRs at a defined location: `docs/adr/`. ADRs follow the MADR template standard ([MADR](https://adr.github.io/madr/)); the template
-variant is pinned per repository.
+## Purpose
+
+This raises documentation quality: decisions remain traceably documented. ADRs are specifications, not documentation in the classical sense.
+
+## Rule
+
+Architecture decisions are recorded as ADRs at a defined location:
+
+- Location: `docs/adr/`
+- ADRs follow the [MADR](https://adr.github.io/madr/) template standard
+- The template variant is pinned per repository
+- Each ADR has a sequential number (e.g., `0001-rule-catalog-v2.md`)
+
+## Examples
+
+### ✅ Good
+
+```
+docs/adr/
+├── 0001-rule-catalog-v2.md
+├── 0002-rule-metadata-last-change.md
+└── 0003-eg-yaml-deviations.md
+```
+
+## Enforcement
+
+- **Review**: Human review checks that significant decisions are recorded as ADRs
+- No automated pipeline check for ADR creation (process-oriented)
+
+## References
+
+- External: [MADR template](https://adr.github.io/madr/)
+- Related: EG-DOC-10 (Documentation has exactly one authoritative location)

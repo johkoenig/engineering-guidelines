@@ -12,5 +12,20 @@ last-change: 2.0.0-dev.0
 
 # Every repository carries a LICENSE file
 
-Clarity about the conditions under which the project may be used and passed on. Every repository carries a LICENSE file at its root that states the project's
-license in full. Existence is enforced by the repository-contract check (tests/test_repository_contracts.py) in CI.
+## Purpose
+
+Clarity about the conditions under which the project may be used and passed on.
+
+## Rule
+
+Every repository carries a `LICENSE` file at its root that states the project's license in full.
+
+## Enforcement
+
+- **Pipeline**: Repository-contract check (`tests/test_repository_contracts.py`) verifies existence
+- Violations are blocking
+
+## References
+
+- Related: EG-LAW-11 (Commentable files carry SPDX headers)
+- Related: EG-LAW-21 (THIRD-PARTY-LICENSES.md lists all third-party licenses)

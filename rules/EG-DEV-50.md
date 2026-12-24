@@ -12,6 +12,23 @@ last-change: 2.0.0-dev.0
 
 # Every pull request runs the pipeline gates
 
-Every pull request runs all pipeline rules; the gate secures main, and after the merge the build suffices. Every rule with enforcement `pipeline` is checked by
-a pipeline that runs on every pull request; merging before a green run is forbidden. After merging to main, only the build must pass — the full test suite does
-not re-run on main.
+## Purpose
+
+Every pull request runs all pipeline rules; the gate secures main, and after the merge the build suffices.
+
+## Rule
+
+- Every rule with enforcement `pipeline` is checked by a pipeline that runs on **every pull request**
+- Merging before a green run is **forbidden**
+- After merging to main, only the build must pass — the full test suite does not re-run on main
+
+## Enforcement
+
+- **Pipeline**: `.github/workflows/eg.yml` runs all quality gates on every pull request
+- Gates include: lint, format, SPDX headers, tool tests, coverage, metadata checks
+- Violations are blocking
+
+## References
+
+- Related: EG-DEV-20 (main is protected and changes go through pull requests)
+- Workflow: `.github/workflows/eg.yml`

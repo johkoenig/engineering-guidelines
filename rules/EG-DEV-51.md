@@ -12,5 +12,24 @@ last-change: 2.0.0-dev.0
 
 # Issue and pull request templates are provided
 
-Uniform issue and pull request templates make submissions complete and triageable. Issue and pull request templates are provided (`.github/ISSUE_TEMPLATE/`,
-`.github/PULL_REQUEST_TEMPLATE.md`). Existence is enforced by the repository-contract check (tests/test_repository_contracts.py) in CI.
+## Purpose
+
+Uniform issue and pull request templates make submissions complete and triageable.
+
+## Rule
+
+Issue and pull request templates are provided:
+
+- Issue templates in `.github/ISSUE_TEMPLATE/`
+- Pull request template at `.github/PULL_REQUEST_TEMPLATE.md`
+- Templates guide contributors to provide necessary information
+
+## Enforcement
+
+- **Pipeline**: Repository-contract check (`tests/test_repository_contracts.py`) verifies existence
+- Violations are blocking
+
+## References
+
+- Related: EG-DEV-30 (Every pull request references an issue)
+- Related: EG-DEV-31 (Issues carry type and area metadata)

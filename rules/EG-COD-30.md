@@ -12,7 +12,59 @@ last-change: 2.0.0-dev.0
 
 # Input sides accept broad types
 
-Broad input types decouple callers from concrete implementations. Be tolerant in what you accept: input sides — parameters, constructor arguments, configuration
-— tend toward broad classes or interfaces rather than concrete implementations, so callers stay decoupled from specific implementations. Where a datatype is
-used as an input parameter, the review checks whether a supertype or superinterface exists that supports all calls made with the datatype; where one exists, the
-broader type may also be accepted.
+## Purpose
+
+Broad input types decouple callers from concrete implementations. This follows the "be tolerant in what you accept" principle and increases flexibility.
+
+## Rule
+
+Input sides — parameters, constructor arguments, configuration — tend toward broad classes or interfaces rather than concrete implementations:
+
+- Accept supertypes or superinterfaces when they exist and support all calls made with the datatype
+- Prefer interfaces/abstract classes over concrete implementations for input parameters
+- Where a datatype is used as input, check whether a broader type exists that supports all calls
+
+## Examples
+
+### ✅ Good (Java)
+
+```java
+// Accept interface, not concrete implementation
+public void processData(Collection<String> data) {
+    // ...
+}
+```
+
+### ❌ Bad (Java)
+
+```java
+// Too specific — couples caller to ArrayList
+public void processData(ArrayList<String> data) {
+    // ...
+}
+```
+
+### ✅ Good (Python)
+
+```python
+from typing import Sequence
+
+def process_items(items: Sequence[str]) -> None:
+    # ...
+```
+
+### ❌ Bad (Python)
+
+```python
+def process_items(items: list[str]) -> None:  # too narrow
+    # ...
+```
+
+## Enforcement
+
+- **Review**: Human review checks whether broader types could be accepted
+- No automated pipeline check (context-dependent)
+
+## References
+
+- Related: EG-COD-31 (Return values use distinct types — the opposite direction)

@@ -12,5 +12,39 @@ last-change: 2.0.0-dev.0
 
 # Developer documentation defaults to English
 
-This ensures everyone understands everything. English is always the standard and the default for developer-facing documentation. Other languages are allowed as
-additions: the README is always English, while a README.de may be German. The authoritative version is English.
+## Purpose
+
+This ensures everyone understands everything. English is the universal language for developer documentation.
+
+## Rule
+
+English is always the standard and the default for developer-facing documentation:
+
+- The **README is always English**
+- Other languages are allowed as **additions** (e.g., `README.de` may be German)
+- The **authoritative version is English**
+- Translations are supplementary, never authoritative
+
+## Examples
+
+### ✅ Good
+
+```
+README.md          # English (authoritative)
+README.de.md       # German (supplementary)
+```
+
+### ❌ Bad
+
+```
+README.de.md       # German only, no English version
+```
+
+## Enforcement
+
+- **Review**: Human review checks documentation language
+- No automated pipeline check
+
+## References
+
+- Related: EG-DOC-10 (Documentation has exactly one authoritative location)

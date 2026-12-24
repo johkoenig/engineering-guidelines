@@ -12,6 +12,25 @@ last-change: 2.0.0-dev.0
 
 # Links in documentation are valid
 
-This keeps dead links out of the documentation. Links in documentation are valid. A link checker in CI (`.github/workflows/tools/check_doc_links.py`) verifies
-that internal file links resolve, that anchors match a heading in the target file, and that external links are well-formed HTTPS or mailto URLs; external
-targets are not fetched live, which keeps the check deterministic.
+## Purpose
+
+This keeps dead links out of the documentation.
+
+## Rule
+
+Links in documentation are valid:
+
+- Internal file links **resolve**
+- Anchors **match a heading** in the target file
+- External links are well-formed **HTTPS or mailto** URLs
+- External targets are **not fetched live**, which keeps the check deterministic
+
+## Enforcement
+
+- **Pipeline**: `.github/workflows/tools/check_doc_links.py` verifies links
+- Violations are blocking
+
+## References
+
+- Tool: `.github/workflows/tools/check_doc_links.py`
+- Related: EG-DOC-30 (Markdown documents are formatted and uniform)

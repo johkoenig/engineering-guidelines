@@ -12,5 +12,23 @@ last-change: 2.0.0-dev.0
 
 # State-of-the-art security scanning runs in the pipeline
 
-Known vulnerabilities are found automatically and blocking before code is merged. State-of-the-art static security scanning (for example Semgrep and CodeQL)
-runs in the pipeline on every pull request and is blocking: any finding fails the pipeline.
+## Purpose
+
+Known vulnerabilities are found automatically and blocking before code is merged.
+
+## Rule
+
+State-of-the-art static security scanning (for example **Semgrep** and **CodeQL**) runs in the pipeline:
+
+- On **every pull request**
+- Scanning is **blocking**: any finding fails the pipeline
+
+## Enforcement
+
+- **Pipeline**: Security scanning tools (Semgrep, CodeQL, etc.) run in CI
+- Violations are blocking
+
+## References
+
+- Related: EG-SEC-31 (Dependency updates are automated)
+- Related: EG-SEC-32 (Known dependency vulnerabilities are handled by state)

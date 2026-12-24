@@ -12,9 +12,54 @@ last-change: 2.0.0-dev.0
 
 # Builds are deterministic
 
-The same inputs produce the same outputs, reproducible up to the complete build. Wherever possible and technically sensible, pinned versions are used: tools,
-runtimes, and build dependencies are hard-pinned in the project manifest (for example the POM, pyproject.toml, or a requirements file), lockfiles, and CI
-images; workflow actions are pinned per EG-SEC-21. Libraries declare version ranges for what they ship — for Python libraries for example as wide ranges as
-appropriate — and consumers resolve them; the goal is that a program behaves as specified, which appropriate range choices of the libraries in the cycle ensure.
-A check in CI (`.github/workflows/tools/check_pinned_installs.py`) verifies the pinning of build tooling: workflow install commands must carry hard pins, and
-requirements files must pin every dependency with `==`.
+## Purpose
+
+The same inputs produce the same outputs, reproducible up to the complete build. Deterministic builds ensure reproducibility and avoid "works on my machine" problems.
+
+## Rule
+
+Wherever possible and technically sensible, pinned versions are used:
+
+- **Tools, runtimes, build dependencies** are hard-pinned in the project manifest (POM, `pyproject.toml`, requirements file, etc.)
+- **Lockfiles** are committed and used
+- **CI images** are pinned to specific versions/digests
+- **Workflow actions** are pinned per EG-SEC-21
+- **Libraries** declare version ranges for what they ship (wide ranges for libraries, exact pins for applications)
+
+## Examples
+
+### ✅ Good (Python)
+
+```
+# requirements.txt — exact pins for application
+requests==2.31.0
+flask==3.0.0
+```
+
+```
+# pyproject.toml — range for library
+[project]
+dependencies = [
+    "requests>=2.28,<3.0",
+]
+```
+
+### ❌ Bad
+
+```
+# requirements.txt — no pins
+requests
+flask
+```
+
+## Enforcement
+
+- **Pipeline**: `.github/workflows/tools/check_pinned_installs.py` verifies pinning of build tooling
+- Workflow install commands must carry hard pins
+- Requirements files must pin every dependency with `==`
+- Violations are blocking
+
+## References
+
+- Related: EG-SEC-21 (Workflow actions are pinned to commit SHAs)
+- Tool: `.github/workflows/tools/check_pinned_installs.py`
