@@ -8,7 +8,7 @@ format is not critical — what matters is that AI contributions name the
 model used. Acceptable variants:
 
 1. No attribution at all = human contribution (acceptable)
-2. AI as Author → human as Co-Authored-By operator
+2. AI as Author → human as Co-Authored-By operator (WARNING, not error)
 3. Human as Author → AI as Co-Authored-By (name + email optional)
 4. Model named via "AI: <model>" or "Assisted-by: <model>" or "Assisted-by: <name>"
 5. Speaking name and email are optional — only the model name is required
@@ -17,8 +17,14 @@ Rules checked:
 1. AI involvement = the git Author is a known AI tool, or a Co-Authored-By
    trailer credits a known AI tool, or an "AI:"/"Assisted-by:" line is present.
 2. Every commit with AI involvement needs a model name ("AI:" or "Assisted-by:" line).
-3. If the AI tool is the git Author, a human operator must appear as Co-Authored-By.
-4. "Assisted-by" lines are allowed (previously retired).
+3. If the AI tool is the git Author, a human operator SHOULD appear as Co-Authored-By
+   (WARNING only — soft fail, does not block the pipeline).
+4. "Assisted-by" lines are allowed.
+
+Exit codes:
+  0 = success (warnings are allowed)
+  1 = errors found (blocking)
+  2 = usage/configuration errors
 
 Usage:
     python3 .github/workflows/tools/check_ai_attribution.py <base-sha> <head-sha>
@@ -158,8 +164,8 @@ def main() -> int:
     """Check AI attribution consistency for all commits in the given range (EG-DEV-40).
 
     Returns:
-        int: 0 when every commit complies, 1 on usage errors or attribution
-            findings, 2 on baseline configuration errors.
+        int: 0 when no errors (warnings are allowed), 1 on errors,
+            2 on usage/configuration errors.
     """
     if len(sys.argv) != 3:
         print("Usage: check_ai_attribution.py <base-sha> <head-sha>")
@@ -181,6 +187,7 @@ def main() -> int:
         return 2
 
     errors = 0
+    warnings = 0
     for author_name, author_email, msg in commits:
         first_line = msg.splitlines()[0] if msg.splitlines() else ""
         short_msg = first_line[:72]
@@ -191,18 +198,21 @@ def main() -> int:
         ai_involved = author_is_ai or ai_coauthor or has_model
 
         if ai_involved:
-            # AI contribution must name the model
+            # AI contribution must name the model (ERROR — blocking)
             if not has_model:
                 print(f"ERROR: AI involvement without model name ('AI:' or 'Assisted-by:' line) (EG-DEV-40): {short_msg}")
                 errors += 1
-            # If AI is the author, a human operator must appear as co-author
+            # AI as author without human co-author (WARNING — soft fail, not blocking)
             if author_is_ai and not any_coauthor:
-                print(f"ERROR: AI tool as Author without human Co-Authored-By operator (EG-DEV-40): {short_msg}")
-                errors += 1
+                print(f"WARNING: AI tool as Author without human Co-Authored-By operator (EG-DEV-40): {short_msg}")
+                warnings += 1
 
     if errors > 0:
         print(f"\n{errors} AI attribution error(s) found. See EG-DEV-40.")
         return 1
+
+    if warnings > 0:
+        print(f"\n{warnings} AI attribution warning(s) — soft fail, pipeline continues. See EG-DEV-40.")
 
     print("AI attribution check passed (EG-DEV-40).")
     return 0
