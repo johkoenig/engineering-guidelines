@@ -44,44 +44,39 @@ class AiAttributionTests(unittest.TestCase):
         code, _ = run_check([(*HUMAN, "fix(core): repair parsing")])
         self.assertEqual(0, code)
 
-    def test_dev40_form_passes(self) -> None:
-        """Human author, AI co-author trailer, and one AI: <model> line."""
-        msg = ("feat(api): add endpoint\n\n"
-               "Co-Authored-By: Mistral Vibe <vibe@mistral.ai>\n"
-               "AI: mistral-large-4-0")
+    def test_ai_coauthor_without_model_line_passes(self) -> None:
+        """Known AI tool as Co-Authored-By is sufficient — no model line needed."""
+        msg = "feat(api): add endpoint\n\nCo-Authored-By: Mistral Vibe <vibe@mistral.ai>"
         code, _ = run_check([(*HUMAN, msg)])
         self.assertEqual(0, code)
 
-    def test_ai_involvement_without_model_line_fails(self) -> None:
-        msg = "feat(api): add endpoint\n\nCo-Authored-By: Mistral Vibe <vibe@mistral.ai>"
-        code, out = run_check([(*HUMAN, msg)])
-        self.assertEqual(1, code)
-        self.assertIn("AI: <model>", out)
-
-    def test_assisted_by_line_is_retired(self) -> None:
+    def test_assisted_by_line_passes(self) -> None:
+        """Assisted-by line is allowed (no longer retired)."""
         msg = "fix(core): repair parsing\n\nAssisted-by: mistral-large-4-0"
-        code, out = run_check([(*HUMAN, msg)])
-        self.assertEqual(1, code)
-        self.assertIn("retired", out)
+        code, _ = run_check([(*HUMAN, msg)])
+        self.assertEqual(0, code)
 
-    def test_model_line_without_ai_coauthor_fails(self) -> None:
+    def test_model_line_without_ai_coauthor_passes(self) -> None:
+        """Model line alone is sufficient attribution."""
         msg = "fix(core): repair parsing\n\nAI: mistral-large-4-0"
-        code, out = run_check([(*HUMAN, msg)])
-        self.assertEqual(1, code)
-        self.assertIn("Co-Authored-By", out)
+        code, _ = run_check([(*HUMAN, msg)])
+        self.assertEqual(0, code)
 
     def test_ai_author_without_human_operator_fails(self) -> None:
+        """AI as author without human co-author is a blocking error."""
         msg = "feat(api): add endpoint\n\nAI: mistral-large-4-0"
         code, out = run_check([(*AI, msg)])
         self.assertEqual(1, code)
         self.assertIn("operator", out)
 
-    def test_ai_author_with_human_coauthor_and_model_passes(self) -> None:
+    def test_ai_author_with_human_coauthor_warns(self) -> None:
+        """AI as author WITH human co-author is a warning (soft fail, exit 0)."""
         msg = ("feat(api): add endpoint\n\n"
                "Co-Authored-By: Jane Developer <jane@example.com>\n"
                "AI: mistral-large-4-0")
-        code, _ = run_check([(*AI, msg)])
+        code, out = run_check([(*AI, msg)])
         self.assertEqual(0, code)
+        self.assertIn("WARNING", out)
 
     def test_baseline_redirects_range(self) -> None:
         """With BASELINE_SHA the check runs baseline..head instead of base..head."""

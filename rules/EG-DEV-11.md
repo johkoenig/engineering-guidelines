@@ -60,4 +60,4 @@ v1.0           # missing patch version
 - External: [Semantic Versioning](https://semver.org/)
 - Related: EG-DEV-10 (Commit messages follow Conventional Commits)
 - Tool: `.github/workflows/tools/stamp_release_markers.py`
-- ADR: [ADR-0002](../../docs/adr/0002-rule-metadata-last-change.md)
+- ADR: [ADR-0002](../docs/adr/0002-rule-metadata-last-change.md)
