@@ -15,10 +15,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 - CI gates for EG-DEV-30 (pull requests must reference an issue, dependabot exempt) and EG-DOC-32 (documentation link checker for internal links, anchors, and
   external URL forms), with root and template tool copies ([#122](https://github.com/johkoenig/engineering-guidelines/issues/122))
-- CI pinning gate for EG-COD-22: new `requirements-ci.txt` hard-pins the CI toolchain, and `tools/check_pinned_installs.py` rejects unpinned workflow installs
-  and requirements; the three previously unpinned CI installs are now pinned ([#124](https://github.com/johkoenig/engineering-guidelines/issues/124))
+- CI pinning gate EG-COD-22: `requirements-ci.txt` hard-pins the CI toolchain, `.github/workflows/Tools/check_pinned_installs.py` rejects unpinned installs;
+  previously unpinned CI installs are now pinned ([#124](https://github.com/johkoenig/engineering-guidelines/issues/124))
 - Hardened EG-DOC-41 (entry length/ticket checks with baseline), EG-LAW-21 (new completeness gate; four CI dependencies added to THIRD-PARTY-LICENSES.md), and
-  EG-COD-11 (root tools/ layout check) ([#130](https://github.com/johkoenig/engineering-guidelines/issues/130))
+  EG-COD-11 (pipeline tools layout check) ([#130](https://github.com/johkoenig/engineering-guidelines/issues/130))
 - New EG-SEC-32 dependency audit gate (pip-audit over the pinned manifest, known-unfixed list at the repository root); Dependabot now also watches the pip
   ecosystem ([#127](https://github.com/johkoenig/engineering-guidelines/issues/127))
 - New gates: EG-SEC-10 secrets scan, EG-LAW-20 authors-vs-git check, and EG-SEC-12 authorship scan (contributor names and emails only in SPDX headers,
@@ -28,6 +28,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
+- Pipeline tools moved from `tools/` to `.github/workflows/Tools/` (tests in `Test/`); workflows, rules, ADRs, and the template follow the new layout
+  ([#135](https://github.com/johkoenig/engineering-guidelines/issues/135))
 - Template workflows are kept in parity with root: Dependabot now watches `template/.github/workflows`, template action pins match root, and the template CI
   runs the action-pin and workflow-permission gates ([#129](https://github.com/johkoenig/engineering-guidelines/issues/129))
 - Complete Redesign (V2): the rule catalog now lives in five subjects (code, docs, dev, sec, law); the development-version flow is adopted in EG-DEV-11.

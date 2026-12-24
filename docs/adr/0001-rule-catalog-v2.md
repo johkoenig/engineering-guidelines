@@ -59,7 +59,7 @@ Indexes are generated views (`rules/index.md`) that contain only links and title
    defined exceptions named in the body.
 5. Put rule details into the pinned config of the subject (for example `.markdownlint.yaml`) instead of duplicating them in prose; the project owner decides the
    rule set where no config exists.
-6. Regenerate the index with `python3 tools/generate_rule_index.py`; CI verifies its freshness.
+6. Regenerate the index with `python3 .github/workflows/Tools/generate_rule_index.py`; CI verifies its freshness.
 7. Add a changelog entry with the issue link when the change is user-visible, and merge only with green CI and a human review.
 
 ## More Information

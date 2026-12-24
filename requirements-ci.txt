@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
 # Pinned CI toolchain (EG-COD-22). Every requirement is hard-pinned with ==;
-# tools/check_pinned_installs.py verifies this in CI. Update versions
+# .github/workflows/Tools/check_pinned_installs.py verifies this in CI. Update versions
 # deliberately and regenerate this file's pins together.
 mdformat==1.0.0
 mdformat-gfm==1.0.0
