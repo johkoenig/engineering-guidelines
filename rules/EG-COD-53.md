@@ -3,7 +3,7 @@ id: EG-COD-53
 title: Failures are classified before fixes
 enforcement: review
 binding: MUST
-last-change: 2.0.0
+last-change: 2.0.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

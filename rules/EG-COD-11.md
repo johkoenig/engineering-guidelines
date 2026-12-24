@@ -3,7 +3,7 @@ id: EG-COD-11
 title: Projects follow the standard layout of their framework or language
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.0
+last-change: 2.0.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

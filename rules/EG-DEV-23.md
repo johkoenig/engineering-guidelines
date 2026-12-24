@@ -3,7 +3,7 @@ id: EG-DEV-23
 title: Pull request branches run on the latest main
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.0
+last-change: 2.0.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

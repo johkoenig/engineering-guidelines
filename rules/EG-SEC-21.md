@@ -3,7 +3,7 @@ id: EG-SEC-21
 title: Workflow actions are pinned to commit SHAs
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.0
+last-change: 2.0.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

@@ -3,7 +3,7 @@ id: EG-COD-60
 title: Code is fully documented at every level
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.0
+last-change: 2.0.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

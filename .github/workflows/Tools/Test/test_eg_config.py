@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[4]  # .github/workflows/Tools/Test/
 TODAY = date(2026, 12, 24)
 
 VALID_YAML = """\
-guidelines_version: 2.0.0
+guidelines_version: 2.0.0-dev.0
 guidelines_repository: https://github.com/johkoenig/engineering-guidelines
 schema_version: 1
 deviations:
@@ -60,7 +60,7 @@ class ParseConfigTests(unittest.TestCase):
     def test_valid_mapping(self) -> None:
         """A valid .eg.yaml document parses into a dict."""
         config = eg_config.parse_config(VALID_YAML)
-        self.assertEqual(config["guidelines_version"], "2.0.0")
+        self.assertEqual(config["guidelines_version"], "2.0.0-dev.0")
         self.assertEqual(config["schema_version"], 1)
         self.assertEqual(len(config["deviations"]), 1)
 
@@ -183,7 +183,7 @@ class SemanticErrorsTests(unittest.TestCase):
     def test_v_prefixed_version_passes(self) -> None:
         """A leading v in guidelines_version remains accepted."""
         config = valid_config()
-        config["guidelines_version"] = "v2.0.0"
+        config["guidelines_version"] = "v2.0.0-dev.0"
         self.assertEqual(self.check(config), [])
 
     def test_unknown_rule_fails(self) -> None:

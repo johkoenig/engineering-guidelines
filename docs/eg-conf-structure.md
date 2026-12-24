@@ -70,7 +70,7 @@ When no `.eg.yaml` exists, the check passes with a notice; repositories without 
 ## Example
 
 ```yaml
-guidelines_version: 2.0.0
+guidelines_version: 2.0.0-dev.0
 guidelines_repository: https://github.com/johkoenig/engineering-guidelines
 schema_version: 1
 deviations:
