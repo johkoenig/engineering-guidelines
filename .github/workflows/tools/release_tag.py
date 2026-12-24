@@ -13,9 +13,13 @@ import re
 import subprocess
 import sys
 import time
+from typing import Any, cast
 from urllib.parse import quote
 
 import yaml
+
+# Decoded GitHub API JSON body: objects, arrays, scalars, or None for an allowed 404.
+JsonBody = dict[str, Any] | list[Any] | str | int | float | bool | None
 
 COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}")
 REPOSITORY_PATTERN = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
@@ -213,7 +217,7 @@ def api_json(
     method: str = "GET",
     fields: dict[str, str] | None = None,
     allow_not_found: bool = False,
-) -> object:
+) -> JsonBody:
     """Call the GitHub API without exposing tokens, headers, or raw error logs.
 
     Args:
@@ -223,7 +227,7 @@ def api_json(
         allow_not_found (bool): When True, an HTTP 404 response returns None instead of raising.
 
     Returns:
-        object: The decoded JSON body, an empty dict for an empty body, or None for an allowed 404.
+        JsonBody: The decoded JSON body, an empty dict for an empty body, or None for an allowed 404.
 
     Raises:
         ReleaseError: On timeouts, execution failures, non-2xx statuses, nonzero gh exits, or invalid JSON.
@@ -247,7 +251,7 @@ def api_json(
     if not body.strip():
         return {}
     try:
-        return json.loads(body)
+        return cast(JsonBody, json.loads(body))
     except json.JSONDecodeError as error:
         raise ReleaseError(f"GitHub API returned invalid JSON for {sanitize_endpoint(endpoint)}") from error
 
@@ -482,7 +486,7 @@ def resolve_tag_commit(repository: str, tag: str) -> str | None:
     return commit_sha
 
 
-def get_release(repository: str, tag: str) -> object:
+def get_release(repository: str, tag: str) -> dict[str, Any] | None:
     """Find a published or draft release through the authorized release list.
 
     Args:
@@ -490,7 +494,7 @@ def get_release(repository: str, tag: str) -> object:
         tag (str): Tag name whose release is looked up.
 
     Returns:
-        object: The matching release dictionary, or None when no release carries the tag.
+        dict[str, Any] | None: The matching release dictionary, or None when no release carries the tag.
     """
     for release in get_paginated(f"repos/{repository}/releases"):
         if isinstance(release, dict) and release.get("tag_name") == tag:

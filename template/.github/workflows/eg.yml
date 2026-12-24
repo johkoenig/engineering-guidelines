@@ -152,6 +152,12 @@ jobs:
         run: python3 .github/workflows/tools/check_strict_typing.py
       - name: Check code documentation (COD-60)
         run: python3 .github/workflows/tools/check_docstrings.py
+      - name: Check return type distinctness (COD-31)
+        run: python3 .github/workflows/tools/check_return_types.py
+      - name: Check exception safety (COD-40)
+        run: python3 .github/workflows/tools/check_exception_handling.py
+      - name: Check layer structure (COD-10)
+        run: python3 .github/workflows/tools/check_layer_structure.py
 
   # Pull request metadata: at least one type label (EG-DEV-31).
   pr-metadata:
