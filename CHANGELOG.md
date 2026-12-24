@@ -13,27 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
-- CI gates for EG-DEV-30 (pull requests must reference an issue, dependabot exempt) and EG-DOC-32 (documentation link checker for internal links, anchors, and
-  external URL forms), with root and template tool copies ([#122](https://github.com/johkoenig/engineering-guidelines/issues/122))
-- CI pinning gate EG-COD-22: `requirements-ci.txt` hard-pins the CI toolchain, `.github/workflows/Tools/check_pinned_installs.py` rejects unpinned installs;
-  previously unpinned CI installs are now pinned ([#124](https://github.com/johkoenig/engineering-guidelines/issues/124))
-- Hardened EG-DOC-41 (entry length/ticket checks with baseline), EG-LAW-21 (new completeness gate; four CI dependencies added to THIRD-PARTY-LICENSES.md), and
-  EG-COD-11 (pipeline tools layout check) ([#130](https://github.com/johkoenig/engineering-guidelines/issues/130))
-- New EG-SEC-32 dependency audit gate (pip-audit over the pinned manifest, known-unfixed list at the repository root); Dependabot now also watches the pip
-  ecosystem ([#127](https://github.com/johkoenig/engineering-guidelines/issues/127))
-- New gates: EG-SEC-10 secrets scan, EG-LAW-20 authors-vs-git check, and EG-SEC-12 authorship scan (contributor names and emails only in SPDX headers,
-  AUTHORS.md, and ADR Deciders lines) ([#128](https://github.com/johkoenig/engineering-guidelines/issues/128))
-- Gates EG-COD-20 (mypy --strict over root and template tools) and EG-COD-60 (ruff presence plus pydoclint Google-style completeness); all tools now meet both
-  standards ([#126](https://github.com/johkoenig/engineering-guidelines/issues/126))
-
 ### Changed
 
-- Pipeline renamed from `CI` to `EG`: `.github/workflows/ci.yml` becomes `.github/workflows/eg.yml` (root and template); job and step names drop the `EG-`
-  prefix; required check is now `DEV-50: all checks are green before merge` ([#137](https://github.com/johkoenig/engineering-guidelines/issues/137))
-- Pipeline tools moved from `tools/` to `.github/workflows/Tools/` (tests in `Test/`); workflows, rules, ADRs, and the template follow the new layout
-  ([#135](https://github.com/johkoenig/engineering-guidelines/issues/135))
-- Template workflows are kept in parity with root: Dependabot now watches `template/.github/workflows`, template action pins match root, and the template CI
-  runs the action-pin and workflow-permission gates ([#129](https://github.com/johkoenig/engineering-guidelines/issues/129))
 - Complete Redesign (V2): the rule catalog now lives in five subjects (code, docs, dev, sec, law); the development-version flow is adopted in EG-DEV-11.
   ([#115](https://github.com/johkoenig/engineering-guidelines/issues/115))
 
@@ -42,9 +23,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Removed
 
 ### Fixed
-
-- The EG-DEV-21 branch-name check accepts native dependabot branch names, and the EG-DEV-31 metadata check accepts the `dependencies` label on pull requests
-  ([#120](https://github.com/johkoenig/engineering-guidelines/issues/120))
 
 ### Security
 
