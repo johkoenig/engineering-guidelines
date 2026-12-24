@@ -48,7 +48,7 @@ jobs:
   ci:
     name: "EG-DEV-50: all checks are green before merge"
     if: always()
-    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, pr-metadata, pr-issue-ref, commit-messages, workflow-permissions, changelog, coverage, action-pins, rule-index, rule-last-change, doc-links, pinned-installs, third-party-licenses, dependency-audit, secrets-scan, authors, authorship-scan]
+    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, pr-metadata, pr-issue-ref, commit-messages, workflow-permissions, changelog, coverage, action-pins, rule-index, rule-last-change, doc-links, pinned-installs, third-party-licenses, dependency-audit, secrets-scan, authors, authorship-scan, strict-typing, docstrings]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -299,6 +299,42 @@ jobs:
           python-version: "3.13"
       - name: Authorship scan (EG-SEC-12)
         run: python3 tools/check_authorship.py
+
+  strict-typing:
+    name: "EG-COD-20: strict typing is enforced"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install pinned CI toolchain
+        run: pip install -r requirements-ci.txt
+      - name: Strict typing over root tools (EG-COD-20)
+        run: python3 tools/check_strict_typing.py
+      - name: Strict typing over template tools (EG-COD-20)
+        run: python3 template/tools/check_strict_typing.py
+
+  docstrings:
+    name: "EG-COD-60: code is fully documented at every level"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install pinned CI toolchain
+        run: pip install -r requirements-ci.txt
+      - name: Code documentation over root tools (EG-COD-60)
+        run: python3 tools/check_docstrings.py
+      - name: Code documentation over template tools (EG-COD-60)
+        run: python3 template/tools/check_docstrings.py
 
   commit-messages:
     name: "EG-DEV-10: commit messages are conventional"

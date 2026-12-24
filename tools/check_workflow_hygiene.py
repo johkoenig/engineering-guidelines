@@ -23,7 +23,14 @@ CHECKOUT_PATTERN = re.compile(r"^\s*-?\s*uses:\s*actions/checkout@", re.MULTILIN
 
 
 def permissions_errors(content: str) -> list[str]:
-    """Return EG-SEC-22 errors for one workflow document."""
+    """Return EG-SEC-22 errors for one workflow document.
+
+    Args:
+        content (str): Workflow file content to scan.
+
+    Returns:
+        list[str]: One error per violation (missing permissions block or checkout without persist-credentials: false).
+    """
     errors = []
     if not re.search(r"^permissions:", content, re.MULTILINE):
         errors.append("missing top-level 'permissions:' block (EG-SEC-22)")
@@ -37,7 +44,11 @@ def permissions_errors(content: str) -> list[str]:
 
 
 def workflow_files() -> list[str]:
-    """Return the workflow file paths of this repository."""
+    """Return the workflow file paths of this repository.
+
+    Returns:
+        list[str]: Sorted paths of the `.yml` and `.yaml` files in the workflows directory, empty when it is missing.
+    """
     if not os.path.isdir(WORKFLOWS_DIR):
         return []
     return [
@@ -48,7 +59,11 @@ def workflow_files() -> list[str]:
 
 
 def main() -> int:
-    """Run the permissions hygiene check over all workflow files."""
+    """Run the permissions hygiene check over all workflow files.
+
+    Returns:
+        int: 0 when all workflows are clean, 1 on findings, 2 on usage errors or when no workflow files exist.
+    """
     if len(sys.argv) != 3 or sys.argv[1] != "--check" or sys.argv[2] != "permissions":
         print("Usage: check_workflow_hygiene.py --check permissions")
         return 2

@@ -4,6 +4,7 @@
 """Tests for the changelog structure check (EG-DOC-41)."""
 
 import unittest
+from pathlib import Path
 
 import check_changelog
 
@@ -67,11 +68,19 @@ class ChangelogTests(unittest.TestCase):
 
     def test_repository_changelog_passes(self) -> None:
         """The repository's own changelog satisfies the structure."""
-        with open(check_changelog.CHANGELOG, encoding="utf-8") as changelog_file:
+        changelog_path = Path(__file__).resolve().parents[1] / check_changelog.CHANGELOG
+        with open(changelog_path, encoding="utf-8") as changelog_file:
             self.assertEqual([], check_changelog.changelog_errors(changelog_file.read()))
 
     def with_section(self, section: str) -> str:
-        """Insert a 1.3.0 release section (in scope, newer than the baseline) into VALID."""
+        """Insert a 1.3.0 release section (in scope, newer than the baseline) into VALID.
+
+        Args:
+            section (str): Release section text to insert ahead of the 1.1.0 release.
+
+        Returns:
+            str: The VALID changelog content with the additional section.
+        """
         return VALID.replace("## [1.1.0] - 2026-12-21", section + "\n## [1.1.0] - 2026-12-21", 1)
 
     def test_compliant_entry_in_scope_passes(self) -> None:

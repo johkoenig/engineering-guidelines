@@ -136,6 +136,12 @@ jobs:
         run: python3 tools/check_authors.py
       - name: Check authorship places (EG-SEC-12)
         run: python3 tools/check_authorship.py
+      - name: Install pinned CI toolchain
+        run: pip install -r requirements-ci.txt
+      - name: Check strict typing (EG-COD-20)
+        run: python3 tools/check_strict_typing.py
+      - name: Check code documentation (EG-COD-60)
+        run: python3 tools/check_docstrings.py
 
   # Pull request metadata: at least one type label (EG-DEV-31).
   pr-metadata:

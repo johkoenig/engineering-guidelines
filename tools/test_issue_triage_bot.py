@@ -6,16 +6,27 @@
 import io
 import json
 import os
+import time
 import unittest
 from contextlib import redirect_stdout
+from typing import Any
 from unittest.mock import mock_open, patch
 
 import issue_triage_bot
 
 
-def make_issue(labels: list[str], native_type: str | None = None, number: int = 42) -> dict:
-    """Build a synthetic issue payload."""
-    issue: dict = {"number": number, "labels": [{"name": name} for name in labels]}
+def make_issue(labels: list[str], native_type: str | None = None, number: int = 42) -> dict[str, Any]:
+    """Build a synthetic issue payload.
+
+    Args:
+        labels (list[str]): Names of the labels attached to the issue.
+        native_type (str | None): Name of the native issue type, or None when unset.
+        number (int): Issue number used in API paths.
+
+    Returns:
+        dict[str, Any]: Issue payload in the shape the GitHub API returns.
+    """
+    issue: dict[str, Any] = {"number": number, "labels": [{"name": name} for name in labels]}
     if native_type is not None:
         issue["type"] = {"name": native_type}
     return issue
@@ -61,22 +72,37 @@ class MainTests(unittest.TestCase):
 
     def run_main(
         self,
-        current_issue: dict,
-        payload_issue: dict | None = None,
+        current_issue: dict[str, Any],
+        payload_issue: dict[str, Any] | None = None,
         api_side_effect: Exception | None = None,
-        env_extra: dict | None = None,
-    ) -> tuple[int, str, list, list]:
+        env_extra: dict[str, str] | None = None,
+    ) -> tuple[int, str, list[tuple[str, str, Any]], list[float]]:
         """Run main() with an event snapshot and a mocked API re-fetch.
 
-        Returns (status, output, api_calls, sleeps). The event payload may
-        deliberately disagree with current_issue to prove the re-fetch wins.
+        The event payload may deliberately disagree with current_issue to prove
+        the re-fetch wins.
+
+        Args:
+            current_issue (dict[str, Any]): Issue state returned by the mocked API re-fetch.
+            payload_issue (dict[str, Any] | None): Issue snapshot inside the event
+                payload, or None to reuse current_issue.
+            api_side_effect (Exception | None): Exception raised by every mocked API
+                call, or None for normal responses.
+            env_extra (dict[str, str] | None): Extra environment variables for the run.
+
+        Returns:
+            tuple[int, str, list[tuple[str, str, Any]], list[float]]: (status, output,
+                api_calls, sleeps) where api_calls holds (method, path, payload)
+                tuples and sleeps holds the requested delay values.
         """
         payload_issue = payload_issue or current_issue
         event = json.dumps({"issue": payload_issue})
-        calls: list = []
-        sleeps: list = []
+        calls: list[tuple[str, str, Any]] = []
+        sleeps: list[float] = []
 
-        def fake_api(method, path, token, repo, payload=None):
+        def fake_api(
+            method: str, path: str, token: str, repo: str, payload: dict[str, Any] | None = None
+        ) -> dict[str, Any] | None:
             calls.append((method, path, payload))
             if api_side_effect is not None:
                 raise api_side_effect
@@ -96,7 +122,7 @@ class MainTests(unittest.TestCase):
             patch.dict(os.environ, env),
             patch("builtins.open", mock_open(read_data=event)),
             patch.object(issue_triage_bot, "api", side_effect=fake_api),
-            patch.object(issue_triage_bot.time, "sleep", side_effect=lambda seconds: sleeps.append(seconds)),
+            patch.object(time, "sleep", side_effect=lambda seconds: sleeps.append(seconds)),
             redirect_stdout(output),
         ):
             status = issue_triage_bot.main()

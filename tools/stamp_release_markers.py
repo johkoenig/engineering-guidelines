@@ -26,7 +26,18 @@ LAST_CHANGE = re.compile(r"^last-change: (\S+?)\r?$", re.M)
 
 
 def stamp_text(text: str, release_version: str) -> tuple[str, bool]:
-    """Return (new_text, stamped) with a prerelease marker replaced by the release version."""
+    """Return (new_text, stamped) with a prerelease marker replaced by the release version.
+
+    Args:
+        text (str): Content of one rule file.
+        release_version (str): Release version stamped onto prerelease markers.
+
+    Returns:
+        tuple[str, bool]: (possibly rewritten text, whether a marker was stamped).
+
+    Raises:
+        ValueError: When the last-change marker is missing or not a valid version marker.
+    """
     match = LAST_CHANGE.search(text)
     if not match:
         raise ValueError("missing last-change marker")
@@ -40,9 +51,15 @@ def stamp_text(text: str, release_version: str) -> tuple[str, bool]:
 def stamp_rules(root: Path, release_version: str) -> list[str]:
     """Stamp every prerelease marker under rules/ and refresh the index.
 
-    Returns the names of the stamped rule files. The index refresh validates
-    every marker against the release version, so a leftover prerelease marker
-    fails the run.
+    The index refresh validates every marker against the release version, so a
+    leftover prerelease marker fails the run.
+
+    Args:
+        root (Path): Repository root containing the rules/ directory.
+        release_version (str): Release version stamped onto prerelease markers.
+
+    Returns:
+        list[str]: Names of the stamped rule files.
     """
     rules_dir = root / "rules"
     stamped = []
@@ -61,7 +78,11 @@ def stamp_rules(root: Path, release_version: str) -> list[str]:
 
 
 def main() -> int:
-    """Stamp prerelease markers to the current release version and refresh the index."""
+    """Stamp prerelease markers to the current release version and refresh the index.
+
+    Returns:
+        int: 0 on success, 1 when stamping fails, 2 when the current version is not a release version.
+    """
     try:
         current = rule_metadata.read_current_version(REPO_ROOT)
         _, _, _, prerelease = rule_metadata.parse_marker(current)

@@ -24,23 +24,52 @@ EXTERNAL = re.compile(r"^(https?://|mailto:)", re.I)
 
 
 def slugify(title: str) -> str:
-    """Return the GitHub anchor slug for a heading title."""
+    """Return the GitHub anchor slug for a heading title.
+
+    Args:
+        title (str): Heading text without the leading hashes.
+
+    Returns:
+        str: Lowercase slug with spaces replaced by dashes.
+    """
     slug = re.sub(r"[^\w\- ]", "", title.strip().lower())
     return slug.replace(" ", "-")
 
 
 def headings_of(text: str) -> set[str]:
-    """Return the anchor slugs of all ATX headings in a Markdown document."""
+    """Return the anchor slugs of all ATX headings in a Markdown document.
+
+    Args:
+        text (str): Markdown document content.
+
+    Returns:
+        set[str]: Anchor slugs of every heading found in the document.
+    """
     return {slugify(match.group(1)) for match in HEADING.finditer(text)}
 
 
 def link_targets(text: str) -> list[str]:
-    """Return all inline link and reference-definition targets of a document."""
+    """Return all inline link and reference-definition targets of a document.
+
+    Args:
+        text (str): Markdown document content.
+
+    Returns:
+        list[str]: Targets of inline links and reference definitions, in order of appearance.
+    """
     return INLINE_LINK.findall(text) + REF_DEFINITION.findall(text)
 
 
 def check_file(path: Path, root: Path) -> list[str]:
-    """Return link errors for one Markdown file."""
+    """Return link errors for one Markdown file.
+
+    Args:
+        path (Path): Markdown file whose links are checked.
+        root (Path): Repository root that link targets must stay within.
+
+    Returns:
+        list[str]: One error per invalid external link, escaping link, missing target, or missing anchor.
+    """
     text = path.read_text(encoding="utf-8")
     errors = []
     for target in link_targets(text):
@@ -66,7 +95,11 @@ def check_file(path: Path, root: Path) -> list[str]:
 
 
 def main() -> int:
-    """Check all git-tracked Markdown files for valid links."""
+    """Check all git-tracked Markdown files for valid links.
+
+    Returns:
+        int: 0 when all links are valid or no Markdown files exist, 1 on findings, 2 on git failure.
+    """
     result = subprocess.run(["git", "ls-files", "*.md"], capture_output=True, text=True, cwd=REPO_ROOT)
     if result.returncode != 0:
         print(f"ERROR: git failed: {result.stderr.strip()}")

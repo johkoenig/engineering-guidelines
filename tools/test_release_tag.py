@@ -12,6 +12,8 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import time
+from typing import cast
 import unittest
 from unittest.mock import patch
 
@@ -29,14 +31,29 @@ NOTES = "### Security\n\n- Automate release finalization.\n"
 
 
 def content_response(content: str) -> dict[str, str]:
-    """Build a synthetic GitHub contents API response with wrapped base64."""
+    """Build a synthetic GitHub contents API response with wrapped base64.
+
+    Args:
+        content (str): UTF-8 file content to encode.
+
+    Returns:
+        dict[str, str]: Contents API response with base64 encoding and wrapped content.
+    """
     encoded = base64.b64encode(content.encode("utf-8")).decode("ascii")
     wrapped = "\n".join(encoded[index : index + 60] for index in range(0, len(encoded), 60))
     return {"encoding": "base64", "content": wrapped}
 
 
 def make_changelog(version: str = "1.2.3", notes: str = NOTES) -> str:
-    """Build a changelog with authoritative notes and following sections."""
+    """Build a changelog with authoritative notes and following sections.
+
+    Args:
+        version (str): SemVer version used in the release heading and link definition.
+        notes (str): Release notes placed under the version heading.
+
+    Returns:
+        str: Changelog text with the version section followed by older sections.
+    """
     return (
         "# Changelog\n\n## [Unreleased]\n\n"
         f"## [{version}] - 2026-12-21\n\n{notes}\n"
@@ -53,7 +70,19 @@ def make_release(
     prerelease: bool = False,
     name: str | None = None,
 ) -> dict[str, object]:
-    """Build a synthetic GitHub release with authoritative default state."""
+    """Build a synthetic GitHub release with authoritative default state.
+
+    Args:
+        target (str): Commit SHA recorded as the release target.
+        draft (bool): Draft state of the release.
+        body (str): Release notes body.
+        tag (str): Tag name attached to the release.
+        prerelease (bool): Prerelease flag of the release.
+        name (str | None): Release name; the tag is used when omitted.
+
+    Returns:
+        dict[str, object]: Synthetic release response dictionary.
+    """
     return {
         "id": 7,
         "tag_name": tag,
@@ -66,7 +95,16 @@ def make_release(
 
 
 def api_result(status: int, body: str = "{}", returncode: int = 0) -> subprocess.CompletedProcess[str]:
-    """Build a synthetic gh api result without real headers or credentials."""
+    """Build a synthetic gh api result without real headers or credentials.
+
+    Args:
+        status (int): HTTP status code announced in the fake status line.
+        body (str): Response body placed after the fake headers.
+        returncode (int): Exit code of the fake gh process.
+
+    Returns:
+        subprocess.CompletedProcess[str]: Synthetic completed process with captured output.
+    """
     return subprocess.CompletedProcess(
         args=["gh"],
         returncode=returncode,
@@ -80,7 +118,16 @@ def check_run_response(
     conclusion: str | None = "success",
     name: str = release_tag.CI_CHECK_NAME,
 ) -> dict[str, object]:
-    """Build a synthetic exact-head check-run response."""
+    """Build a synthetic exact-head check-run response.
+
+    Args:
+        status (str): Check-run status value.
+        conclusion (str | None): Check-run conclusion value.
+        name (str): Check-run name matched against the required check.
+
+    Returns:
+        dict[str, object]: Check-runs API response carrying a single run.
+    """
     run = {"id": 9, "name": name, "status": status, "conclusion": conclusion}
     return {"total_count": 1, "check_runs": [run]}
 
@@ -97,7 +144,16 @@ class FakeGitHub:
         tag_type: str = "commit",
         other_tags: list[str] | None = None,
     ) -> None:
-        """Initialize repository state without network access."""
+        """Initialize the fake with synthetic repository state.
+
+        Args:
+            tag_commit (str | None): Commit the current tag resolves to, or None when the tag is missing.
+            release (object): Initial release state, or None when no release exists.
+            current_tag (str): Tag name treated as the requested release tag.
+            previous_tag (str): Version recorded at the previous main commit.
+            tag_type (str): Git object type of the current tag, 'commit' or 'tag'.
+            other_tags (list[str] | None): Additional tag names listed by the tags endpoint.
+        """
         self.tag_commit = tag_commit
         self.release = release
         self.current_tag = current_tag
@@ -114,8 +170,27 @@ class FakeGitHub:
 
     @property
     def writes(self) -> list[tuple[str, str, dict[str, str] | None]]:
-        """Return all attempted write calls for negative-control assertions."""
+        """Return all attempted write calls for negative-control assertions.
+
+        Returns:
+            list[tuple[str, str, dict[str, str] | None]]: Recorded (method, endpoint, fields) write calls.
+        """
         return [call for call in self.calls if call[0] in {"POST", "PATCH", "PUT", "DELETE"}]
+
+    @property
+    def release_state(self) -> dict[str, object]:
+        """Return the synthetic release state as a dictionary for assertions.
+
+        Returns:
+            dict[str, object]: The current release state dictionary.
+
+        Raises:
+            AssertionError: When the synthetic state holds no release dictionary.
+        """
+        release = self.release
+        if not isinstance(release, dict):
+            raise AssertionError("Synthetic release state is not a dictionary")
+        return release
 
     def api_json(
         self,
@@ -124,7 +199,21 @@ class FakeGitHub:
         fields: dict[str, str] | None = None,
         allow_not_found: bool = False,
     ) -> object:
-        """Return synthetic responses and record every attempted API call."""
+        """Return synthetic responses and record every attempted API call.
+
+        Args:
+            endpoint (str): API endpoint path being called.
+            method (str): HTTP method of the call.
+            fields (dict[str, str] | None): Typed fields sent along with write calls.
+            allow_not_found (bool): Unused; kept to mirror the real api_json signature.
+
+        Returns:
+            object: Synthetic response for the endpoint, or None for a missing tag or release.
+
+        Raises:
+            AssertionError: When the endpoint is unexpected or the state is inconsistent.
+            release_tag.ReleaseError: When a synthetic publish failure is triggered.
+        """
         self.calls.append((method, endpoint, fields))
         prefix = f"repos/{REPOSITORY}"
         if endpoint == f"{prefix}/commits/{COMMIT}":
@@ -265,13 +354,12 @@ class MetadataTests(unittest.TestCase):
         for tag in (TAG, "v1.2.3-rc.1", "v1.2.3+build.5"):
             with self.subTest(tag=tag):
                 version = tag[1:]
-                result = release_tag.validate_metadata(
+                release_tag.validate_metadata(
                     tag,
                     version,
                     tag,
                     f"## [{version}] - 2026-12-21",
                 )
-                self.assertIsNone(result)
 
     def test_metadata_mismatches_fail(self) -> None:
         """Version-file, changelog, and date mismatches are blocking."""
@@ -324,11 +412,11 @@ class ApiTests(unittest.TestCase):
 
     def test_api_json_handles_not_found_and_sanitizes_conflicts(self) -> None:
         """HTTP 404 is optional and errors omit diagnostics and query strings."""
-        with patch.object(release_tag.subprocess, "run", return_value=api_result(404, returncode=1)):
+        with patch.object(subprocess, "run", return_value=api_result(404, returncode=1)):
             self.assertIsNone(release_tag.api_json("repos/example/project/missing", allow_not_found=True))
             with self.assertRaises(release_tag.ReleaseError):
                 release_tag.api_json("repos/example/project/missing")
-        with patch.object(release_tag.subprocess, "run", return_value=api_result(422, returncode=1)):
+        with patch.object(subprocess, "run", return_value=api_result(422, returncode=1)):
             with self.assertRaises(release_tag.ReleaseError) as caught:
                 release_tag.api_json("repos/example/project/releases?per_page=100&page=1", method="POST")
         self.assertNotIn("synthetic diagnostic", str(caught.exception))
@@ -336,29 +424,29 @@ class ApiTests(unittest.TestCase):
 
     def test_api_json_rejects_invalid_success_responses(self) -> None:
         """Invalid JSON and nonzero gh exits fail even with an HTTP success status."""
-        with patch.object(release_tag.subprocess, "run", return_value=api_result(200, body="not-json")):
+        with patch.object(subprocess, "run", return_value=api_result(200, body="not-json")):
             with self.assertRaises(release_tag.ReleaseError):
                 release_tag.api_json("repos/example/project")
-        with patch.object(release_tag.subprocess, "run", return_value=api_result(200, returncode=1)):
+        with patch.object(subprocess, "run", return_value=api_result(200, returncode=1)):
             with self.assertRaises(release_tag.ReleaseError):
                 release_tag.api_json("repos/example/project")
-        with patch.object(release_tag.subprocess, "run", return_value=api_result(204, body="")):
+        with patch.object(subprocess, "run", return_value=api_result(204, body="")):
             self.assertEqual({}, release_tag.api_json("repos/example/project"))
 
     def test_api_json_timeouts_and_os_errors_are_sanitized(self) -> None:
         """Resource timeouts and execution errors never expose raw diagnostics."""
-        with patch.object(release_tag.subprocess, "run", side_effect=subprocess.TimeoutExpired(cmd="gh", timeout=30)):
+        with patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired(cmd="gh", timeout=30)):
             with self.assertRaises(release_tag.ReleaseError) as caught:
                 release_tag.api_json("repos/example/project?secret=query")
         self.assertNotIn("secret=query", str(caught.exception))
-        with patch.object(release_tag.subprocess, "run", side_effect=OSError("sensitive diagnostic")):
+        with patch.object(subprocess, "run", side_effect=OSError("sensitive diagnostic")):
             with self.assertRaises(release_tag.ReleaseError) as caught:
                 release_tag.api_json("repos/example/project")
         self.assertNotIn("sensitive diagnostic", str(caught.exception))
 
     def test_api_json_passes_typed_fields_and_timeout(self) -> None:
         """Write fields are passed as gh typed fields with a bounded subprocess."""
-        with patch.object(release_tag.subprocess, "run", return_value=api_result(200)) as run:
+        with patch.object(subprocess, "run", return_value=api_result(200)) as run:
             release_tag.api_json("repos/example/project/releases", method="POST", fields={"draft": "false"})
         command = run.call_args.args[0]
         self.assertIn("draft=false", command)
@@ -368,7 +456,7 @@ class ApiTests(unittest.TestCase):
         """Repository files are exact-commit, size-bounded base64 UTF-8 inputs."""
         with patch.object(release_tag, "api_json", return_value=content_response("v1.2.3\n")):
             self.assertEqual("v1.2.3\n", release_tag.read_repository_file(REPOSITORY, ".guidelines-version", COMMIT))
-        invalid_responses = (
+        invalid_responses: tuple[dict[str, object], ...] = (
             {},
             {"encoding": "base64", "content": "A" * (release_tag.MAX_CONTENT_CHARS + 1)},
             {"encoding": "base64", "content": "%%%"},
@@ -382,9 +470,9 @@ class ApiTests(unittest.TestCase):
 
     def test_pagination_is_complete_and_bounded(self) -> None:
         """List helpers follow pages, reject invalid shapes, and cap resources."""
-        first_page = [{} for _ in range(100)]
+        first_page: list[dict[str, object]] = [{} for _ in range(100)]
         with patch.object(release_tag, "api_json", side_effect=[first_page, [make_release()]]) as api:
-            release = release_tag.get_release(REPOSITORY, TAG)
+            release = cast(dict[str, object], release_tag.get_release(REPOSITORY, TAG))
         self.assertEqual(TAG, release["tag_name"])
         self.assertEqual(2, api.call_count)
         with patch.object(release_tag, "api_json", return_value={}):
@@ -419,7 +507,7 @@ class TagAndReleaseTests(unittest.TestCase):
 
     def test_invalid_tag_responses_fail(self) -> None:
         """Malformed lightweight and annotated tag responses fail closed."""
-        invalid_responses = (
+        invalid_responses: tuple[dict[str, object], ...] = (
             {},
             {"object": {"type": "commit", "sha": "main"}},
             {"object": {"type": "blob", "sha": COMMIT}},
@@ -495,7 +583,21 @@ class AutomaticReleaseTests(unittest.TestCase):
         commit: str = COMMIT,
         release_id: int | None = None,
     ) -> tuple[int, str]:
-        """Run the finalize CLI against synthetic state and capture sanitized output."""
+        """Run the finalize CLI against synthetic state and capture sanitized output.
+
+        Args:
+            fake (FakeGitHub): Synthetic repository state routing every API call.
+            automatic (bool): Whether to pass the automatic push flag.
+            tag (str | None): Explicit tag argument, or None to derive it from the version file.
+            previous_commit (str | None): Previous main commit passed for automatic runs.
+            token (str | None): GH_TOKEN value, or None to leave the environment without it.
+            repository (str): Repository argument passed to the CLI.
+            commit (str): Commit argument passed to the CLI.
+            release_id (int | None): Release ID argument for manual recovery runs.
+
+        Returns:
+            tuple[int, str]: The CLI exit code and the captured stdout text.
+        """
         arguments = ["release_tag.py", "finalize", "--repository", repository, "--commit", commit]
         if automatic:
             arguments.append("--automatic")
@@ -522,9 +624,9 @@ class AutomaticReleaseTests(unittest.TestCase):
         code, output = self.run_main(fake)
         self.assertEqual(0, code, output)
         self.assertEqual(COMMIT, fake.tag_commit)
-        self.assertIs(False, fake.release["draft"])
-        self.assertEqual(COMMIT, fake.release["target_commitish"])
-        self.assertEqual(NOTES, fake.release["body"])
+        self.assertIs(False, fake.release_state["draft"])
+        self.assertEqual(COMMIT, fake.release_state["target_commitish"])
+        self.assertEqual(NOTES, fake.release_state["body"])
         self.assertEqual(["PATCH", "POST", "PATCH"], [call[0] for call in fake.writes])
         self.assertEqual({"ref": f"refs/tags/{TAG}", "sha": COMMIT}, fake.writes[1][2])
         self.assertEqual(
@@ -558,7 +660,7 @@ class AutomaticReleaseTests(unittest.TestCase):
         self.assertEqual(1, code)
         self.assertIsNone(fake.tag_commit)
         self.assertEqual(["PATCH"], [call[0] for call in fake.writes])
-        self.assertEqual(DETACHED_TAG, fake.release["tag_name"])
+        self.assertEqual(DETACHED_TAG, fake.release_state["tag_name"])
 
     def test_publish_tag_drift_fails_immediately(self) -> None:
         """A detached publish response fails before the independent read-back."""
@@ -567,18 +669,19 @@ class AutomaticReleaseTests(unittest.TestCase):
         code, output = self.run_main(fake)
         self.assertEqual(1, code)
         self.assertIn("tag does not match", output)
-        self.assertEqual(DETACHED_TAG, fake.release["tag_name"])
+        self.assertEqual(DETACHED_TAG, fake.release_state["tag_name"])
 
     def test_release_id_recovery_rebinds_verified_detached_release(self) -> None:
         """Explicit recovery rebinds only the identified, fully matching release."""
         fake = FakeGitHub(COMMIT, make_release(tag=DETACHED_TAG, name=TAG, draft=False))
         code, output = self.run_main(fake, release_id=7)
         self.assertEqual(0, code, output)
-        self.assertEqual(TAG, fake.release["tag_name"])
-        self.assertIs(False, fake.release["draft"])
+        self.assertEqual(TAG, fake.release_state["tag_name"])
+        self.assertIs(False, fake.release_state["draft"])
         self.assertEqual(["PATCH"], [call[0] for call in fake.writes])
-        self.assertEqual(TAG, fake.writes[0][2]["tag_name"])
-        self.assertEqual("false", fake.writes[0][2]["draft"])
+        fields = cast(dict[str, str], fake.writes[0][2])
+        self.assertEqual(TAG, fields["tag_name"])
+        self.assertEqual("false", fields["draft"])
 
     def test_release_id_recovery_negative_controls_never_write(self) -> None:
         """Wrong release state, identity, notes, or tag blocks recovery before PATCH."""
@@ -616,8 +719,8 @@ class AutomaticReleaseTests(unittest.TestCase):
         fake = FakeGitHub(None, None)
         code, output = self.run_main(fake, automatic=True, tag=None)
         self.assertEqual(0, code, output)
-        self.assertEqual(TAG, fake.release["tag_name"])
-        self.assertIs(False, fake.release["draft"])
+        self.assertEqual(TAG, fake.release_state["tag_name"])
+        self.assertIs(False, fake.release_state["draft"])
         self.assertEqual(COMMIT, fake.tag_commit)
         self.assertIn("Release finalized: v1.2.3", output)
 
@@ -656,8 +759,8 @@ class AutomaticReleaseTests(unittest.TestCase):
         fake = FakeGitHub(None, None, current_tag="v1.4.0", previous_tag="v1.4.0-dev.0")
         code, output = self.run_main(fake, automatic=True, tag=None)
         self.assertEqual(0, code, output)
-        self.assertEqual("v1.4.0", fake.release["tag_name"])
-        self.assertIs(False, fake.release["draft"])
+        self.assertEqual("v1.4.0", fake.release_state["tag_name"])
+        self.assertIs(False, fake.release_state["draft"])
 
     def test_published_exact_release_is_idempotent(self) -> None:
         """A healthy published release and correct tag require no further writes."""
@@ -762,13 +865,13 @@ class AutomaticReleaseTests(unittest.TestCase):
         code, _ = self.run_main(fake)
         self.assertEqual(1, code)
         self.assertEqual(COMMIT, fake.tag_commit)
-        self.assertIs(True, fake.release["draft"])
+        self.assertIs(True, fake.release_state["draft"])
         fake.fail_publish = False
         code, _ = self.run_main(fake)
         self.assertEqual(0, code)
         tag_posts = [call for call in fake.writes if call[1].endswith("/git/refs")]
         self.assertEqual(1, len(tag_posts))
-        self.assertIs(False, fake.release["draft"])
+        self.assertIs(False, fake.release_state["draft"])
 
     def test_existing_tag_without_release_can_resume(self) -> None:
         """A partial run with an exact tag but no draft can safely recreate the release."""
@@ -776,14 +879,14 @@ class AutomaticReleaseTests(unittest.TestCase):
         code, _ = self.run_main(fake)
         self.assertEqual(0, code)
         self.assertFalse(any(call[1].endswith("/git/refs") for call in fake.writes))
-        self.assertIs(False, fake.release["draft"])
+        self.assertIs(False, fake.release_state["draft"])
 
     def test_prerelease_flag_is_propagated(self) -> None:
         """Prerelease versions publish with the matching GitHub release flag."""
         fake = FakeGitHub(None, None, current_tag="v1.2.3-rc.1")
         code, _ = self.run_main(fake, automatic=True, tag=None)
         self.assertEqual(0, code)
-        self.assertIs(True, fake.release["prerelease"])
+        self.assertIs(True, fake.release_state["prerelease"])
 
     def test_final_health_failure_is_not_reported_as_success(self) -> None:
         """A corrupted post-publish response produces a failing health check."""
@@ -807,7 +910,7 @@ class CiWaitTests(unittest.TestCase):
                 "api_json",
                 side_effect=[check_run_response(status="in_progress", conclusion=None), check_run_response()],
             ) as api,
-            patch.object(release_tag.time, "sleep") as sleep,
+            patch.object(time, "sleep") as sleep,
         ):
             release_tag.wait_for_ci(REPOSITORY, COMMIT)
         self.assertEqual(2, api.call_count)
@@ -815,7 +918,7 @@ class CiWaitTests(unittest.TestCase):
 
     def test_failed_check_and_invalid_responses_fail(self) -> None:
         """Failed checks and malformed or incomplete API responses are blocking."""
-        responses = (
+        responses: tuple[object, ...] = (
             check_run_response(conclusion="failure"),
             [],
             {"total_count": 2, "check_runs": [{}]},
@@ -830,8 +933,8 @@ class CiWaitTests(unittest.TestCase):
         """Polling times out when only unrelated or pending checks exist."""
         with (
             patch.object(release_tag, "api_json", return_value=check_run_response(status="queued", conclusion=None, name="other")),
-            patch.object(release_tag.time, "monotonic", side_effect=[0.0, 0.0, 11.0]),
-            patch.object(release_tag.time, "sleep"),
+            patch.object(time, "monotonic", side_effect=[0.0, 0.0, 11.0]),
+            patch.object(time, "sleep"),
         ):
             with self.assertRaises(release_tag.ReleaseError):
                 release_tag.wait_for_ci(REPOSITORY, COMMIT, timeout_seconds=10, poll_seconds=0)

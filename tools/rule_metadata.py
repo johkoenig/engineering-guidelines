@@ -17,13 +17,31 @@ VERSION_FILE = ".guidelines-version"
 
 
 def normalize_version(text: str) -> str:
-    """Normalize a version string: strip whitespace and one leading 'v'."""
+    """Normalize a version string: strip whitespace and one leading 'v'.
+
+    Args:
+        text (str): Raw version string, possibly with surrounding whitespace or a leading 'v'.
+
+    Returns:
+        str: Normalized version marker without whitespace or a leading 'v'.
+    """
     stripped = text.strip()
     return stripped[1:] if stripped.startswith(("v", "V")) else stripped
 
 
 def parse_marker(marker: str) -> tuple[int, int, int, str | None]:
-    """Parse a version marker into (major, minor, patch, prerelease or None)."""
+    """Parse a version marker into (major, minor, patch, prerelease or None).
+
+    Args:
+        marker (str): Version marker of the form X.Y.Z with an optional -prerelease suffix.
+
+    Returns:
+        tuple[int, int, int, str | None]: (major, minor, patch, prerelease) components,
+            where prerelease is None for a plain release version.
+
+    Raises:
+        ValueError: When the marker does not have the expected version form.
+    """
     match = MARKER_PATTERN.match(marker)
     if not match:
         raise ValueError(f"invalid version marker {marker!r} (expected X.Y.Z with optional -prerelease)")
@@ -32,7 +50,15 @@ def parse_marker(marker: str) -> tuple[int, int, int, str | None]:
 
 
 def version_key(marker: str) -> tuple[int, int, int, int, str]:
-    """Return a sort key with semver precedence (release outranks its prereleases)."""
+    """Return a sort key with semver precedence (release outranks its prereleases).
+
+    Args:
+        marker (str): Version marker of the form X.Y.Z with an optional -prerelease suffix.
+
+    Returns:
+        tuple[int, int, int, int, str]: Sort key (major, minor, patch, release flag,
+            prerelease) in which a plain release sorts after its own prereleases.
+    """
     major, minor, patch, prerelease = parse_marker(marker)
     # Prerelease identifiers are compared as strings; sufficient for the
     # controlled marker forms used here (for example dev.0, dev.1, rc.1).
@@ -43,7 +69,17 @@ def read_current_version(root: Path, rev: str | None = None) -> str:
     """Read the normalized current version from .guidelines-version.
 
     With rev, the file is read at that git revision; without, from the working
-    tree. Raises RuntimeError when the file is unavailable.
+    tree.
+
+    Args:
+        root (Path): Repository root directory containing the .guidelines-version file.
+        rev (str | None): Git revision to read the file at, or None to read the working tree.
+
+    Returns:
+        str: The normalized current version string.
+
+    Raises:
+        RuntimeError: When the file cannot be read at the given revision.
     """
     if rev is None:
         text = (root / VERSION_FILE).read_text(encoding="utf-8")
@@ -64,8 +100,15 @@ def marker_errors(marker: str, current: str) -> list[str]:
     release version (no prerelease) older than the current version. Dev markers
     are only valid as the current dev version, which forces release stamping:
     once the current version moves on, an old dev marker becomes invalid.
+
+    Args:
+        marker (str): Last-change marker found in the rule file.
+        current (str): Current version read from .guidelines-version.
+
+    Returns:
+        list[str]: Validation error messages, empty when the marker is valid.
     """
-    errors = []
+    errors: list[str] = []
     try:
         parse_marker(marker)
     except ValueError as error:

@@ -10,7 +10,17 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 
 
 def read_frontmatter(path: Path) -> dict[str, str]:
-    """Read simple scalar frontmatter fields from an issue template."""
+    """Read simple scalar frontmatter fields from an issue template.
+
+    Args:
+        path (Path): Issue template file whose frontmatter is read.
+
+    Returns:
+        dict[str, str]: Frontmatter fields mapped from key to value.
+
+    Raises:
+        ValueError: When the file has no valid frontmatter block.
+    """
     parts = path.read_text(encoding="utf-8").split("---", 2)
     if len(parts) != 3:
         raise ValueError(f"Invalid frontmatter: {path}")
@@ -23,9 +33,13 @@ def read_frontmatter(path: Path) -> dict[str, str]:
 
 
 class RepositoryContractTests(unittest.TestCase):
-    """Keep templates, workflows, and CI aligned with the metadata rules."""
+    """Keep templates, workflows, and CI aligned with the metadata rules.
 
-    REQUIRED_FILES = (
+    Attributes:
+        REQUIRED_FILES (tuple[str, ...]): Repository files that must exist.
+    """
+
+    REQUIRED_FILES: tuple[str, ...] = (
         "LICENSE",
         "CONTRIBUTING.md",
         "AGENTS.md",
@@ -137,6 +151,8 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("python3 tools/check_secrets.py", template_ci)
         self.assertIn("python3 tools/check_authors.py", template_ci)
         self.assertIn("python3 tools/check_authorship.py", template_ci)
+        self.assertIn("python3 tools/check_strict_typing.py", template_ci)
+        self.assertIn("python3 tools/check_docstrings.py", template_ci)
 
     def test_every_tool_module_has_tests(self) -> None:
         """Every tool module in tools/ has a matching test module (EG-COD-11 root layout, #130)."""

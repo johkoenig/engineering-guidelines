@@ -1,13 +1,19 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Validate work-branch names against EG-DEV-21."""
+"""Validate work-branch names against EG-DEV-21.
+
+The template keeps a static list of allowed prefixes because no
+commitlint.config.mjs exists in a fresh template project; the root repository
+derives the list from the commit-lint config instead (single source for commit
+messages and branch names).
+"""
 
 import re
 import sys
 
-# Statische Liste im Template (dort existiert keine commitlint.config.mjs);
-# im Root-Repo wird die Liste aus der Commitlint-Config abgeleitet (B4).
+# Static list in the template (no commitlint.config.mjs exists there); the root
+# repository derives the list from the commit-lint config instead.
 TECHNICAL_PREFIXES = ("feature", "fix", "docs", "style", "refactor", "perf", "test", "build", "ci", "chore", "revert", "dependabot", "vibe")
 PREFIX_PATTERN = rf"(?:[a-z]{{1,4}}|{'|'.join(TECHNICAL_PREFIXES)})"
 DESCRIPTION_PATTERN = r"[a-z0-9]+(?:-[a-z0-9]+)*"
@@ -23,12 +29,22 @@ def is_valid_branch_name(name: str) -> bool:
     """Return whether a branch name follows the documented work-branch format.
 
     Branches opened by dependabot keep their native generated names.
+
+    Args:
+        name (str): Branch name to validate.
+
+    Returns:
+        bool: True when the name matches an allowed prefix and description format.
     """
     return BRANCH_NAME_PATTERN.fullmatch(name) is not None or NATIVE_BRANCH_NAME_PATTERN.fullmatch(name) is not None
 
 
 def main() -> int:
-    """Validate the single branch name passed on the command line."""
+    """Validate the single branch name passed on the command line.
+
+    Returns:
+        int: 0 when the name is valid, 1 when it is invalid, 2 on usage errors.
+    """
     if len(sys.argv) != 2:
         print("Usage: check_branch_name.py <branch-name>")
         return 2

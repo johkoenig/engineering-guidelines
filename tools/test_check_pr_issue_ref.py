@@ -15,7 +15,15 @@ from check_pr_issue_ref import main, validate_pull_request
 
 
 def make_pr(body: str | None, login: str = "johkoenig") -> dict[str, object]:
-    """Build a synthetic pull request payload."""
+    """Build a synthetic pull request payload.
+
+    Args:
+        body (str | None): Pull request body text, or None for a missing body.
+        login (str): GitHub login of the pull request author.
+
+    Returns:
+        dict[str, object]: Synthetic payload with `body` and `user` keys.
+    """
     return {"body": body, "user": {"login": login}}
 
 
@@ -51,6 +59,14 @@ class MainTests(unittest.TestCase):
     """The CLI reads and validates the event payload."""
 
     def run_event(self, payload: object) -> tuple[int, str]:
+        """Run main() against a synthetic event payload written to a temporary file.
+
+        Args:
+            payload (object): Event payload to serialize as JSON into GITHUB_EVENT_PATH.
+
+        Returns:
+            tuple[int, str]: Exit code of main() and its captured stdout.
+        """
         with TemporaryDirectory() as directory:
             event_path = Path(directory) / "event.json"
             event_path.write_text(json.dumps(payload), encoding="utf-8")

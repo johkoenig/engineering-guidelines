@@ -20,7 +20,14 @@ TABLE_ROW = re.compile(r"^\|.*\|$")
 
 
 def compact_separator(body: str) -> str:
-    """Collapse each separator cell to three dashes, keeping alignment colons."""
+    """Collapse each separator cell to three dashes, keeping alignment colons.
+
+    Args:
+        body (str): Separator row to compact, without the trailing newline.
+
+    Returns:
+        str: Compacted separator row, or the unchanged body when a cell is not a dash-only separator cell.
+    """
     cells = []
     for cell in body.strip("|").split("|"):
         stripped = cell.strip()
@@ -34,7 +41,14 @@ def compact_separator(body: str) -> str:
 
 
 def compact(line: str) -> str:
-    """Return the compact form of one table line; other lines pass through."""
+    """Return the compact form of one table line; other lines pass through.
+
+    Args:
+        line (str): One line of the processed file, including its line ending.
+
+    Returns:
+        str: The compacted line, or the original line when it is not a table row.
+    """
     ending = "\n" if line.endswith("\n") else ""
     body = line[: -len(ending)] if ending else line
     if SEPARATOR.match(body):
@@ -46,7 +60,11 @@ def compact(line: str) -> str:
 
 
 def main() -> int:
-    """Compact the tables of every file passed as argument, in place."""
+    """Compact the tables of every file passed as argument, in place.
+
+    Returns:
+        int: Always 0; unreadable files raise an exception instead of an exit code.
+    """
     for path in sys.argv[1:]:
         with open(path, encoding="utf-8") as handle:
             lines = handle.read().splitlines(keepends=True)

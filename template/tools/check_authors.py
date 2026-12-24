@@ -26,7 +26,15 @@ AI_TOOL_EMAIL_DOMAIN = "@mistral.ai"
 
 
 def is_human_author(name: str, email: str) -> bool:
-    """Return whether a git author identity belongs to a human person."""
+    """Return whether a git author identity belongs to a human person.
+
+    Args:
+        name (str): Git author name.
+        email (str): Git author email address.
+
+    Returns:
+        bool: False for bot accounts and AI tool authors, True for human contributors.
+    """
     if "[bot]" in name:
         return False
     if name in AI_TOOL_NAMES or email.lower().endswith(AI_TOOL_EMAIL_DOMAIN):
@@ -35,7 +43,17 @@ def is_human_author(name: str, email: str) -> bool:
 
 
 def git_authors(root: Path) -> list[tuple[str, str]]:
-    """Return the distinct (name, email) author identities of the full history."""
+    """Return the distinct (name, email) author identities of the full history.
+
+    Args:
+        root (Path): Repository root used as the working directory for git.
+
+    Returns:
+        list[tuple[str, str]]: Sorted distinct (name, email) pairs of all commit authors.
+
+    Raises:
+        RuntimeError: When git log fails.
+    """
     result = subprocess.run(
         ["git", "log", "--format=%an%x1f%ae"], capture_output=True, text=True, cwd=root
     )
@@ -50,7 +68,15 @@ def git_authors(root: Path) -> list[tuple[str, str]]:
 
 
 def missing_authors(authors: list[tuple[str, str]], authors_text: str) -> list[str]:
-    """Return human contributors not named in the AUTHORS.md content."""
+    """Return human contributors not named in the AUTHORS.md content.
+
+    Args:
+        authors (list[tuple[str, str]]): (name, email) pairs from git_authors.
+        authors_text (str): Content of AUTHORS.md.
+
+    Returns:
+        list[str]: Names of human contributors missing from AUTHORS.md.
+    """
     missing = []
     for name, _email in authors:
         if not is_human_author(name, _email):
@@ -62,7 +88,11 @@ def missing_authors(authors: list[tuple[str, str]], authors_text: str) -> list[s
 
 
 def main() -> int:
-    """Compare the git author history against AUTHORS.md."""
+    """Compare the git author history against AUTHORS.md.
+
+    Returns:
+        int: 0 when every human contributor is named, 1 on missing names or a missing file, 2 on git failure.
+    """
     authors_path = REPO_ROOT / AUTHORS_FILE
     if not authors_path.is_file():
         print(f"ERROR: {AUTHORS_FILE} is missing (EG-LAW-20)")

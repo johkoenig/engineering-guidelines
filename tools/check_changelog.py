@@ -33,6 +33,12 @@ def entry_errors(content: str) -> list[str]:
 
     Entries in the Unreleased section and in releases newer than
     BASELINE_VERSION must be at most two lines and reference their ticket.
+
+    Args:
+        content (str): Changelog content to scan.
+
+    Returns:
+        list[str]: One error per entry that is too long or does not reference its ticket.
     """
     errors = []
     lines = content.splitlines()
@@ -47,7 +53,7 @@ def entry_errors(content: str) -> list[str]:
                 in_scope = True
             else:
                 version = re.match(r"(\d+)\.(\d+)\.(\d+)", name)
-                in_scope = bool(version) and tuple(int(part) for part in version.groups()) > BASELINE_VERSION
+                in_scope = version is not None and tuple(int(part) for part in version.groups()) > BASELINE_VERSION
             i += 1
             continue
         if in_scope and line.startswith("- "):
@@ -68,7 +74,14 @@ def entry_errors(content: str) -> list[str]:
 
 
 def changelog_errors(content: str) -> list[str]:
-    """Return Keep-a-Changelog structure and entry errors for a changelog document."""
+    """Return Keep-a-Changelog structure and entry errors for a changelog document.
+
+    Args:
+        content (str): Changelog content to validate.
+
+    Returns:
+        list[str]: Structure errors (missing Unreleased heading, missing categories, wrong version order) plus entry errors.
+    """
     errors = []
     unreleased = re.search(r"^## \[?Unreleased\]?", content, re.MULTILINE)
     if not unreleased:
@@ -90,12 +103,16 @@ def changelog_errors(content: str) -> list[str]:
 
 
 def main() -> int:
-    """Check CHANGELOG.md against the Keep a Changelog structure."""
+    """Check CHANGELOG.md against the Keep a Changelog structure.
+
+    Returns:
+        int: 0 when the changelog is valid, 1 on findings, 2 when the file cannot be read.
+    """
     try:
         with open(CHANGELOG, encoding="utf-8") as changelog_file:
             content = changelog_file.read()
-    except OSError as error:
-        print(f"ERROR: cannot read {CHANGELOG}: {error}")
+    except OSError as read_error:
+        print(f"ERROR: cannot read {CHANGELOG}: {read_error}")
         return 2
     errors = changelog_errors(content)
     for error in errors:

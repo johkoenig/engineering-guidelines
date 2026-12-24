@@ -5,6 +5,7 @@
 import io
 import unittest
 from contextlib import redirect_stdout
+from pathlib import Path
 from unittest import mock
 
 import check_spdx_headers as spdx
@@ -64,11 +65,20 @@ class MainTests(unittest.TestCase):
     """main wires the file scan and the per-file validation together."""
 
     def run_main(self, files: list[str], errors_by_file: dict[str, list[str]]) -> tuple[int, str]:
+        """Run main() with a mocked file list and per-content header errors.
+
+        Args:
+            files (list[str]): File paths that the mocked commentable_files returns.
+            errors_by_file (dict[str, list[str]]): Header errors keyed by file content (read_text returns "content").
+
+        Returns:
+            tuple[int, str]: Exit code of main() and its captured stdout.
+        """
         buffer = io.StringIO()
         with (
             mock.patch.object(spdx, "commentable_files", return_value=files),
             mock.patch.object(spdx, "header_errors", side_effect=lambda text: errors_by_file.get(text, [])),
-            mock.patch.object(spdx.Path, "read_text", side_effect=lambda *a, **k: "content"),
+            mock.patch.object(Path, "read_text", side_effect=lambda *a, **k: "content"),
             redirect_stdout(buffer),
         ):
             code = spdx.main()

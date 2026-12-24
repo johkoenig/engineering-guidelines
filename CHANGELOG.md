@@ -23,6 +23,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   ecosystem ([#127](https://github.com/johkoenig/engineering-guidelines/issues/127))
 - New gates: EG-SEC-10 secrets scan, EG-LAW-20 authors-vs-git check, and EG-SEC-12 authorship scan (contributor names and emails only in SPDX headers,
   AUTHORS.md, and ADR Deciders lines) ([#128](https://github.com/johkoenig/engineering-guidelines/issues/128))
+- Gates EG-COD-20 (mypy --strict over root and template tools) and EG-COD-60 (ruff presence plus pydoclint Google-style completeness); all tools now meet both
+  standards ([#126](https://github.com/johkoenig/engineering-guidelines/issues/126))
 
 ### Changed
 

@@ -16,7 +16,15 @@ from check_issue_metadata import PR_TYPE_LABELS, main, validate_issue, validate_
 
 
 def make_issue(issue_type: str | None, labels: tuple[str, ...]) -> dict[str, object]:
-    """Build a synthetic GitHub issue payload with the supplied metadata."""
+    """Build a synthetic GitHub issue payload with the supplied metadata.
+
+    Args:
+        issue_type (str | None): Native issue type name, or None for a missing type.
+        labels (tuple[str, ...]): Label names to attach to the issue.
+
+    Returns:
+        dict[str, object]: Synthetic payload with `type` and `labels` keys.
+    """
     return {
         "type": {"name": issue_type} if issue_type else None,
         "labels": [{"name": label} for label in labels],
@@ -59,7 +67,7 @@ class IssueMetadataTests(unittest.TestCase):
 
     def test_dependabot_pull_request_labels_pass(self) -> None:
         """Automated dependency updates carry the dependencies label (EG-DEV-31)."""
-        payload = {"labels": [{"name": "dependencies"}, {"name": "github_actions"}]}
+        payload: dict[str, object] = {"labels": [{"name": "dependencies"}, {"name": "github_actions"}]}
         self.assertEqual([], validate_labels(payload, PR_TYPE_LABELS))
 
     def test_issues_remain_strict_about_the_dependencies_label(self) -> None:

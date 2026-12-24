@@ -23,7 +23,17 @@ DESCRIPTION_PATTERN = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 
 
 def commitlint_types(path: str = CONFIG_PATH) -> list[str]:
-    """Read the allowed commit types from the pinned commit-lint config."""
+    """Read the allowed commit types from the pinned commit-lint config.
+
+    Args:
+        path (str): Path of the commit-lint config file to read.
+
+    Returns:
+        list[str]: Allowed type prefixes, with "feat" written out as "feature".
+
+    Raises:
+        RuntimeError: When no type-enum list is found in the config.
+    """
     with open(path, encoding="utf-8") as config_file:
         config = config_file.read()
     match = re.search(r"'type-enum':\s*\[\s*\d+,\s*'always',\s*\[([^\]]+)\]", config, re.DOTALL)
@@ -44,12 +54,22 @@ def is_valid_branch_name(name: str) -> bool:
     """Return whether a branch name follows the documented work-branch format.
 
     Branches opened by dependabot keep their native generated names.
+
+    Args:
+        name (str): Branch name to validate.
+
+    Returns:
+        bool: True when the name matches an allowed prefix and description form.
     """
     return BRANCH_NAME_PATTERN.fullmatch(name) is not None or NATIVE_BRANCH_NAME_PATTERN.fullmatch(name) is not None
 
 
 def main() -> int:
-    """Validate the single branch name passed on the command line."""
+    """Validate the single branch name passed on the command line.
+
+    Returns:
+        int: 0 when the name is valid, 1 when it is invalid, 2 on usage error.
+    """
     if len(sys.argv) != 2:
         print("Usage: check_branch_name.py <branch-name>")
         return 2

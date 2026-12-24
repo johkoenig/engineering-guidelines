@@ -24,7 +24,15 @@ PINNED_NPX = re.compile(r".+@[0-9A-Za-z][0-9A-Za-z.\-]*$")
 
 
 def check_workflow_text(text: str, name: str) -> list[str]:
-    """Return pinning errors for one workflow file's content."""
+    """Return pinning errors for one workflow file's content.
+
+    Args:
+        text (str): Workflow file content to scan for install commands.
+        name (str): Repository-relative POSIX path of the file, used in findings.
+
+    Returns:
+        list[str]: One error per unpinned `pip install` package or `npx --yes` package.
+    """
     errors = []
     for line in text.splitlines():
         pip_match = PIP_INSTALL.search(line)
@@ -45,7 +53,15 @@ def check_workflow_text(text: str, name: str) -> list[str]:
 
 
 def check_requirements_text(text: str, name: str) -> list[str]:
-    """Return pinning errors for one requirements file's content."""
+    """Return pinning errors for one requirements file's content.
+
+    Args:
+        text (str): Requirements file content to scan line by line.
+        name (str): Repository-relative POSIX path of the file, used in findings.
+
+    Returns:
+        list[str]: One error per requirement that is not hard-pinned with `==`.
+    """
     errors = []
     for line in text.splitlines():
         stripped = line.strip()
@@ -57,7 +73,11 @@ def check_requirements_text(text: str, name: str) -> list[str]:
 
 
 def main() -> int:
-    """Check workflow install commands and requirements files for hard pins."""
+    """Check workflow install commands and requirements files for hard pins.
+
+    Returns:
+        int: 0 when every install is hard-pinned, 1 on findings, 2 on git failure.
+    """
     result = subprocess.run(
         ["git", "ls-files", "*.yml", "*.yaml", "*requirements*.txt"],
         capture_output=True,

@@ -21,7 +21,14 @@ EXEMPT_ACTORS = frozenset({"dependabot[bot]"})
 
 
 def validate_pull_request(pull_request: dict[str, object]) -> list[str]:
-    """Return EG-DEV-30 errors for a pull request payload."""
+    """Return EG-DEV-30 errors for a pull request payload.
+
+    Args:
+        pull_request (dict[str, object]): The `pull_request` object of the GitHub event payload.
+
+    Returns:
+        list[str]: One error when the body lacks an issue reference and the actor is not exempt, else empty.
+    """
     actor = pull_request.get("user")
     login = actor.get("login") if isinstance(actor, dict) else None
     if login in EXEMPT_ACTORS:
@@ -37,7 +44,11 @@ def validate_pull_request(pull_request: dict[str, object]) -> list[str]:
 
 
 def main() -> int:
-    """Validate the pull request contained in the event payload."""
+    """Validate the pull request contained in the event payload.
+
+    Returns:
+        int: 0 when the pull request references an issue, 1 on validation errors, 2 when the event cannot be read.
+    """
     event_path = os.environ.get("GITHUB_EVENT_PATH")
     if not event_path:
         print("GITHUB_EVENT_PATH is required")
@@ -45,8 +56,8 @@ def main() -> int:
     try:
         with open(event_path, encoding="utf-8") as event_file:
             event = json.load(event_file)
-    except (OSError, json.JSONDecodeError) as error:
-        print(f"Unable to read metadata event: {type(error).__name__}")
+    except (OSError, json.JSONDecodeError) as event_error:
+        print(f"Unable to read metadata event: {type(event_error).__name__}")
         return 2
     pull_request = event.get("pull_request") if isinstance(event, dict) else None
     if not isinstance(pull_request, dict):

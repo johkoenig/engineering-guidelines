@@ -25,6 +25,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from typing import Any, cast
 
 NATIVE_TYPES = frozenset({"Bug", "Feature", "Task"})
 TYPE_LABELS = frozenset({"bug", "enhancement", "documentation", "question"})
@@ -38,26 +39,50 @@ COMMENT = (
 )
 
 
-def label_names(issue: dict) -> set:
-    """Return the label names of an issue payload."""
+def label_names(issue: dict[str, Any]) -> set[str]:
+    """Return the label names of an issue payload.
+
+    Args:
+        issue (dict[str, Any]): GitHub issue payload as parsed from JSON.
+
+    Returns:
+        set[str]: Names of the labels attached to the issue, empty when the
+            payload carries no label list.
+    """
     labels = issue.get("labels")
     if not isinstance(labels, list):
         return set()
-    return {entry.get("name") for entry in labels if isinstance(entry, dict)}
+    return {cast(str, entry.get("name")) for entry in labels if isinstance(entry, dict)}
 
 
-def metadata_complete(issue: dict) -> bool:
-    """Check native type and at least one type label, without inferring either."""
+def metadata_complete(issue: dict[str, Any]) -> bool:
+    """Check native type and at least one type label, without inferring either.
+
+    Args:
+        issue (dict[str, Any]): GitHub issue payload as parsed from JSON.
+
+    Returns:
+        bool: True when the issue carries a native type from NATIVE_TYPES and at
+            least one label from TYPE_LABELS.
+    """
     issue_type = issue.get("type")
     type_name = issue_type.get("name") if isinstance(issue_type, dict) else None
     return type_name in NATIVE_TYPES and bool(label_names(issue) & TYPE_LABELS)
 
 
-def plan(issue: dict) -> tuple[str, bool]:
+def plan(issue: dict[str, Any]) -> tuple[str, bool]:
     """Return (label_action, post_comment) for an issue payload.
 
     label_action is "add", "remove", or "none"; post_comment is only true when
     the triage label is freshly added, so repeated events do not spam comments.
+
+    Args:
+        issue (dict[str, Any]): GitHub issue payload as parsed from JSON.
+
+    Returns:
+        tuple[str, bool]: (label_action, post_comment) where label_action is
+            "add", "remove", or "none" and post_comment tells whether to post
+            the triage guidance comment.
     """
     complete = metadata_complete(issue)
     marked = TRIAGE_LABEL in label_names(issue)
@@ -68,8 +93,19 @@ def plan(issue: dict) -> tuple[str, bool]:
     return ("none", False)
 
 
-def api(method: str, path: str, token: str, repo: str, payload: dict | None = None) -> object | None:
-    """Call the GitHub REST API; returns the parsed body and raises on HTTP errors."""
+def api(method: str, path: str, token: str, repo: str, payload: dict[str, Any] | None = None) -> object | None:
+    """Call the GitHub REST API; returns the parsed body and raises on HTTP errors.
+
+    Args:
+        method (str): HTTP method, for example "GET" or "POST".
+        path (str): API path appended to the repository URL, for example "/issues/42".
+        token (str): GitHub token used as the bearer credential.
+        repo (str): Repository in "owner/name" form.
+        payload (dict[str, Any] | None): JSON body to send, or None for no body.
+
+    Returns:
+        object | None: Parsed JSON response body, or None when the response is empty.
+    """
     url = f"https://api.github.com/repos/{repo}{path}"
     data = json.dumps(payload).encode() if payload is not None else None
     request = urllib.request.Request(
@@ -93,6 +129,14 @@ def main() -> int:
 
     Configuration errors (missing token or event context) fail fast with a
     clear message naming the required permission; triage itself never fails.
+
+    Returns:
+        int: 0 for triage outcomes and warnings, 2 on configuration errors.
+
+    Raises:
+        urllib.error.HTTPError: Re-raised when creating the triage label fails
+            with a status other than 422 (label already exists); the outer
+            exception handler downgrades it to a warning and exit code 0.
     """
     token = os.environ.get("GITHUB_TOKEN", "")
     repo = os.environ.get("GITHUB_REPOSITORY", "")

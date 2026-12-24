@@ -14,7 +14,15 @@ PR_TYPE_LABELS = TYPE_LABELS | {"dependencies"}
 
 
 def validate_labels(item: dict[str, object], allowed: frozenset[str] = TYPE_LABELS) -> list[str]:
-    """Return label errors for an issue or pull request payload against the allowed type labels."""
+    """Return label errors for an issue or pull request payload against the allowed type labels.
+
+    Args:
+        item (dict[str, object]): The issue or pull request object of the GitHub event payload.
+        allowed (frozenset[str]): Type labels that satisfy the requirement. Defaults to TYPE_LABELS.
+
+    Returns:
+        list[str]: One error when no allowed type label is present, else empty.
+    """
     label_names = set()
     labels = item.get("labels")
     if isinstance(labels, list):
@@ -29,7 +37,14 @@ def validate_labels(item: dict[str, object], allowed: frozenset[str] = TYPE_LABE
 
 
 def validate_issue(issue: dict[str, object]) -> list[str]:
-    """Return metadata errors without inferring labels from the native type."""
+    """Return metadata errors without inferring labels from the native type.
+
+    Args:
+        issue (dict[str, object]): The `issue` object of the GitHub event payload.
+
+    Returns:
+        list[str]: Errors for a missing or unknown native type and for a missing type label.
+    """
     errors = []
     issue_type = issue.get("type")
     type_name = issue_type.get("name") if isinstance(issue_type, dict) else None
@@ -40,7 +55,11 @@ def validate_issue(issue: dict[str, object]) -> list[str]:
 
 
 def main() -> int:
-    """Validate the issue or pull request contained in the event payload."""
+    """Validate the issue or pull request contained in the event payload.
+
+    Returns:
+        int: 0 when the metadata is valid, 1 on validation errors, 2 when the event cannot be read or has no subject.
+    """
     event_path = os.environ.get("GITHUB_EVENT_PATH")
     if not event_path:
         print("GITHUB_EVENT_PATH is required")
@@ -48,8 +67,8 @@ def main() -> int:
     try:
         with open(event_path, encoding="utf-8") as event_file:
             event = json.load(event_file)
-    except (OSError, json.JSONDecodeError) as error:
-        print(f"Unable to read metadata event: {type(error).__name__}")
+    except (OSError, json.JSONDecodeError) as event_error:
+        print(f"Unable to read metadata event: {type(event_error).__name__}")
         return 2
 
     issue = event.get("issue") if isinstance(event, dict) else None

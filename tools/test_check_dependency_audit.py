@@ -4,17 +4,26 @@
 
 import io
 import json
+import subprocess
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Any
 from unittest.mock import patch
 
 import check_dependency_audit as audit
 
 
-def sample_audit(vulns: list[dict]) -> dict:
-    """Build a pip-audit JSON document with one dependency carrying vulns."""
+def sample_audit(vulns: list[dict[str, Any]]) -> dict[str, Any]:
+    """Build a pip-audit JSON document with one dependency carrying vulns.
+
+    Args:
+        vulns (list[dict[str, Any]]): Vulnerability entries of the example dependency.
+
+    Returns:
+        dict[str, Any]: pip-audit JSON document with a single dependency.
+    """
     return {"dependencies": [{"name": "example", "version": "1.0.0", "vulns": vulns}], "fixes": []}
 
 
@@ -87,20 +96,21 @@ class MainTests(unittest.TestCase):
     """The CLI runs the scanner and evaluates the findings."""
 
     def run_main(self, stdout: str, returncode: int, files: list[str], root: Path) -> tuple[int, str]:
-        def fake_run(command, **kwargs):
-            class Result:
-                pass
+        """Run audit.main() with a faked subprocess.run.
 
-            result = Result()
+        Args:
+            stdout (str): stdout the fake audit scanner returns.
+            returncode (int): Exit code the fake audit scanner returns.
+            files (list[str]): Requirements files the fake git ls-files returns.
+            root (Path): Repository root patched into the module under test.
+
+        Returns:
+            tuple[int, str]: Exit code and captured stdout of the run.
+        """
+        def fake_run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
             if command[1:3] == ["ls-files", "*requirements*.txt"] or "ls-files" in command:
-                result.returncode = 0
-                result.stdout = "\n".join(files)
-                result.stderr = ""
-            else:
-                result.returncode = returncode
-                result.stdout = stdout
-                result.stderr = ""
-            return result
+                return subprocess.CompletedProcess(command, 0, "\n".join(files), "")
+            return subprocess.CompletedProcess(command, returncode, stdout, "")
 
         output = io.StringIO()
         with (

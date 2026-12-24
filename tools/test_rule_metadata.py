@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 """Tests for the shared rule-metadata helpers (ADR-0002)."""
 
+import subprocess
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -51,7 +52,7 @@ class CurrentVersionTests(unittest.TestCase):
 
     def test_read_at_revision(self) -> None:
         """At a revision the file is read via git show."""
-        with mock.patch.object(rule_metadata.subprocess, "run") as run:
+        with mock.patch.object(subprocess, "run") as run:
             run.return_value = mock.Mock(returncode=0, stdout="v2.0.0-dev.0\n", stderr="")
             self.assertEqual("2.0.0-dev.0", rule_metadata.read_current_version(Path("/repo"), rev="HEAD"))
             run.return_value = mock.Mock(returncode=128, stdout="", stderr="missing")

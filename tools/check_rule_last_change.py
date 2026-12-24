@@ -24,7 +24,17 @@ LAST_CHANGE = re.compile(r"^last-change: (\S+)$", re.M)
 
 
 def git(args: list[str]) -> str:
-    """Run a read-only git command and return its stdout."""
+    """Run a read-only git command and return its stdout.
+
+    Args:
+        args (list[str]): Git subcommand and arguments, without the leading "git".
+
+    Returns:
+        str: Standard output of the git command.
+
+    Raises:
+        RuntimeError: When the git command exits with a non-zero status.
+    """
     result = subprocess.run(["git", *args], capture_output=True, text=True, cwd=REPO_ROOT)
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or "git failed")
@@ -32,7 +42,15 @@ def git(args: list[str]) -> str:
 
 
 def changed_rule_files(base: str, head: str) -> list[str]:
-    """Return added or modified rule file paths between base and head."""
+    """Return added or modified rule file paths between base and head.
+
+    Args:
+        base (str): Git revision marking the start of the comparison.
+        head (str): Git revision marking the end of the comparison.
+
+    Returns:
+        list[str]: Repository-relative paths of added, modified, or renamed rule files.
+    """
     out = git(["diff", "--name-status", base, head, "--", "rules"])
     paths = []
     for line in out.splitlines():
@@ -43,7 +61,15 @@ def changed_rule_files(base: str, head: str) -> list[str]:
 
 
 def last_change_at(rev: str, path: str) -> str | None:
-    """Return the last-change marker of a rule file at a revision, or None if absent."""
+    """Return the last-change marker of a rule file at a revision, or None if absent.
+
+    Args:
+        rev (str): Git revision to read the file at.
+        path (str): Repository-relative path of the rule file.
+
+    Returns:
+        str | None: The last-change marker, or None when the file or the marker is absent.
+    """
     result = subprocess.run(["git", "show", f"{rev}:{path}"], capture_output=True, text=True, cwd=REPO_ROOT)
     if result.returncode != 0:
         return None
@@ -52,7 +78,16 @@ def last_change_at(rev: str, path: str) -> str | None:
 
 
 def marker_errors(changes: list[tuple[str, str | None]], current: str) -> list[str]:
-    """Return errors for (path, head_marker) pairs against the current version."""
+    """Return errors for (path, head_marker) pairs against the current version.
+
+    Args:
+        changes (list[tuple[str, str | None]]): (path, head_marker) pairs of changed
+            rule files, where head_marker is None when the file has no marker.
+        current (str): Current version the markers are checked against.
+
+    Returns:
+        list[str]: One error message per marker violation.
+    """
     errors = []
     for path, head_marker in changes:
         if head_marker is None:
@@ -65,7 +100,12 @@ def marker_errors(changes: list[tuple[str, str | None]], current: str) -> list[s
 
 
 def main() -> int:
-    """Check that every rule file changed between base and head carries the current marker."""
+    """Check that every rule file changed between base and head carries the current marker.
+
+    Returns:
+        int: 0 when all changed rule files carry the current marker, 1 on marker
+            errors, 2 on usage or git errors.
+    """
     if len(sys.argv) != 3:
         print("Usage: check_rule_last_change.py <base-sha> <head-sha>")
         return 2
@@ -73,8 +113,8 @@ def main() -> int:
     try:
         current = rule_metadata.read_current_version(REPO_ROOT, rev=head)
         changes = [(path, last_change_at(head, path)) for path in changed_rule_files(base, head)]
-    except RuntimeError as error:
-        print(f"ERROR: git failed: {error}")
+    except RuntimeError as git_error:
+        print(f"ERROR: git failed: {git_error}")
         return 2
     errors = marker_errors(changes, current)
     for error in errors:

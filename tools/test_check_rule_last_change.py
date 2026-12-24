@@ -3,11 +3,13 @@
 """Tests for tools/check_rule_last_change.py (version markers, ADR-0002)."""
 
 import io
+import sys
 import unittest
 from contextlib import redirect_stdout
 from unittest import mock
 
 import check_rule_last_change as chk
+import rule_metadata
 
 
 class ChangedRuleFilesTests(unittest.TestCase):
@@ -72,13 +74,26 @@ class MarkerErrorTests(unittest.TestCase):
 class MainTests(unittest.TestCase):
     """main wires diff, marker read, and validation together."""
 
-    def run_main(self, argv: list[str], changes, current: str = "2.0.0-dev.0") -> tuple[int, str]:
+    def run_main(
+        self, argv: list[str], changes: list[tuple[str, str | None]], current: str = "2.0.0-dev.0"
+    ) -> tuple[int, str]:
+        """Run main() with mocked git access and return (exit code, output).
+
+        Args:
+            argv (list[str]): Command-line arguments after the script name.
+            changes (list[tuple[str, str | None]]): (path, head_marker) pairs that the
+                mocked diff and marker reads produce.
+            current (str): Current version returned by the mocked version read.
+
+        Returns:
+            tuple[int, str]: (exit code, printed output) of main().
+        """
         buffer = io.StringIO()
         with (
-            mock.patch.object(chk.sys, "argv", ["check_rule_last_change.py", *argv]),
+            mock.patch.object(sys, "argv", ["check_rule_last_change.py", *argv]),
             mock.patch.object(chk, "changed_rule_files", return_value=[path for path, _ in changes]),
             mock.patch.object(chk, "last_change_at", side_effect=lambda rev, path: dict(changes).get(path)),
-            mock.patch.object(chk.rule_metadata, "read_current_version", return_value=current),
+            mock.patch.object(rule_metadata, "read_current_version", return_value=current),
             redirect_stdout(buffer),
         ):
             code = chk.main()
@@ -86,12 +101,12 @@ class MainTests(unittest.TestCase):
 
     def test_usage_error(self) -> None:
         buffer = io.StringIO()
-        with mock.patch.object(chk.sys, "argv", ["check_rule_last_change.py"]), redirect_stdout(buffer):
+        with mock.patch.object(sys, "argv", ["check_rule_last_change.py"]), redirect_stdout(buffer):
             self.assertEqual(chk.main(), 2)
 
     def test_git_failure_returns_2(self) -> None:
         with (
-            mock.patch.object(chk.sys, "argv", ["x", "base", "head"]),
+            mock.patch.object(sys, "argv", ["x", "base", "head"]),
             mock.patch.object(chk, "changed_rule_files", side_effect=RuntimeError("boom")),
             redirect_stdout(io.StringIO()),
         ):

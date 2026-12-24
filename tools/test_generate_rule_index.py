@@ -28,7 +28,19 @@ Rationale sentence. More detail.
 
 
 def write_rule(directory: Path, rule_id: str, title: str, marker: str = "2.0.0-dev.0", enforcement: str = "pipeline", binding: str = "MUST") -> Path:
-    """Write one rule file into directory and return its path."""
+    """Write one rule file into directory and return its path.
+
+    Args:
+        directory (Path): Directory the rule file is written into.
+        rule_id (str): Rule ID, also used as the file name.
+        title (str): Rule title for the frontmatter and the heading.
+        marker (str): last-change version marker for the frontmatter.
+        enforcement (str): Enforcement value for the frontmatter.
+        binding (str): Binding value for the frontmatter.
+
+    Returns:
+        Path: Path of the written rule file.
+    """
     path = directory / f"{rule_id}.md"
     path.write_text(RULE_TEMPLATE.format(rule_id=rule_id, title=title, marker=marker, enforcement=enforcement, binding=binding), encoding="utf-8")
     return path
@@ -113,6 +125,11 @@ class RenderTests(unittest.TestCase):
     """render produces subject, enforcement, and last-change views."""
 
     def rules(self) -> list[tuple[str, str, str, str, str, str]]:
+        """Return sample parsed-rule tuples covering two subjects and two enforcements.
+
+        Returns:
+            list[tuple[str, str, str, str, str, str]]: Sample (id, title, subject, enforcement, binding, marker) tuples.
+        """
         return [
             ("EG-COD-10", "Doc", "code", "pipeline", "MUST", "2.0.0-dev.0"),
             ("EG-COD-20", "Types", "code", "pipeline", "MUST", "1.3.0"),
@@ -168,6 +185,14 @@ class MainTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def run_main(self, argv: list[str]) -> tuple[int, str]:
+        """Run gen.main() against the temporary repository root.
+
+        Args:
+            argv (list[str]): Command-line arguments after the script name.
+
+        Returns:
+            tuple[int, str]: Exit code and captured stdout of the run.
+        """
         buffer = io.StringIO()
         with mock.patch.object(gen, "REPO_ROOT", self.root), mock.patch.object(gen, "RULES_DIR", self.rules_dir), mock.patch.object(gen, "INDEX", self.rules_dir / "index.md"), mock.patch.object(sys, "argv", ["generate_rule_index.py", *argv]), redirect_stdout(buffer):
             code = gen.main()

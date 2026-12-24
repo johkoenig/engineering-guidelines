@@ -25,13 +25,24 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 ALLOWLIST_FILE = "known-unfixed.json"
 
 
-def load_allowlist(root: Path) -> list[dict]:
-    """Return the known-unfixed entries; a missing file means an empty list."""
+def load_allowlist(root: Path) -> list[dict[str, Any]]:
+    """Return the known-unfixed entries; a missing file means an empty list.
+
+    Args:
+        root (Path): Repository root containing known-unfixed.json.
+
+    Returns:
+        list[dict[str, Any]]: Allowlist entries from the 'entries' list of the file.
+
+    Raises:
+        ValueError: When the file exists but does not contain an 'entries' list.
+    """
     path = root / ALLOWLIST_FILE
     if not path.is_file():
         return []
@@ -42,8 +53,15 @@ def load_allowlist(root: Path) -> list[dict]:
     return [entry for entry in entries if isinstance(entry, dict)]
 
 
-def collect_vulnerabilities(audit: dict) -> list[dict]:
-    """Flatten pip-audit JSON output into vulnerability records."""
+def collect_vulnerabilities(audit: dict[str, Any]) -> list[dict[str, Any]]:
+    """Flatten pip-audit JSON output into vulnerability records.
+
+    Args:
+        audit (dict[str, Any]): Parsed pip-audit JSON document.
+
+    Returns:
+        list[dict[str, Any]]: One record per vulnerability with package, version, id, and fix_versions keys.
+    """
     records = []
     for dependency in audit.get("dependencies", []):
         for vuln in dependency.get("vulns", []):
@@ -58,8 +76,16 @@ def collect_vulnerabilities(audit: dict) -> list[dict]:
     return records
 
 
-def audit_errors(vulnerabilities: list[dict], allowlist: list[dict]) -> list[str]:
-    """Return EG-SEC-32 errors for the found vulnerabilities."""
+def audit_errors(vulnerabilities: list[dict[str, Any]], allowlist: list[dict[str, Any]]) -> list[str]:
+    """Return EG-SEC-32 errors for the found vulnerabilities.
+
+    Args:
+        vulnerabilities (list[dict[str, Any]]): Vulnerability records from collect_vulnerabilities.
+        allowlist (list[dict[str, Any]]): Known-unfixed entries from load_allowlist.
+
+    Returns:
+        list[str]: One error per unhandled vulnerability or allowlisted vulnerability with a fix available.
+    """
     errors = []
     for vuln in vulnerabilities:
         entry = next(
@@ -86,7 +112,11 @@ def audit_errors(vulnerabilities: list[dict], allowlist: list[dict]) -> list[str
 
 
 def main() -> int:
-    """Run the dependency audit and evaluate findings against the allowlist."""
+    """Run the dependency audit and evaluate findings against the allowlist.
+
+    Returns:
+        int: 0 when the audit is clean or skipped, 1 on findings, 2 on scanner or evaluation failure.
+    """
     result = subprocess.run(
         ["git", "ls-files", "*requirements*.txt"], capture_output=True, text=True, cwd=REPO_ROOT
     )
@@ -102,8 +132,8 @@ def main() -> int:
         command.extend(["-r", name])
     try:
         audit = subprocess.run(command, capture_output=True, text=True, cwd=REPO_ROOT, timeout=300)
-    except (OSError, subprocess.TimeoutExpired) as error:
-        print(f"ERROR: dependency audit scanner failed: {type(error).__name__} (EG-SEC-32)")
+    except (OSError, subprocess.TimeoutExpired) as scan_error:
+        print(f"ERROR: dependency audit scanner failed: {type(scan_error).__name__} (EG-SEC-32)")
         return 2
     if audit.returncode not in (0, 1):
         print(f"ERROR: dependency audit scanner failed (exit {audit.returncode}): {audit.stderr.strip()[:200]}")
@@ -111,8 +141,8 @@ def main() -> int:
     try:
         findings = collect_vulnerabilities(json.loads(audit.stdout))
         allowlist = load_allowlist(REPO_ROOT)
-    except (json.JSONDecodeError, ValueError) as error:
-        print(f"ERROR: cannot evaluate audit output: {error}")
+    except (json.JSONDecodeError, ValueError) as eval_error:
+        print(f"ERROR: cannot evaluate audit output: {eval_error}")
         return 2
     errors = audit_errors(findings, allowlist)
     for error in errors:

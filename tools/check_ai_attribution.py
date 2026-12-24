@@ -48,7 +48,16 @@ AI_TOOL_NAMES = [
 
 
 def get_commits(base_sha: str, head_sha: str) -> list[tuple[str, str, str]]:
-    """Get (author name, author email, message) for commits between base and head."""
+    """Get (author name, author email, message) for commits between base and head.
+
+    Args:
+        base_sha (str): Git revision marking the start of the range (exclusive).
+        head_sha (str): Git revision marking the end of the range (inclusive).
+
+    Returns:
+        list[tuple[str, str, str]]: One (author name, author email, message) tuple
+            per commit in the range.
+    """
     result = subprocess.run(
         ["git", "log", "--format=%an%x1f%ae%x1f%B%x1e", f"{base_sha}..{head_sha}"],
         capture_output=True,
@@ -68,7 +77,15 @@ def get_commits(base_sha: str, head_sha: str) -> list[tuple[str, str, str]]:
 
 
 def matches_ai_tool(name: str, email: str) -> bool:
-    """Check if a name/email pair belongs to a known AI tool."""
+    """Check if a name/email pair belongs to a known AI tool.
+
+    Args:
+        name (str): Author or co-author name from the commit metadata.
+        email (str): Author or co-author email address from the commit metadata.
+
+    Returns:
+        bool: True when the email or the name matches a known AI tool pattern.
+    """
     for pattern in AI_TOOL_PATTERNS:
         if re.search(pattern, email, re.IGNORECASE):
             return True
@@ -79,7 +96,14 @@ def matches_ai_tool(name: str, email: str) -> bool:
 
 
 def has_ai_coauthor(message: str) -> bool:
-    """Check if message has a Co-Authored-By trailer with a known AI tool."""
+    """Check if message has a Co-Authored-By trailer with a known AI tool.
+
+    Args:
+        message (str): Full commit message to scan.
+
+    Returns:
+        bool: True when a Co-Authored-By trailer credits a known AI tool.
+    """
     coauthor_pattern = re.compile(r"Co-Authored-By:\s*(.+?)\s*<(.+?)>", re.IGNORECASE)
     for match in coauthor_pattern.finditer(message):
         if matches_ai_tool(match.group(1), match.group(2)):
@@ -88,27 +112,62 @@ def has_ai_coauthor(message: str) -> bool:
 
 
 def has_any_coauthor(message: str) -> bool:
-    """Check if message has any Co-Authored-By trailer."""
+    """Check if message has any Co-Authored-By trailer.
+
+    Args:
+        message (str): Full commit message to scan.
+
+    Returns:
+        bool: True when at least one Co-Authored-By trailer is present.
+    """
     return bool(re.search(r"^Co-Authored-By:", message, re.MULTILINE | re.IGNORECASE))
 
 
 def has_ai_model_line(message: str) -> bool:
-    """Check if message has an 'AI: <model>' line."""
+    """Check if message has an 'AI: <model>' line.
+
+    Args:
+        message (str): Full commit message to scan.
+
+    Returns:
+        bool: True when an 'AI: <model>' line is present.
+    """
     return bool(re.search(r"^AI:\s*\S+", message, re.MULTILINE | re.IGNORECASE))
 
 
 def has_assisted_by_line(message: str) -> bool:
-    """Check if message has a retired 'Assisted-by: <model>' line."""
+    """Check if message has a retired 'Assisted-by: <model>' line.
+
+    Args:
+        message (str): Full commit message to scan.
+
+    Returns:
+        bool: True when a retired 'Assisted-by:' line is present.
+    """
     return bool(re.search(r"^Assisted-by:\s*\S+", message, re.MULTILINE | re.IGNORECASE))
 
 
 def is_ancestor(sha: str, head: str) -> bool:
-    """Return True when sha is an ancestor of head."""
+    """Return True when sha is an ancestor of head.
+
+    Args:
+        sha (str): Git revision to test as the possible ancestor.
+        head (str): Git revision whose history is searched.
+
+    Returns:
+        bool: True when sha is an ancestor of head.
+    """
     result = subprocess.run(["git", "merge-base", "--is-ancestor", sha, head], capture_output=True)
     return result.returncode == 0
 
 
 def main() -> int:
+    """Check AI attribution consistency for all commits in the given range (EG-DEV-40).
+
+    Returns:
+        int: 0 when every commit complies, 1 on usage errors or attribution
+            findings, 2 on baseline configuration errors.
+    """
     if len(sys.argv) != 3:
         print("Usage: check_ai_attribution.py <base-sha> <head-sha>")
         return 1

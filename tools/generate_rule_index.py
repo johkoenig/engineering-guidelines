@@ -34,6 +34,16 @@ def parse_rule(path: Path, current: str) -> tuple[str, str, str, str, str, str]:
 
     The subject is derived from the ID prefix (ADR-0002); the last-change
     marker is validated against the current version (ADR-0002).
+
+    Args:
+        path (Path): Path of the rule file to parse.
+        current (str): Current version the last-change marker is validated against.
+
+    Returns:
+        tuple[str, str, str, str, str, str]: (id, title, subject, enforcement, binding, last-change) of the rule.
+
+    Raises:
+        ValueError: When the frontmatter, rule ID, enforcement, binding, or last-change marker is invalid.
     """
     text = path.read_text(encoding="utf-8")
     match = FRONTMATTER.match(text)
@@ -58,7 +68,14 @@ def parse_rule(path: Path, current: str) -> tuple[str, str, str, str, str, str]:
 
 
 def render(rules: list[tuple[str, str, str, str, str, str]]) -> str:
-    """Render the index markdown for the parsed rules."""
+    """Render the index markdown for the parsed rules.
+
+    Args:
+        rules (list[tuple[str, str, str, str, str, str]]): Parsed rule tuples from parse_rule.
+
+    Returns:
+        str: Full content of the generated rules/index.md.
+    """
     lines = [
         "<!-- SPDX-License-Identifier: MIT -->",
         "",
@@ -94,7 +111,11 @@ def render(rules: list[tuple[str, str, str, str, str, str]]) -> str:
 
 
 def main() -> int:
-    """Write the index, or verify its freshness with --check."""
+    """Write the index, or verify its freshness with --check.
+
+    Returns:
+        int: 0 when the index is written or up to date, 1 when it is stale, 2 when no rule files exist.
+    """
     current = rule_metadata.read_current_version(REPO_ROOT)
     rules = [parse_rule(path, current) for path in sorted(RULES_DIR.glob("EG-*.md"))]
     if not rules:

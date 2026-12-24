@@ -22,7 +22,14 @@ LICENSES_FILE = "THIRD-PARTY-LICENSES.md"
 
 
 def declared_dependencies(text: str) -> list[str]:
-    """Return the package names declared in a requirements file's content."""
+    """Return the package names declared in a requirements file's content.
+
+    Args:
+        text (str): Content of a requirements file.
+
+    Returns:
+        list[str]: Package names without version specifiers, extras, or comments.
+    """
     names = []
     for line in text.splitlines():
         stripped = line.strip()
@@ -35,7 +42,15 @@ def declared_dependencies(text: str) -> list[str]:
 
 
 def license_errors(dependencies: list[str], licenses_text: str) -> list[str]:
-    """Return errors for dependencies missing from the licenses document."""
+    """Return errors for dependencies missing from the licenses document.
+
+    Args:
+        dependencies (list[str]): Package names declared in the requirements files.
+        licenses_text (str): Content of THIRD-PARTY-LICENSES.md.
+
+    Returns:
+        list[str]: One error per dependency not listed in the licenses document.
+    """
     errors = []
     haystack = licenses_text.lower()
     for name in dependencies:
@@ -46,7 +61,11 @@ def license_errors(dependencies: list[str], licenses_text: str) -> list[str]:
 
 
 def main() -> int:
-    """Check that every declared dependency is listed in THIRD-PARTY-LICENSES.md."""
+    """Check that every declared dependency is listed in THIRD-PARTY-LICENSES.md.
+
+    Returns:
+        int: 0 when all dependencies are listed or no requirements file exists, 1 on missing entries, 2 on git failure.
+    """
     result = subprocess.run(
         ["git", "ls-files", "*requirements*.txt"], capture_output=True, text=True, cwd=REPO_ROOT
     )

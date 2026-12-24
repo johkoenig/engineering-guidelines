@@ -26,7 +26,16 @@ Rationale sentence.
 
 
 def rule_text(rule_id: str, marker: str, title: str = "T") -> str:
-    """Return a minimal valid rule file content with the given marker."""
+    """Return a minimal valid rule file content with the given marker.
+
+    Args:
+        rule_id (str): Rule ID for the frontmatter.
+        marker (str): last-change version marker for the frontmatter.
+        title (str): Rule title for the frontmatter and the heading.
+
+    Returns:
+        str: Content of a minimal valid rule file.
+    """
     return RULE_TEMPLATE.format(rule_id=rule_id, title=title, marker=marker)
 
 
@@ -91,6 +100,12 @@ class StampRulesTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def write_rule(self, rule_id: str, marker: str) -> None:
+        """Write one rule file with the given marker into the temporary rules directory.
+
+        Args:
+            rule_id (str): Rule ID, also used as the file name.
+            marker (str): last-change version marker for the frontmatter.
+        """
         (self.rules_dir / f"{rule_id}.md").write_text(rule_text(rule_id, marker), encoding="utf-8")
 
     def test_stamps_prerelease_and_keeps_plain_markers(self) -> None:
@@ -134,6 +149,11 @@ class MainTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def run_main(self) -> tuple[int, str]:
+        """Run stamp.main() against the temporary repository root.
+
+        Returns:
+            tuple[int, str]: Exit code and captured stdout of the run.
+        """
         buffer = io.StringIO()
         with mock.patch.object(stamp, "REPO_ROOT", self.root), redirect_stdout(buffer):
             code = stamp.main()

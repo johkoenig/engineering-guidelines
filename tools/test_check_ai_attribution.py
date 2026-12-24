@@ -4,6 +4,7 @@
 """Tests for the AI attribution check (EG-DEV-40)."""
 
 import io
+import os
 import sys
 import unittest
 from contextlib import redirect_stdout
@@ -15,11 +16,21 @@ HUMAN = ("Jane Developer", "jane@example.com")
 AI = ("Mistral Vibe", "vibe@mistral.ai")
 
 
-def run_check(commits, env=None):
-    """Run main() against fabricated commits and return (exit code, output)."""
+def run_check(commits: list[tuple[str, str, str]], env: dict[str, str] | None = None) -> tuple[int, str]:
+    """Run main() against fabricated commits and return (exit code, output).
+
+    Args:
+        commits (list[tuple[str, str, str]]): Fabricated (author name, author email,
+            message) tuples that replace the real git log output.
+        env (dict[str, str] | None): Environment variables for the run, or None
+            for an empty environment.
+
+    Returns:
+        tuple[int, str]: (exit code, printed output) of the check.
+    """
     with patch.object(check_ai_attribution, "get_commits", return_value=commits), \
          patch.object(sys, "argv", ["check_ai_attribution.py", "base", "head"]), \
-         patch.dict(check_ai_attribution.os.environ, env or {}, clear=True), \
+         patch.dict(os.environ, env or {}, clear=True), \
          redirect_stdout(io.StringIO()) as out:
         code = check_ai_attribution.main()
     return code, out.getvalue()
@@ -79,7 +90,7 @@ class AiAttributionTests(unittest.TestCase):
         with patch.object(check_ai_attribution, "is_ancestor", return_value=True), \
              patch.object(check_ai_attribution, "get_commits", return_value=[(*HUMAN, msg)]) as get, \
              patch.object(sys, "argv", ["check_ai_attribution.py", "base", "head"]), \
-             patch.dict(check_ai_attribution.os.environ, {"BASELINE_SHA": "baseline-sha"}, clear=True), \
+             patch.dict(os.environ, {"BASELINE_SHA": "baseline-sha"}, clear=True), \
              redirect_stdout(io.StringIO()):
             code = check_ai_attribution.main()
         self.assertEqual(0, code)

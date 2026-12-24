@@ -67,7 +67,7 @@ class BranchNameTests(unittest.TestCase):
         self.assertTrue(is_valid_branch_name("ab/fixed-login"))
 
     def test_retired_prefixes_fail(self) -> None:
-        """feat (abbreviated), release, and maint are no longer allowed prefixes."""
+        """Feat (abbreviated), release, and maint are no longer allowed prefixes."""
         for name in ("feat/42-new-login", "release/42-v1-2-0", "maint/42-cleanup"):
             with self.subTest(name=name):
                 self.assertFalse(is_valid_branch_name(name))
@@ -88,7 +88,7 @@ class BranchNameTests(unittest.TestCase):
 
     def test_main_entry_point(self) -> None:
         """The branch CLI covers usage, invalid input, and successful validation."""
-        cases = (([], 2), (["not-a-branch"], 1), (["vibe/valid-branch"], 0))
+        cases: tuple[tuple[list[str], int], ...] = (([], 2), (["not-a-branch"], 1), (["vibe/valid-branch"], 0))
         for arguments, expected in cases:
             with self.subTest(arguments=arguments):
                 with patch.object(sys, "argv", ["check_branch_name.py", *arguments]), redirect_stdout(io.StringIO()):

@@ -22,7 +22,17 @@ COPYRIGHT_TAG = "SPDX-FileCopyrightText:"
 
 
 def commentable_files(root: Path) -> list[str]:
-    """Return the git-tracked files whose format supports comments."""
+    """Return the git-tracked files whose format supports comments.
+
+    Args:
+        root (Path): Repository root directory in which to run `git ls-files`.
+
+    Returns:
+        list[str]: Repository-relative POSIX paths of tracked files with a comment-capable suffix.
+
+    Raises:
+        RuntimeError: When `git ls-files` fails.
+    """
     result = subprocess.run(["git", "ls-files"], capture_output=True, text=True, cwd=root)
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or "git ls-files failed")
@@ -30,7 +40,14 @@ def commentable_files(root: Path) -> list[str]:
 
 
 def header_errors(text: str) -> list[str]:
-    """Return the SPDX header violations of one file's content."""
+    """Return the SPDX header violations of one file's content.
+
+    Args:
+        text (str): File content to check for SPDX license and copyright headers.
+
+    Returns:
+        list[str]: One error per violation (missing, misordered, or wrongly separated headers).
+    """
     lines = text.splitlines()
     license_at = [i for i, line in enumerate(lines) if LICENSE_TAG in line]
     copyright_at = [i for i, line in enumerate(lines) if COPYRIGHT_TAG in line]
@@ -51,11 +68,15 @@ def header_errors(text: str) -> list[str]:
 
 
 def main() -> int:
-    """Check every comment-capable file for valid SPDX headers."""
+    """Check every comment-capable file for valid SPDX headers.
+
+    Returns:
+        int: 0 when all headers are valid or no commentable files exist, 1 on findings, 2 on git failure.
+    """
     try:
         files = commentable_files(REPO_ROOT)
-    except RuntimeError as error:
-        print(f"ERROR: git failed: {error}")
+    except RuntimeError as git_error:
+        print(f"ERROR: git failed: {git_error}")
         return 2
     if not files:
         print("SKIP: no commentable files found (EG-LAW-11).")

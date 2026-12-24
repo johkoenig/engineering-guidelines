@@ -36,7 +36,15 @@ PATTERNS = {
 
 
 def check_text(text: str, name: str) -> list[str]:
-    """Return secret findings for one file's content (pattern names only)."""
+    """Return secret findings for one file's content (pattern names only).
+
+    Args:
+        text (str): File content to scan line by line.
+        name (str): Repository-relative POSIX path of the file, used in findings.
+
+    Returns:
+        list[str]: One finding per line that matches a secret pattern without the allow pragma.
+    """
     errors = []
     for lineno, line in enumerate(text.splitlines(), 1):
         if ALLOW_PRAGMA in line:
@@ -48,7 +56,11 @@ def check_text(text: str, name: str) -> list[str]:
 
 
 def main() -> int:
-    """Scan all git-tracked text files for secret material."""
+    """Scan all git-tracked text files for secret material.
+
+    Returns:
+        int: 0 when no secret material is found, 1 on findings, 2 on git failure.
+    """
     result = subprocess.run(["git", "ls-files"], capture_output=True, text=True, cwd=REPO_ROOT)
     if result.returncode != 0:
         print(f"ERROR: git failed: {result.stderr.strip()}")

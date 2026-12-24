@@ -23,7 +23,14 @@ FULL_SHA_PIN = re.compile(r"^[\w.-]+/[\w.-]+@[0-9a-f]{40}$")
 
 
 def pin_errors(content: str) -> list[str]:
-    """Return action pinning errors for one workflow document."""
+    """Return action pinning errors for one workflow document.
+
+    Args:
+        content (str): Workflow file content to scan for `uses:` references.
+
+    Returns:
+        list[str]: One error per action reference not pinned to a full 40-character commit SHA.
+    """
     errors = []
     for match in USES_PATTERN.finditer(content):
         reference = match.group(1)
@@ -36,7 +43,11 @@ def pin_errors(content: str) -> list[str]:
 
 
 def main() -> int:
-    """Scan all workflow files for unpinned action references."""
+    """Scan all workflow files for unpinned action references.
+
+    Returns:
+        int: 0 when all references are pinned or no workflow directory exists, 1 on findings.
+    """
     if not os.path.isdir(WORKFLOWS_DIR):
         print(f"SKIP: {WORKFLOWS_DIR} not found.")
         return 0
