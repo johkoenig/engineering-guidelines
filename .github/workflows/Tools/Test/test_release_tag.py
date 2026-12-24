@@ -116,7 +116,7 @@ def api_result(status: int, body: str = "{}", returncode: int = 0) -> subprocess
 def check_run_response(
     status: str = "completed",
     conclusion: str | None = "success",
-    name: str = release_tag.CI_CHECK_NAME,
+    name: str = release_tag.EG_CHECK_NAME,
 ) -> dict[str, object]:
     """Build a synthetic exact-head check-run response.
 
@@ -998,9 +998,9 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
         self.assertEqual(1, self.workflow.count("GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}"))
 
     def test_ci_check_name_matches_aggregate_job(self) -> None:
-        """The waited check name matches the aggregate job defined in ci.yml."""
-        ci_workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-        self.assertIn(f'name: "{release_tag.CI_CHECK_NAME}"', ci_workflow)
+        """The waited check name matches the aggregate job defined in eg.yml."""
+        ci_workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
+        self.assertIn(f'name: "{release_tag.EG_CHECK_NAME}"', ci_workflow)
         self.assertLess(self.workflow.index("GH_TOKEN: ${{ github.token }}"), self.workflow.index("GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}"))
         self.assertIn("python3 .github/workflows/Tools/release_tag.py wait-ci", self.workflow)
         self.assertIn("python3 .github/workflows/Tools/release_tag.py finalize", self.workflow)
@@ -1021,7 +1021,7 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
 
     def test_ci_runs_release_tool_tests(self) -> None:
         """The main CI workflow executes the release tool unit tests."""
-        workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
         self.assertIn("python3 -m unittest discover -s .github/workflows/Tools/Test -t .github/workflows/Tools -p 'test_*.py'", workflow)
 
 

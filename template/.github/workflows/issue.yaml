@@ -9,7 +9,7 @@ name: Issue
 # `needs-triage` and posts an explanatory comment, and removes the label again
 # once an issue carries a native type and at least one type label. It never
 # fails. The native type itself is never guessed by automation (EG-DEV-31).
-# Pull request metadata is validated in ci.yml instead.
+# Pull request metadata is validated in eg.yml instead.
 on:
   issues:
     types: [opened, edited, labeled, unlabeled, typed, untyped]

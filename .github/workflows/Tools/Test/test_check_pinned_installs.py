@@ -15,39 +15,39 @@ class WorkflowTextTests(unittest.TestCase):
 
     def test_pinned_pip_install_passes(self) -> None:
         text = "        run: pip install mdformat==1.0.0 coverage==7.18.0\n"
-        self.assertEqual([], pins.check_workflow_text(text, "ci.yml"))
+        self.assertEqual([], pins.check_workflow_text(text, "eg.yml"))
 
     def test_unpinned_pip_install_fails(self) -> None:
         text = "        run: pip install mdformat mdformat-gfm\n"
-        errors = pins.check_workflow_text(text, "ci.yml")
+        errors = pins.check_workflow_text(text, "eg.yml")
         self.assertEqual(2, len(errors))
         self.assertTrue(all("unpinned pip install" in error for error in errors))
 
     def test_requirements_file_install_passes(self) -> None:
         text = "        run: pip install -r requirements-ci.txt\n"
-        self.assertEqual([], pins.check_workflow_text(text, "ci.yml"))
+        self.assertEqual([], pins.check_workflow_text(text, "eg.yml"))
 
     def test_pip3_and_module_forms_caught(self) -> None:
         text = "        run: pip3 install coverage\n        run: python3 -m pip install mdformat\n"
-        errors = pins.check_workflow_text(text, "ci.yml")
+        errors = pins.check_workflow_text(text, "eg.yml")
         self.assertEqual(2, len(errors))
 
     def test_pinned_npx_passes(self) -> None:
         text = '        run: npx --yes markdownlint-cli2@0.25.0 --config .markdownlint.yaml "**/*.md"\n'
-        self.assertEqual([], pins.check_workflow_text(text, "ci.yml"))
+        self.assertEqual([], pins.check_workflow_text(text, "eg.yml"))
 
     def test_scoped_pinned_npx_passes(self) -> None:
         text = "        run: npx --yes @commitlint/cli@19.8.1 --from abc --to HEAD\n"
-        self.assertEqual([], pins.check_workflow_text(text, "ci.yml"))
+        self.assertEqual([], pins.check_workflow_text(text, "eg.yml"))
 
     def test_unpinned_npx_fails(self) -> None:
         text = '        run: npx --yes markdownlint-cli2 --config .markdownlint.yaml "**/*.md"\n'
-        errors = pins.check_workflow_text(text, "ci.yml")
+        errors = pins.check_workflow_text(text, "eg.yml")
         self.assertTrue(any("unpinned npx install" in error for error in errors))
 
     def test_non_install_lines_ignored(self) -> None:
         text = "        run: python3 .github/workflows/Tools/check_changelog.py\n      - uses: actions/checkout@abc123 # v7\n"
-        self.assertEqual([], pins.check_workflow_text(text, "ci.yml"))
+        self.assertEqual([], pins.check_workflow_text(text, "eg.yml"))
 
 
 class RequirementsTextTests(unittest.TestCase):

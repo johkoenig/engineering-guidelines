@@ -32,7 +32,7 @@ VERSION_PARTS_PATTERN = re.compile(
     rf"(?:-(?P<prerelease>{PRERELEASE_IDENTIFIER}(?:\.{PRERELEASE_IDENTIFIER})*))?"
     rf"(?:\+{BUILD_IDENTIFIER}(?:\.{BUILD_IDENTIFIER})*)?$"
 )
-CI_CHECK_NAME = "EG-DEV-50: all checks are green before merge"
+EG_CHECK_NAME = "DEV-50: all checks are green before merge"
 CI_TIMEOUT_SECONDS = 600
 CI_POLL_SECONDS = 10
 API_TIMEOUT_SECONDS = 30
@@ -740,7 +740,7 @@ def wait_for_ci(repository: str, commit: str, timeout_seconds: int = CI_TIMEOUT_
         runs = response["check_runs"]
         if response.get("total_count") != len(runs):
             raise ReleaseError("CI check-run response is incomplete")
-        matching = [run for run in runs if isinstance(run, dict) and run.get("name") == CI_CHECK_NAME]
+        matching = [run for run in runs if isinstance(run, dict) and run.get("name") == EG_CHECK_NAME]
         if matching:
             latest = max(matching, key=lambda run: run.get("id", 0))
             if latest.get("status") == "completed":
