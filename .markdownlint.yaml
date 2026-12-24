@@ -56,7 +56,15 @@ MD034: true
 # No emphasis used as a heading replacement
 MD036: true
 # Fenced code blocks must declare a language
+# Exception: rules/*.md contain examples (directory trees, commit messages,
+# config snippets) that have no programming language — MD040 is disabled for
+# rule files only.
 MD040: true
+
+overrides:
+  - files: "rules/*.md"
+    rules:
+      MD040: false
 # The first line of a file must be an H1 heading; SPDX header comments may precede it
 MD041:
   allow_preamble: true
