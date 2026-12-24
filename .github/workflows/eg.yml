@@ -49,7 +49,7 @@ jobs:
   eg:
     name: "DEV-50: all checks are green before merge"
     if: always()
-    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, pr-metadata, pr-issue-ref, commit-messages, workflow-permissions, changelog, coverage, action-pins, rule-index, rule-last-change, doc-links, pinned-installs, third-party-licenses, dependency-audit, secrets-scan, authors, authorship-scan, strict-typing, docstrings]
+    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, pr-metadata, pr-issue-ref, commit-messages, workflow-permissions, changelog, coverage, action-pins, rule-index, rule-last-change, doc-links, pinned-installs, third-party-licenses, dependency-audit, secrets-scan, authors, authorship-scan, strict-typing, docstrings, eg-config]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -78,6 +78,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
+      - name: Install pinned CI toolchain
+        run: pip install -r requirements-ci.txt
       - name: Tool contract tests
         run: python3 -m unittest discover -s .github/workflows/Tools/Test -t .github/workflows/Tools -p 'test_*.py'
 
@@ -447,3 +449,19 @@ jobs:
           python-version: "3.13"
       - name: Last-change bump check (ADR-0002)
         run: python3 .github/workflows/Tools/check_rule_last_change.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+
+  eg-config:
+    name: ".eg.yaml configuration and deviations are valid"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install pinned CI toolchain
+        run: pip install -r requirements-ci.txt
+      - name: EG config check (ADR-0003)
+        run: python3 .github/workflows/Tools/check_eg_config.py
