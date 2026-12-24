@@ -81,7 +81,7 @@ jobs:
           fetch-depth: 0
       - name: Check branch name
         if: github.event_name == 'pull_request'
-        run: python3 .github/workflows/Tools/check_branch_name.py "${{ github.head_ref }}"
+        run: python3 .github/workflows/tools/check_branch_name.py "${{ github.head_ref }}"
       # Existence checks: LICENSE (EG-LAW-10), CONTRIBUTING.md, AGENTS.md
       # (EG-DOC-20), AUTHORS.md (EG-LAW-20), THIRD-PARTY-LICENSES.md (EG-LAW-21),
       # SECURITY.md (EG-SEC-30), issue and pull request templates (EG-DEV-51),
@@ -117,31 +117,41 @@ jobs:
       # SPDX headers in every comment-capable file (EG-LAW-11). Both spacings
       # are accepted: contiguous lines or one blank line in between.
       - name: Check SPDX headers
-        run: python3 .github/workflows/Tools/check_spdx_headers.py
+        run: python3 .github/workflows/tools/check_spdx_headers.py
       - name: Check documentation links (DOC-32)
-        run: python3 .github/workflows/Tools/check_doc_links.py
+        run: python3 .github/workflows/tools/check_doc_links.py
       - name: Check pinned installs (COD-22)
-        run: python3 .github/workflows/Tools/check_pinned_installs.py
+        run: python3 .github/workflows/tools/check_pinned_installs.py
       - name: Check action pins (SEC-21)
-        run: python3 .github/workflows/Tools/check_action_pins.py
+        run: python3 .github/workflows/tools/check_action_pins.py
       - name: Check workflow permissions (SEC-22)
-        run: python3 .github/workflows/Tools/check_workflow_hygiene.py --check permissions
+        run: python3 .github/workflows/tools/check_workflow_hygiene.py --check permissions
       - name: Check third-party license completeness (LAW-21)
-        run: python3 .github/workflows/Tools/check_third_party_licenses.py
+        run: python3 .github/workflows/tools/check_third_party_licenses.py
       - name: Check dependency vulnerability audit (SEC-32)
-        run: python3 .github/workflows/Tools/check_dependency_audit.py
+        run: python3 .github/workflows/tools/check_dependency_audit.py
       - name: Check for stored secrets (SEC-10)
-        run: python3 .github/workflows/Tools/check_secrets.py
+        run: python3 .github/workflows/tools/check_secrets.py
       - name: Check authors versus git history (LAW-20)
-        run: python3 .github/workflows/Tools/check_authors.py
+        run: python3 .github/workflows/tools/check_authors.py
       - name: Check authorship places (SEC-12)
-        run: python3 .github/workflows/Tools/check_authorship.py
+        run: python3 .github/workflows/tools/check_authorship.py
+      # AI attribution in commits: Co-Authored-By trailer plus AI: <model> line (EG-DEV-40).
+      - name: Check AI attribution (DEV-40)
+        if: github.event_name == 'pull_request'
+        run: python3 .github/workflows/tools/check_ai_attribution.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+      # Changelog structure and ticket references (EG-DOC-41).
+      - name: Check changelog (DOC-41)
+        run: python3 .github/workflows/tools/check_changelog.py
       - name: Install pinned CI toolchain
         run: pip install -r requirements-ci.txt
+      # Consumer .eg.yaml against the JSON Schema and semantic rules (ADR-0003).
+      - name: Check EG config (ADR-0003)
+        run: python3 .github/workflows/tools/check_eg_config.py
       - name: Check strict typing (COD-20)
-        run: python3 .github/workflows/Tools/check_strict_typing.py
+        run: python3 .github/workflows/tools/check_strict_typing.py
       - name: Check code documentation (COD-60)
-        run: python3 .github/workflows/Tools/check_docstrings.py
+        run: python3 .github/workflows/tools/check_docstrings.py
 
   # Pull request metadata: at least one type label (EG-DEV-31).
   pr-metadata:
@@ -154,6 +164,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Check pull request metadata
-        run: python3 .github/workflows/Tools/check_issue_metadata.py
+        run: python3 .github/workflows/tools/check_issue_metadata.py
       - name: Check pull request issue reference (DEV-30)
-        run: python3 .github/workflows/Tools/check_pr_issue_ref.py
+        run: python3 .github/workflows/tools/check_pr_issue_ref.py
