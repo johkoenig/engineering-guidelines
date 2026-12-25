@@ -1,6 +1,6 @@
 ---
 name: Documentation task
-description: Plan a documentation-only task
+about: Plan a documentation-only task
 labels: [documentation]
 type: Task
 ---

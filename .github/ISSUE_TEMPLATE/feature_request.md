@@ -1,6 +1,6 @@
 ---
 name: Feature request
-description: Suggest a feature
+about: Suggest a feature
 labels: [enhancement]
 type: Feature
 ---
