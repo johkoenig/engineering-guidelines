@@ -3,7 +3,7 @@ id: EG-DOC-30
 title: Markdown documents are formatted and uniform
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.0-dev.0
+last-change: 2.0.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

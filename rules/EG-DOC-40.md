@@ -3,7 +3,7 @@ id: EG-DOC-40
 title: Architecture decisions are recorded as ADRs
 enforcement: review
 binding: MUST
-last-change: 2.0.0-dev.0
+last-change: 2.0.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

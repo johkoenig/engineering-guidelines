@@ -3,7 +3,7 @@ id: EG-DEV-31
 title: Issues carry type and area metadata
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.0-dev.0
+last-change: 2.0.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
