@@ -133,8 +133,12 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("run: python3 .github/workflows/tools/issue_triage_bot.py", issue_workflow)
         self.assertIn("TRIAGE_DELAY_SECONDS", issue_workflow)
         self.assertIn("issue-triage-", issue_workflow)
+        self.assertIn("name: Issue Triage", issue_workflow)
+        self.assertIn("cancel-in-progress: true", issue_workflow)
         root_ci = (REPOSITORY_ROOT / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
-        self.assertIn("run: python3 .github/workflows/tools/check_issue_metadata.py", root_ci)
+        self.assertIn("run: python3 .github/workflows/tools/check_item_metadata.py", root_ci)
+        self.assertIn("types: [opened, synchronize, reopened]", root_ci)
+        self.assertIn("ITEM_SETTLE_DELAY_SECONDS", root_ci)
         # Template mirrors the same two-workflow architecture.
         template_issue = (
             REPOSITORY_ROOT / "template" / ".github" / "workflows" / "issue.yaml"
@@ -142,10 +146,14 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("types: [opened, edited, labeled, unlabeled, typed, untyped]", template_issue)
         self.assertIn("run: python3 .github/workflows/tools/issue_triage_bot.py", template_issue)
         self.assertIn("TRIAGE_DELAY_SECONDS", template_issue)
+        self.assertIn("name: Issue Triage", template_issue)
+        self.assertIn("cancel-in-progress: true", template_issue)
         template_ci = (
             REPOSITORY_ROOT / "template" / ".github" / "workflows" / "eg.yml"
         ).read_text(encoding="utf-8")
-        self.assertIn("run: python3 .github/workflows/tools/check_issue_metadata.py", template_ci)
+        self.assertIn("run: python3 .github/workflows/tools/check_item_metadata.py", template_ci)
+        self.assertIn("types: [opened, synchronize, reopened]", template_ci)
+        self.assertIn("ITEM_SETTLE_DELAY_SECONDS", template_ci)
 
     def test_ci_runs_branch_and_tool_checks(self) -> None:
         """Root and template CI execute the branch check; root CI runs tool tests."""

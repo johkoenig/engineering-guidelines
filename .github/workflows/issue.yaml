@@ -1,22 +1,24 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-name: Issue
+name: Issue Triage
 
-# Issue triage assistant (EG-DEV-31). GitHub cannot require native types or
+# Issue triage assistant (EG-DEV-31, #161). GitHub cannot require native types or
 # labels at issue creation, so a failing metadata check would only produce
 # confusing failure emails. Instead this workflow labels untriaged issues with
 # `needs-triage` and posts an explanatory comment, and removes the label again
-# once an issue carries a native type and at least one type label. It never
-# fails. The native type itself is never guessed by automation (EG-DEV-31).
-# Pull request metadata is validated in eg.yml instead.
+# once an issue carries a native type and at least one label other than
+# `needs-triage`. It never fails. The native type itself is never guessed by
+# automation (EG-DEV-31). The 30-second delay applies only to `opened`,
+# `unlabeled`, and `untyped` events. Pull request metadata is validated in
+# eg.yml instead.
 on:
   issues:
     types: [opened, edited, labeled, unlabeled, typed, untyped]
 
 concurrency:
   group: issue-triage-${{ github.event.issue.number }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: read

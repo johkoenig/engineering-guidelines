@@ -5,6 +5,7 @@
 import io
 import json
 import os
+import time
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -12,6 +13,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import support  # noqa: F401  # puts .github/workflows/tools on sys.path for tool imports
+import item_event
 from check_pr_issue_ref import main, validate_pull_request
 
 
@@ -103,6 +105,77 @@ class MainTests(unittest.TestCase):
     def test_event_without_pull_request(self) -> None:
         code, _ = self.run_event({"issue": {"number": 1}})
         self.assertEqual(code, 2)
+
+
+    def run_settled_event(self, action: str, snapshot_body: str, fresh_body: str) -> tuple[int, list[float]]:
+        """Run main() on an event with a mocked re-fetch of the pull request body.
+
+        Args:
+            action (str): GitHub event action.
+            snapshot_body (str): Body in the event snapshot.
+            fresh_body (str): Body returned by the mocked re-fetch.
+
+        Returns:
+            tuple[int, list[float]]: Exit code of main() and the requested sleeps.
+        """
+        with TemporaryDirectory() as directory:
+            event_path = Path(directory) / "event.json"
+            pr = make_pr(snapshot_body)
+            pr["number"] = 42
+            event_path.write_text(json.dumps({"action": action, "pull_request": pr}), encoding="utf-8")
+            env = {
+                "GITHUB_EVENT_PATH": str(event_path),
+                "ITEM_SETTLE_DELAY_SECONDS": "30",
+                "GITHUB_TOKEN": "fake",
+                "GITHUB_REPOSITORY": "owner/repo",
+            }
+            sleeps: list[float] = []
+            with (
+                patch.dict(os.environ, env, clear=True),
+                patch.object(time, "sleep", side_effect=lambda seconds: sleeps.append(seconds)),
+                patch.object(item_event, "fetch_pull_request", return_value=make_pr(fresh_body)),
+                redirect_stdout(io.StringIO()),
+            ):
+                code = main()
+            return code, sleeps
+
+    def test_opened_event_uses_fresh_body(self) -> None:
+        """An issue reference added right after opening wins over the snapshot."""
+        code, sleeps = self.run_settled_event("opened", "no reference", "Closes #42")
+        self.assertEqual(0, code)
+        self.assertEqual([30.0], sleeps)
+
+    def test_opened_event_fresh_body_can_fail(self) -> None:
+        """A fresh body without reference fails even when the snapshot had one."""
+        code, _ = self.run_settled_event("opened", "Closes #42", "no reference")
+        self.assertEqual(1, code)
+
+    def test_synchronize_uses_snapshot(self) -> None:
+        """Non-opened actions validate the snapshot without sleeping."""
+        code, sleeps = self.run_settled_event("synchronize", "no reference", "Closes #42")
+        self.assertEqual(1, code)
+        self.assertEqual([], sleeps)
+
+    def test_api_failure_fails_closed(self) -> None:
+        """A failing re-fetch is a blocking error (exit code 2)."""
+        with TemporaryDirectory() as directory:
+            event_path = Path(directory) / "event.json"
+            pr = make_pr("Closes #42")
+            pr["number"] = 42
+            event_path.write_text(json.dumps({"action": "opened", "pull_request": pr}), encoding="utf-8")
+            env = {
+                "GITHUB_EVENT_PATH": str(event_path),
+                "ITEM_SETTLE_DELAY_SECONDS": "30",
+                "GITHUB_TOKEN": "fake",
+                "GITHUB_REPOSITORY": "owner/repo",
+            }
+            with (
+                patch.dict(os.environ, env, clear=True),
+                patch.object(time, "sleep"),
+                patch.object(item_event, "fetch_pull_request", side_effect=RuntimeError("boom")),
+                redirect_stdout(io.StringIO()),
+            ):
+                self.assertEqual(2, main())
 
 
 if __name__ == "__main__":

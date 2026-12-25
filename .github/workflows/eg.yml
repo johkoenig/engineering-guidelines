@@ -6,6 +6,9 @@ name: EG
 # Quality gates for pull requests in this repository. KISS structure (owner
 # decision), two workflow files: this eg.yml gates pull requests, issue.yaml
 # assists issue triage.
+# - Pull request metadata jobs settle for 30 seconds on `opened` and re-fetch
+#   the current pull request (item_event.py); later label or body changes
+#   require a new `synchronize` or a manual rerun (EG-DEV-31, #160).
 # - Many small, fast, parallel jobs instead of one monolith.
 # - Job names state what the job ensures (definition of done) as a verb phrase
 #   and reference the enforced guideline rule ID without the `EG-` prefix,
@@ -26,7 +29,7 @@ name: EG
 #   holistically (a docs-only change may ignore a red long-running pipeline).
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [opened, synchronize, reopened]
   push:
     branches: [main]
 
@@ -44,8 +47,8 @@ jobs:
   # the needs: list below. The gate runs on every event (if: always(), so it
   # also evaluates failed needs) and is the signal for the release automation
   # on pushes; pull-request-only jobs report "skipped" there, which the
-  # verification tolerates. Label events re-trigger the workflow so metadata
-  # fixes heal the PR metadata check without a new push.
+  # verification tolerates. Metadata added right after `opened` is covered by
+  # the settling window of the metadata jobs instead.
   eg:
     name: "DEV-50: all checks are green before merge"
     if: always()
@@ -172,8 +175,11 @@ jobs:
           python3 .github/workflows/tools/check_ai_attribution.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
 
   pr-metadata:
-    name: "DEV-31: PR type and label are set"
+    name: "DEV-31: PR labels are set"
     if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -184,11 +190,17 @@ jobs:
         with:
           python-version: "3.13"
       - name: PR metadata check (DEV-31)
-        run: python3 .github/workflows/tools/check_issue_metadata.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ITEM_SETTLE_DELAY_SECONDS: "30"
+        run: python3 .github/workflows/tools/check_item_metadata.py
 
   pr-issue-ref:
     name: "DEV-30: pull requests reference issues"
     if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -199,6 +211,9 @@ jobs:
         with:
           python-version: "3.13"
       - name: PR issue reference check (DEV-30)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ITEM_SETTLE_DELAY_SECONDS: "30"
         run: python3 .github/workflows/tools/check_pr_issue_ref.py
 
   doc-links:
