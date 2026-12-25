@@ -109,6 +109,23 @@ class RepositoryContractTests(unittest.TestCase):
                     self.assertEqual(issue_type, fields.get("type"))
                     self.assertEqual(labels, fields.get("labels"))
 
+    def test_issue_templates_declare_about(self) -> None:
+        """Root and template copies declare the GitHub-required about field."""
+        expected = {
+            "bug_report.md": "Report a bug",
+            "feature_request.md": "Suggest a feature",
+            "documentation_task.md": "Plan a documentation-only task",
+        }
+        directories = (
+            REPOSITORY_ROOT / ".github" / "ISSUE_TEMPLATE",
+            REPOSITORY_ROOT / "template" / ".github" / "ISSUE_TEMPLATE",
+        )
+        for directory in directories:
+            for filename, about in expected.items():
+                with self.subTest(directory=directory, filename=filename):
+                    fields = read_frontmatter(directory / filename)
+                    self.assertEqual(about, fields.get("about"))
+
     def test_metadata_workflow_covers_type_and_label_changes(self) -> None:
         """Issue triage and PR metadata validation cover the relevant events."""
         issue_workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "issue.yaml").read_text(encoding="utf-8")

@@ -21,6 +21,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Fixed
 
+- Issue templates declared `description` instead of the GitHub-required `about` frontmatter key and failed to load; all six template copies now use `about`, and
+  a new repository-contract test guards the field ([#158](https://github.com/johkoenig/engineering-guidelines/issues/158))
+
 ### Security
 
 ## [2.0.0] - 2026-12-25
