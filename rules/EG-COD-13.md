@@ -3,7 +3,7 @@ id: EG-COD-13
 title: Existing code is reused whenever possible
 enforcement: review
 binding: SHOULD
-last-change: 2.0.0-dev.0
+last-change: 2.0.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

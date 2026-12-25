@@ -3,7 +3,7 @@ id: EG-DEV-22
 title: History is rewritten only outside protected branches
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.0-dev.0
+last-change: 2.0.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

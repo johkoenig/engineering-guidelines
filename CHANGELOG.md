@@ -13,6 +13,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [2.0.0] - 2026-12-25
+
+### Added
+
 - New pipeline gates for EG-COD-10 (layer structure), EG-COD-31 (distinct return types), and EG-COD-40 (exception handling); EG-SEC-32 now names PHP/Composer as
   ecosystem example ([#115](https://github.com/johkoenig/engineering-guidelines/issues/115))
 - Consumer configuration `.eg.yaml` for explicit, owned, and expiring rule deviations, defined by ADR-0003, the structure document `docs/eg-conf-structure.md`,
@@ -121,4 +135,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 [1.1.0]: https://github.com/johkoenig/engineering-guidelines/releases/tag/v1.1.0
 [1.2.0]: https://github.com/johkoenig/engineering-guidelines/releases/tag/v1.2.0
 [1.3.0]: https://github.com/johkoenig/engineering-guidelines/releases/tag/v1.3.0
-[unreleased]: https://github.com/johkoenig/engineering-guidelines/compare/v1.3.0...HEAD
+[2.0.0]: https://github.com/johkoenig/engineering-guidelines/releases/tag/v2.0.0
+[unreleased]: https://github.com/johkoenig/engineering-guidelines/compare/v2.0.0...HEAD

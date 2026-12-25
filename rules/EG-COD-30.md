@@ -3,7 +3,7 @@ id: EG-COD-30
 title: Input sides accept broad types
 enforcement: review
 binding: SHOULD
-last-change: 2.0.0-dev.0
+last-change: 2.0.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
