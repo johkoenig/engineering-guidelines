@@ -30,7 +30,7 @@ When an AI agent creates a pull request:
    not, with a brief rationale. Format:
 
    ```markdown
-   ### Review rule self-check
+   ### AI-based review rule pre-check
 
    | Rule | Compliant? | Rationale |
    |---|---|---|

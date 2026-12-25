@@ -23,7 +23,7 @@ Issue and pull request templates are provided:
 - Issue templates in `.github/ISSUE_TEMPLATE/`
 - Pull request template at `.github/PULL_REQUEST_TEMPLATE.md`
 - Templates guide contributors to provide necessary information
-- The PR template includes a **review rule self-check** section where AI agents list affected review rules and their compliance status
+- The PR template includes a **AI-based review rule pre-check** section where AI agents list affected review rules and their compliance status
 
 ## Examples
 
@@ -34,7 +34,7 @@ The PR template at `.github/PULL_REQUEST_TEMPLATE.md` contains:
 - Summary with issue reference
 - Verification evidence
 - AI disclosure
-- **Review rule self-check table** (Rule | Compliant? | Rationale)
+- **AI-based review rule pre-check table** (Rule | Compliant? | Rationale)
 - Checklist
 
 ## Enforcement

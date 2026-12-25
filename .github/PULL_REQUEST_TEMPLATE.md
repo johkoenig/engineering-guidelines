@@ -26,7 +26,7 @@ Closes #<issue-number> (replace with the issue or issues this pull request resol
 - [ ] This PR contains AI-assisted code, documentation, or tests
 - [ ] If yes: AI usage is declared here and commit trailers follow EG-DEV-40 (Co-Authored-By plus one `AI: <model>` line)
 
-## Review rule self-check
+## AI-based review rule pre-check
 
 <!-- AI agents: list every rule with enforcement=review that this PR touches.
      For each, state whether it is complied with and why. -->
