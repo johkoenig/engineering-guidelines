@@ -9,6 +9,9 @@ name: EG
 #   enforced V2 rule ID followed by a colon where a single rule is checked,
 #   for example "DEV-21: branch names are valid".
 # - Issue triage lives in the separate issue.yaml workflow (EG-DEV-31).
+# - Pull request metadata settles for 30 seconds after `opened` and re-fetches
+#   the current pull request; later label or body changes require
+#   `synchronize` or a manual rerun (EG-DEV-31, #160).
 # - Optional mechanical merge gate (EG-DEV-50 pattern): add one aggregate job
 #   and pin exactly its name in the branch protection ruleset. It runs on every
 #   event (the release automation waits for it on push commits);
@@ -36,7 +39,7 @@ name: EG
 #           '
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [opened, synchronize, reopened]
   push:
     branches: [main]
 
@@ -159,10 +162,14 @@ jobs:
       - name: Check layer structure (COD-10)
         run: python3 .github/workflows/tools/check_layer_structure.py
 
-  # Pull request metadata: at least one type label (EG-DEV-31).
+  # Pull request metadata: at least one label other than needs-triage
+  # (EG-DEV-31); `opened` events settle for 30 seconds and re-fetch (#160).
   pr-metadata:
-    name: "DEV-31: PR type and label are set"
+    name: "DEV-31: PR labels are set"
     if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -170,6 +177,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Check pull request metadata
-        run: python3 .github/workflows/tools/check_issue_metadata.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ITEM_SETTLE_DELAY_SECONDS: "30"
+        run: python3 .github/workflows/tools/check_item_metadata.py
       - name: Check pull request issue reference (DEV-30)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ITEM_SETTLE_DELAY_SECONDS: "30"
         run: python3 .github/workflows/tools/check_pr_issue_ref.py

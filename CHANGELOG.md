@@ -15,6 +15,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
+- Pull request metadata: removed the `labeled`/`unlabeled` triggers (duplicate EG runs) and added a 30-second settling window with API re-fetch on `opened` for
+  `pr-metadata` and `pr-issue-ref` ([#160](https://github.com/johkoenig/engineering-guidelines/issues/160))
+- Label criteria softened for issues and pull requests: every label except `needs-triage` counts
+  ([#160](https://github.com/johkoenig/engineering-guidelines/issues/160), [#161](https://github.com/johkoenig/engineering-guidelines/issues/161))
+- Renamed `check_issue_metadata.py` to `check_item_metadata.py` (an item is an issue or a pull request) and the issue workflow to `Issue Triage` with
+  `cancel-in-progress: true` and action-specific delays ([#161](https://github.com/johkoenig/engineering-guidelines/issues/161))
+
 ### Deprecated
 
 ### Removed
@@ -23,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 - Issue templates declared `description` instead of the GitHub-required `about` frontmatter key and failed to load; all six template copies now use `about`, and
   a new repository-contract test guards the field ([#158](https://github.com/johkoenig/engineering-guidelines/issues/158))
+- EG-DEV-31 rule and metadata gates prescribed conflicting label sets; rule, triage bot, and gates now share one criteria definition
+  ([#161](https://github.com/johkoenig/engineering-guidelines/issues/161))
 
 ### Security
 

@@ -10,13 +10,19 @@ dependencies, not issues. Few other exceptions exist (for example typo
 fixes); they state the reason in the body and reference the tracking issue,
 or carry a `trivial` label.
 
+`opened` events are settled for ITEM_SETTLE_DELAY_SECONDS and re-fetched
+through the GitHub API before validation (see item_event.py), so an issue
+reference added to the body right after opening wins over the event snapshot.
+API and configuration failures fail closed.
+
 Usage: run in CI on pull_request events (GITHUB_EVENT_PATH is set).
 """
 
-import json
 import os
 import re
 import sys
+
+import item_event
 
 ISSUE_REF = re.compile(r"#\d+|/issues/\d+")
 EXEMPT_ACTORS = frozenset({"dependabot[bot]"})
@@ -61,25 +67,27 @@ def main() -> int:
     """Validate the pull request contained in the event payload.
 
     Returns:
-        int: 0 when the pull request references an issue, 1 on validation errors, 2 when the event cannot be read.
+        int: 0 when the pull request references an issue, 1 on validation errors,
+            2 when the event cannot be read or settled (fail closed).
     """
-    event_path = os.environ.get("GITHUB_EVENT_PATH")
+    event_path = os.environ.get("GITHUB_EVENT_PATH", "")
     if not event_path:
         print("GITHUB_EVENT_PATH is required")
         return 2
     try:
-        with open(event_path, encoding="utf-8") as event_file:
-            event = json.load(event_file)
-    except (OSError, json.JSONDecodeError) as event_error:
-        print(f"Unable to read metadata event: {type(event_error).__name__}")
-        return 2
-    pull_request = event.get("pull_request") if isinstance(event, dict) else None
-    if not isinstance(pull_request, dict):
-        print("Event payload contains no pull request")
+        event = item_event.load_event(event_path)
+        pull_request = item_event.current_pull_request(
+            event,
+            os.environ.get("GITHUB_TOKEN", ""),
+            os.environ.get("GITHUB_REPOSITORY", ""),
+            os.environ.get("ITEM_SETTLE_DELAY_SECONDS"),
+        )
+    except RuntimeError as error:
+        print(f"Unable to read or settle pull request event: {error}")
         return 2
     errors = validate_pull_request(pull_request)
-    for error in errors:
-        print(f"Pull request metadata error: {error}")
+    for message in errors:
+        print(f"Pull request metadata error: {message}")
     if errors:
         return 1
     print("Pull request references an issue (EG-DEV-30).")

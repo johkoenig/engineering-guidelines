@@ -1,22 +1,27 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Triage assistant for issue metadata (EG-DEV-31).
+"""Triage assistant for issue metadata (EG-DEV-31, #161).
 
 GitHub cannot require native types or labels at issue creation, so a failing
 metadata check only produces confusing failure emails. Instead this bot labels
 untriaged issues with `needs-triage` and posts an explanatory comment, and
-removes the label again once the metadata is complete. Triage never fails on
-content or API errors (warnings only, no failure emails); a missing GitHub
-token is a configuration error and fails fast with the required permission.
+removes the label again once the metadata is complete. An issue is complete
+when it carries a native type (Bug, Feature, or Task — GitHub-defined and not
+customizable) and at least one label other than `needs-triage`; labels are
+arbitrary and every label counts except the triage marker itself. Triage never
+fails on content or API errors (warnings only, no failure emails); a missing
+GitHub token is a configuration error and fails fast with the required
+permission.
 
 Usage (GitHub Actions, issues events):
     GITHUB_TOKEN=... python3 .github/workflows/tools/issue_triage_bot.py
 
 Environment:
     TRIAGE_DELAY_SECONDS  Optional delay before re-fetching the current issue
-                          state (default 0); covers the window in which type
-                          and labels are set right after issue creation.
+                          state (default 0); applies only to `opened`,
+                          `unlabeled`, and `untyped` events, which can be
+                          followed by an immediate metadata change.
 """
 
 import json
@@ -25,17 +30,18 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from typing import Any, cast
+from typing import Any
 
 NATIVE_TYPES = frozenset({"Bug", "Feature", "Task"})
-TYPE_LABELS = frozenset({"bug", "enhancement", "documentation", "question"})
 TRIAGE_LABEL = "needs-triage"
+DELAY_ACTIONS = frozenset({"opened", "unlabeled", "untyped"})
+API_TIMEOUT_SECONDS = 30
 
 COMMENT = (
     "Thanks for opening this issue! Per EG-DEV-31 every issue carries a native type "
-    "(Bug, Feature, or Task) and at least one type label (bug, enhancement, "
-    "documentation, question). Until a maintainer sets them, this issue carries the "
-    "`needs-triage` label; it is removed automatically once the metadata is complete."
+    "(Bug, Feature, or Task) and at least one label other than `needs-triage`. Until a "
+    "maintainer sets them, this issue carries the `needs-triage` label; it is removed "
+    "automatically once the metadata is complete."
 )
 
 
@@ -49,25 +55,30 @@ def label_names(issue: dict[str, Any]) -> set[str]:
         set[str]: Names of the labels attached to the issue, empty when the
             payload carries no label list.
     """
+    names: set[str] = set()
     labels = issue.get("labels")
-    if not isinstance(labels, list):
-        return set()
-    return {cast(str, entry.get("name")) for entry in labels if isinstance(entry, dict)}
+    if isinstance(labels, list):
+        for entry in labels:
+            if isinstance(entry, dict):
+                name = entry.get("name")
+                if isinstance(name, str):
+                    names.add(name)
+    return names
 
 
 def metadata_complete(issue: dict[str, Any]) -> bool:
-    """Check native type and at least one type label, without inferring either.
+    """Check native type and at least one label other than the triage marker.
 
     Args:
         issue (dict[str, Any]): GitHub issue payload as parsed from JSON.
 
     Returns:
-        bool: True when the issue carries a native type from NATIVE_TYPES and at
-            least one label from TYPE_LABELS.
+        bool: True when the issue carries a native type from NATIVE_TYPES and
+            at least one label other than `needs-triage`.
     """
     issue_type = issue.get("type")
     type_name = issue_type.get("name") if isinstance(issue_type, dict) else None
-    return type_name in NATIVE_TYPES and bool(label_names(issue) & TYPE_LABELS)
+    return type_name in NATIVE_TYPES and bool(label_names(issue) - {TRIAGE_LABEL})
 
 
 def plan(issue: dict[str, Any]) -> tuple[str, bool]:
@@ -119,7 +130,7 @@ def api(method: str, path: str, token: str, repo: str, payload: dict[str, Any] |
             "Content-Type": "application/json",
         },
     )
-    with urllib.request.urlopen(request) as response:
+    with urllib.request.urlopen(request, timeout=API_TIMEOUT_SECONDS) as response:
         body = response.read().decode()
     return json.loads(body) if body else None
 
@@ -167,7 +178,10 @@ def main() -> int:
             print("SKIP: event payload contains no issue number.")
             return 0
         number = payload_issue["number"]
-        if delay > 0:
+        # The settling delay covers only events that can be followed by an
+        # immediate metadata change; label/type additions are already current
+        # when their event fires and need no wait.
+        if delay > 0 and event.get("action") in DELAY_ACTIONS:
             time.sleep(delay)
         # Decide on the current issue state, not on the event snapshot: the
         # payload reflects the moment the event fired, and delayed runs could
@@ -190,7 +204,7 @@ def main() -> int:
                     {
                         "name": TRIAGE_LABEL,
                         "color": "fbca04",
-                        "description": "Issue metadata (native type and type label) not set yet, EG-DEV-31",
+                        "description": "Issue metadata (native type and label) not set yet, EG-DEV-31",
                     },
                 )
             except urllib.error.HTTPError as error:

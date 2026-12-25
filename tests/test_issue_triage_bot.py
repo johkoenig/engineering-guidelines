@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Tests for the issue triage bot (EG-DEV-31)."""
+"""Tests for the issue triage bot (EG-DEV-31, #161)."""
 
 import io
 import json
@@ -56,16 +56,24 @@ class PlanTests(unittest.TestCase):
         issue = make_issue(["needs-triage"])
         self.assertEqual(("none", False), issue_triage_bot.plan(issue))
 
-    def test_type_label_without_native_type_is_incomplete(self) -> None:
-        """A type label alone does not satisfy EG-DEV-31."""
+    def test_label_without_native_type_is_incomplete(self) -> None:
+        """A label alone does not satisfy EG-DEV-31."""
         issue = make_issue(["bug"])
         self.assertEqual(("add", True), issue_triage_bot.plan(issue))
 
-    def test_native_type_without_type_label_is_incomplete(self) -> None:
-        """A native type alone does not satisfy EG-DEV-31."""
+    def test_native_type_without_other_label_is_incomplete(self) -> None:
+        """A native type with only the triage marker does not satisfy EG-DEV-31."""
         issue = make_issue(["needs-triage"], "Task")
         self.assertFalse(issue_triage_bot.metadata_complete(issue))
         self.assertEqual(("none", False), issue_triage_bot.plan(issue))
+
+    def test_arbitrary_labels_count_as_complete(self) -> None:
+        """Any label except needs-triage counts, including repo-specific ones."""
+        for labels, native_type in ((["area/api"], "Task"), (["feature"], "Feature"), (["dependencies"], "Task")):
+            with self.subTest(labels=labels, native_type=native_type):
+                issue = make_issue(labels, native_type)
+                self.assertTrue(issue_triage_bot.metadata_complete(issue))
+                self.assertEqual(("none", False), issue_triage_bot.plan(issue))
 
 
 class MainTests(unittest.TestCase):
@@ -77,6 +85,7 @@ class MainTests(unittest.TestCase):
         payload_issue: dict[str, Any] | None = None,
         api_side_effect: Exception | None = None,
         env_extra: dict[str, str] | None = None,
+        action: str = "opened",
     ) -> tuple[int, str, list[tuple[str, str, Any]], list[float]]:
         """Run main() with an event snapshot and a mocked API re-fetch.
 
@@ -90,6 +99,7 @@ class MainTests(unittest.TestCase):
             api_side_effect (Exception | None): Exception raised by every mocked API
                 call, or None for normal responses.
             env_extra (dict[str, str] | None): Extra environment variables for the run.
+            action (str): GitHub event action stored in the event payload.
 
         Returns:
             tuple[int, str, list[tuple[str, str, Any]], list[float]]: (status, output,
@@ -97,7 +107,7 @@ class MainTests(unittest.TestCase):
                 tuples and sleeps holds the requested delay values.
         """
         payload_issue = payload_issue or current_issue
-        event = json.dumps({"issue": payload_issue})
+        event = json.dumps({"action": action, "issue": payload_issue})
         calls: list[tuple[str, str, Any]] = []
         sleeps: list[float] = []
 
@@ -149,14 +159,33 @@ class MainTests(unittest.TestCase):
         self.assertEqual(2, status)
         self.assertIn("TRIAGE_DELAY_SECONDS", output)
 
-    def test_delay_sleeps_before_refetch(self) -> None:
-        """The configured delay is slept before the current state is fetched."""
+    def test_delay_sleeps_before_refetch_on_opened(self) -> None:
+        """The configured delay is slept before the current state is fetched on opened."""
         status, _, calls, sleeps = self.run_main(
             make_issue(["bug"], "Bug"), env_extra={"TRIAGE_DELAY_SECONDS": "30"}
         )
         self.assertEqual(0, status)
         self.assertEqual([30.0], sleeps)
         self.assertEqual("GET", calls[0][0])
+
+    def test_delay_applies_to_unlabeled_and_untyped(self) -> None:
+        """Removal events keep the delay because metadata may be re-set immediately."""
+        for action in ("unlabeled", "untyped"):
+            with self.subTest(action=action):
+                _, _, _, sleeps = self.run_main(
+                    make_issue(["bug"], "Bug"), env_extra={"TRIAGE_DELAY_SECONDS": "30"}, action=action
+                )
+                self.assertEqual([30.0], sleeps)
+
+    def test_delay_skips_for_current_state_events(self) -> None:
+        """labeled, edited, and typed events are already current and skip the delay."""
+        for action in ("labeled", "edited", "typed"):
+            with self.subTest(action=action):
+                _, _, calls, sleeps = self.run_main(
+                    make_issue(["bug"], "Bug"), env_extra={"TRIAGE_DELAY_SECONDS": "30"}, action=action
+                )
+                self.assertEqual([], sleeps)
+                self.assertEqual(["GET"], [call[0] for call in calls])
 
     def test_add_flow_labels_and_comments(self) -> None:
         """An untriaged issue triggers label creation, label add, and comment."""
