@@ -20,8 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
-- Standardized workflow names and filenames on the EG prefix: `EG PR Metadata` (`eg-pr-metadata.yml`),
-  `EG Issue Metadata` (`eg-issue-metadata.yaml`), `EG Release Tag` (`eg-release-tag.yml`, root only) ([#191](https://github.com/johkoenig/engineering-guidelines/issues/191))
+- Standardized workflow names and filenames on the EG prefix: `EG PR Metadata` (`eg-pr-metadata.yml`), `EG Issue Metadata` (`eg-issue-metadata.yaml`),
+  `EG Release Tag` (`eg-release-tag.yml`, root only) ([#191](https://github.com/johkoenig/engineering-guidelines/issues/191))
 - Review wording is role-neutral (`The reviewer checks` everywhere), AI autonomy mandates are removed, EG-DEV-40 is retitled to
   `Commits disclose the responsible operator` and limited to commits ([#169](https://github.com/johkoenig/engineering-guidelines/issues/169))
 - EG-DOC-30: fence style stated explicitly — backtick fences with a language on the opening fence, a bare closing fence, one fence per example, literal fenced

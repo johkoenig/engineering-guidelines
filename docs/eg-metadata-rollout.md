@@ -4,9 +4,9 @@
 
 # EG PR Metadata workflow rollout and migration
 
-Pull request metadata gates (EG-DEV-30, EG-DEV-31) run in the dedicated `EG PR Metadata` workflow (`.github/workflows/eg-pr-metadata.yml`), separate from the full EG
-pipeline in `eg.yml`. A separate workflow is required because GitHub evaluates only the latest check suite per workflow when satisfying required checks; a
-metadata-only run inside `eg.yml` would not preserve the previous full EG result. See
+Pull request metadata gates (EG-DEV-30, EG-DEV-31) run in the dedicated `EG PR Metadata` workflow (`.github/workflows/eg-pr-metadata.yml`), separate from the
+full EG pipeline in `eg.yml`. A separate workflow is required because GitHub evaluates only the latest check suite per workflow when satisfying required checks;
+a metadata-only run inside `eg.yml` would not preserve the previous full EG result. See
 [GitHub Docs: Troubleshooting required status checks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks).
 
 ## Required checks
@@ -42,9 +42,9 @@ Pause merges during the cutover:
 
 Consumer repositories migrating from an older guidelines version avoid both an unprotected interval and a permanently expected check:
 
-1. **Phase 1:** Add `eg-pr-metadata.yml`, the shared tools, and the required labels while retaining the old metadata jobs in `eg.yml`. After a green `EG PR Metadata`
-   run, add the metadata required check to the ruleset.
+1. **Phase 1:** Add `eg-pr-metadata.yml`, the shared tools, and the required labels while retaining the old metadata jobs in `eg.yml`. After a green
+   `EG PR Metadata` run, add the metadata required check to the ruleset.
 2. **Phase 2 (follow-up pull request):** Remove the old metadata jobs from `eg.yml` and from its aggregate `needs` list.
 
-Label events (`labeled`, `unlabeled`) trigger only `eg-pr-metadata.yml`, never `eg.yml`; late label changes revalidate the metadata without rerunning the full EG
-pipeline.
+Label events (`labeled`, `unlabeled`) trigger only `eg-pr-metadata.yml`, never `eg.yml`; late label changes revalidate the metadata without rerunning the full
+EG pipeline.
