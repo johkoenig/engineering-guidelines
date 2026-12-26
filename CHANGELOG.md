@@ -21,6 +21,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Fixed
 
+- EG-DEV-11: `check_rule_last_change.py` now enforces the post-release version rollover in pull requests — a stable base requires a semver-newer prerelease head
+  — and the repository version moves to `2.1.1-dev.0` ([#198](https://github.com/johkoenig/engineering-guidelines/issues/198))
+
 ### Security
 
 ## [2.1.0] - 2026-12-26
