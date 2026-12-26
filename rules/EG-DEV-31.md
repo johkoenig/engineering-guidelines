@@ -47,10 +47,12 @@ PR labels: (none) # missing label
 
 ## Enforcement
 
-- **Pipeline**: Issue triage assists metadata in `issue.yaml` (labels `needs-triage` until complete and never fails); pull request metadata is gated in `eg.yml`
-  (`pr-metadata` and `pr-issue-ref` jobs, blocking).
-- Item metadata validation lives in `.github/workflows/tools/check_item_metadata.py` (an item is an issue or a pull request). Pull request `opened` events
-  settle for 30 seconds and re-fetch the current pull request before validation; later label or body changes require a new `synchronize` or a manual rerun.
+- **Pipeline**: Issue triage assists metadata in `issue.yaml` (labels `needs-triage` until complete and never fails); pull request metadata is gated in the
+  dedicated `EG Metadata` workflow (`.github/workflows/eg-metadata.yml`, `pr-metadata` and `pr-issue-ref` jobs, blocking), not in `eg.yml`.
+- Item metadata validation lives in `.github/workflows/tools/check_item_metadata.py` (an item is an issue or a pull request). Pull request `opened` and
+  `unlabeled` events settle for 30 seconds and re-fetch the current pull request before validation, so metadata set right after the event wins over the event
+  snapshot; `labeled`, `synchronize`, and `reopened` events validate the event snapshot without sleeping. `edited` does not trigger the metadata workflow; later
+  body edits require a new `synchronize` or a manual rerun. Label events revalidate the pull request without rerunning the full EG pipeline.
 - Violations are blocking for pull requests; the issue triage workflow only assists.
 
 ## References

@@ -153,7 +153,7 @@ class IssueMetadataTests(unittest.TestCase):
 
 
 class SettlingTests(unittest.TestCase):
-    """Opened pull request events are settled and re-fetched before validation."""
+    """Opened and unlabeled pull request events are settled and re-fetched before validation."""
 
     def run_settled_main(self, action: str, snapshot_labels: tuple[str, ...], fresh_labels: tuple[str, ...]) -> tuple[int, list[float]]:
         """Run main() on an opened event with a mocked re-fetch.
@@ -197,11 +197,19 @@ class SettlingTests(unittest.TestCase):
         code, _ = self.run_settled_main("opened", ("bug",), ())
         self.assertEqual(1, code)
 
-    def test_other_actions_skip_settling(self) -> None:
-        """Non-opened actions validate the snapshot without sleeping."""
-        code, sleeps = self.run_settled_main("synchronize", ("bug",), ())
+    def test_unlabeled_event_uses_fresh_labels(self) -> None:
+        """Labels set right after an unlabeled event win over the snapshot."""
+        code, sleeps = self.run_settled_main("unlabeled", (), ("bug",))
         self.assertEqual(0, code)
-        self.assertEqual([], sleeps)
+        self.assertEqual([30.0], sleeps)
+
+    def test_other_actions_skip_settling(self) -> None:
+        """Non-settled actions validate the snapshot without sleeping."""
+        for action in ("synchronize", "labeled"):
+            with self.subTest(action=action):
+                code, sleeps = self.run_settled_main(action, ("bug",), ())
+                self.assertEqual(0, code)
+                self.assertEqual([], sleeps)
 
     def test_api_failure_fails_closed(self) -> None:
         """A failing re-fetch is a blocking configuration error, not a pass."""

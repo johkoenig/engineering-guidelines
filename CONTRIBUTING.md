@@ -8,8 +8,9 @@ Thanks for your interest in improving these guidelines.
 
 ## Ground rules
 
-- **No pull request without an issue.** Every pull request references the issue it resolves (for example `Closes #42`). The only exceptions are trivial fixes
-  that cannot reasonably be discussed first (typos, link repairs) — state the reason in the pull request.
+- **No pull request without an issue.** Every pull request references the issue it resolves (for example `Closes #42`). The only exceptions are pull requests
+  opened by `dependabot[bot]` and pull requests carrying one of the labels `small-fix`, `release`, or `documentation` (case-insensitive) within their documented
+  scope (EG-DEV-30); a note or reason in the pull request body is not an exception.
 - **One branch solves one problem. One commit makes one step.**
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/) with a mandatory scope, for example `docs(git): clarify branch naming`. Subjects
   are in English and imperative mood; the binding limits are pinned in `commitlint.config.mjs`.

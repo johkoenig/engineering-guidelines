@@ -13,8 +13,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
+- Dedicated `EG Metadata` workflow (`eg-metadata.yml`) gates pull request metadata with its own required aggregate check, so late label changes revalidate
+  metadata without rerunning the full EG pipeline ([#163](https://github.com/johkoenig/engineering-guidelines/issues/163))
+
 ### Changed
 
+- EG-DEV-30: issue traceability is the default; body-keyword exemptions are removed — exemptions come only from the actor `dependabot[bot]` or the labels
+  `small-fix`, `release`, or `documentation` ([#163](https://github.com/johkoenig/engineering-guidelines/issues/163))
 - Pull request metadata: removed the `labeled`/`unlabeled` triggers (duplicate EG runs) and added a 30-second settling window with API re-fetch on `opened` for
   `pr-metadata` and `pr-issue-ref` ([#160](https://github.com/johkoenig/engineering-guidelines/issues/160))
 - Label criteria softened for issues and pull requests: every label except `needs-triage` counts

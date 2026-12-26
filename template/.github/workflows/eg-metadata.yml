@@ -1,0 +1,111 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
+name: EG Metadata
+
+# Pull request metadata gates (EG-DEV-30, EG-DEV-31) in a dedicated workflow,
+# separate from the full EG pipeline in eg.yml. Never merge before this run
+# is green.
+#
+# - A separate workflow is required because GitHub evaluates only the latest
+#   check suite per workflow when satisfying required checks; a metadata-only
+#   run inside eg.yml would not preserve the previous full EG result.
+# - Event matrix: `opened` and `unlabeled` settle for 30 seconds and re-fetch
+#   the current pull request through the API (item_event.py), so metadata set
+#   right after the event wins over the event snapshot. `labeled`,
+#   `synchronize`, and `reopened` validate the event snapshot without
+#   sleeping. `edited` does not trigger this workflow; later body edits
+#   require `synchronize` or a manual rerun.
+# - `labeled` and `unlabeled` occur only in this workflow, never in eg.yml:
+#   label events must not start the full EG pipeline or any full quality job.
+# - One concurrency group per pull request with cancel-in-progress: false, so
+#   a burst of label changes finishes without canceling a settled run.
+# - The aggregate job `DEV-50: metadata checks are green before merge` is the
+#   required check for this workflow. Pin exactly its job name in the branch
+#   protection ruleset — the ruleset context is the job name without the
+#   workflow prefix (the checks UI shows the workflow name as a display prefix
+#   only); do not rename it without updating the ruleset in the same change.
+# - Issue traceability is the default (EG-DEV-30): every pull request body
+#   references an issue. Exemptions come only from explicit metadata, never
+#   from body keywords: the actor dependabot[bot] or the labels `small-fix`,
+#   `release`, or `documentation` (case-insensitive). Create these labels in
+#   the repository before enabling the gate; the human reviewer checks that
+#   `small-fix` and `release` stay within their documented scope (EG-DEV-30).
+# - Both metadata jobs keep least-privilege permissions (contents: read,
+#   pull-requests: read); the re-fetch on settled events needs the token.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+concurrency:
+  group: eg-metadata-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Required aggregate gate (EG-DEV-50 pattern): pin exactly this job name in
+  # the branch protection ruleset. It runs on every event (if: always(), so it
+  # also evaluates failed needs) and fails when any metadata job is not green.
+  metadata:
+    name: "DEV-50: metadata checks are green before merge"
+    if: always()
+    needs: [pr-metadata, pr-issue-ref]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify all metadata gates green
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: |
+          python3 -c '
+          import json, os, sys
+          needs = json.loads(os.environ["NEEDS_JSON"])
+          failed = {k: v["result"] for k, v in needs.items() if v["result"] not in ("success", "skipped")}
+          if failed:
+              print("Not all metadata checks green before merge: " + ", ".join(f"{k}={v}" for k, v in failed.items()))
+              sys.exit(1)
+          print("All metadata checks green before merge")
+          '
+
+  # Pull request metadata: at least one label other than needs-triage
+  # (EG-DEV-31); `opened` and `unlabeled` events settle for 30 seconds and
+  # re-fetch the current pull request (#160, #163).
+  pr-metadata:
+    name: "DEV-31: PR labels are set"
+    permissions:
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Pin every action to a full commit SHA (version in comment, EG-SEC-21).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check pull request metadata
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ITEM_SETTLE_DELAY_SECONDS: "30"
+        run: python3 .github/workflows/tools/check_item_metadata.py
+
+  # Issue reference (EG-DEV-30): the body references an issue unless the
+  # actor is dependabot[bot] or a label small-fix, release, or documentation
+  # (case-insensitive) exempts the pull request. Body keywords never exempt.
+  pr-issue-ref:
+    name: "DEV-30: pull requests reference issues"
+    permissions:
+      contents: read
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Pin every action to a full commit SHA (version in comment, EG-SEC-21).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check pull request issue reference (DEV-30)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ITEM_SETTLE_DELAY_SECONDS: "30"
+        run: python3 .github/workflows/tools/check_pr_issue_ref.py

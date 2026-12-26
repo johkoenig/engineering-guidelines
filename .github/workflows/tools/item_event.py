@@ -1,23 +1,26 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Settle pull request events before metadata validation (EG-DEV-31, #160).
+"""Settle pull request events before metadata validation (EG-DEV-31, #160, #163).
 
 Pull request metadata (labels, body) is often set by the author immediately
-after opening a pull request. The event payload is a snapshot from the moment
-the event fired; validating it immediately can fail although the metadata is
-set within seconds. This module implements the settling window: on `opened`
-pull request events only, wait ITEM_SETTLE_DELAY_SECONDS and then re-fetch the
-current pull request through the GitHub API. All other actions use the event
-payload directly. API and configuration failures raise RuntimeError and are
-reported by the calling tool as blocking errors (fail closed).
+after opening a pull request or right after a label is removed. The event
+payload is a snapshot from the moment the event fired; validating it
+immediately can fail although the metadata is set within seconds. This module
+implements the settling window: on `opened` and `unlabeled` pull request
+events, wait ITEM_SETTLE_DELAY_SECONDS and then re-fetch the current pull
+request through the GitHub API. All other actions (`labeled`, `synchronize`,
+`reopened`) use the event payload directly without sleeping. API and
+configuration failures raise RuntimeError and are reported by the calling tool
+as blocking errors (fail closed).
 
 Usage (GitHub Actions, pull_request events):
     ITEM_SETTLE_DELAY_SECONDS=30 GITHUB_TOKEN=... python3 .github/workflows/tools/check_item_metadata.py
 
 Environment:
     ITEM_SETTLE_DELAY_SECONDS  Optional delay in seconds before re-fetching the
-                               current pull request on `opened` events (default 0).
+                               current pull request on `opened` and `unlabeled`
+                               events (default 0).
     GITHUB_TOKEN               Token with 'pull-requests: read'; needed only when
                                a re-fetch happens.
     GITHUB_REPOSITORY          Repository in "owner/name" form; needed only when
@@ -31,6 +34,7 @@ import urllib.request
 from typing import Any
 
 API_TIMEOUT_SECONDS = 30
+SETTLE_ACTIONS = frozenset({"opened", "unlabeled"})
 
 
 def load_event(event_path: str) -> dict[str, Any]:
@@ -113,12 +117,12 @@ def fetch_pull_request(number: int, token: str, repo: str) -> dict[str, Any]:
 
 
 def current_pull_request(event: dict[str, Any], token: str, repo: str, delay_raw: str | None) -> dict[str, Any]:
-    """Return the pull request to validate, settling `opened` events.
+    """Return the pull request to validate, settling `opened` and `unlabeled` events.
 
-    On `opened` events with a positive delay, sleeps and re-fetches the current
-    pull request so that labels and body set right after opening win over the
-    event snapshot. All other actions return the event payload directly without
-    sleeping or calling the API.
+    On `opened` and `unlabeled` events with a positive delay, sleeps and
+    re-fetches the current pull request so that labels and body set right
+    after the event win over the event snapshot. All other actions return the
+    event payload directly without sleeping or calling the API.
 
     Args:
         event (dict[str, Any]): GitHub event payload.
@@ -137,7 +141,7 @@ def current_pull_request(event: dict[str, Any], token: str, repo: str, delay_raw
     if not isinstance(pull_request, dict):
         raise RuntimeError("Event payload contains no pull request")
     delay = settle_delay_seconds(delay_raw)
-    if event.get("action") != "opened" or delay <= 0:
+    if event.get("action") not in SETTLE_ACTIONS or delay <= 0:
         return pull_request
     number = pull_request.get("number")
     if not isinstance(number, int):
@@ -145,7 +149,7 @@ def current_pull_request(event: dict[str, Any], token: str, repo: str, delay_raw
     if not token or not repo:
         raise RuntimeError(
             "GITHUB_TOKEN with 'pull-requests: read' and GITHUB_REPOSITORY are required "
-            "to re-fetch an opened pull request after the settling delay"
+            "to re-fetch a settled pull request after the settling delay"
         )
     time.sleep(delay)
     return fetch_pull_request(number, token, repo)

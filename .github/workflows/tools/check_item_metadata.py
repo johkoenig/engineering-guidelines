@@ -10,9 +10,10 @@ least one label other than `needs-triage`. Labels are arbitrary and
 repo-defined: every label counts except `needs-triage`, which itself marks an
 item as untriaged. Labels are never inferred from the native type.
 
-Pull request `opened` events are settled for ITEM_SETTLE_DELAY_SECONDS and
-re-fetched through the GitHub API before validation (see item_event.py); API
-and configuration failures fail closed.
+Pull request `opened` and `unlabeled` events are settled for
+ITEM_SETTLE_DELAY_SECONDS and re-fetched through the GitHub API before
+validation (see item_event.py); all other actions validate the event snapshot
+without sleeping. API and configuration failures fail closed.
 
 Usage (GitHub Actions, issue and pull_request events):
     python3 .github/workflows/tools/check_item_metadata.py

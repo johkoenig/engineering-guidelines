@@ -9,19 +9,20 @@ name: EG
 #   enforced V2 rule ID followed by a colon where a single rule is checked,
 #   for example "DEV-21: branch names are valid".
 # - Issue triage lives in the separate issue.yaml workflow (EG-DEV-31).
-# - Pull request metadata settles for 30 seconds after `opened` and re-fetches
-#   the current pull request; later label or body changes require
-#   `synchronize` or a manual rerun (EG-DEV-31, #160).
+# - Pull request metadata gates (EG-DEV-30, EG-DEV-31) live in the separate
+#   eg-metadata.yml workflow (EG Metadata); label events trigger only that
+#   workflow, never this one (#163).
 # - Optional mechanical merge gate (EG-DEV-50 pattern): add one aggregate job
 #   and pin exactly its name in the branch protection ruleset. It runs on every
 #   event (the release automation waits for it on push commits);
 #   pull-request-only jobs report "skipped" on pushes, which the verification
-#   tolerates. Uncomment and adapt the needs list to your jobs:
+#   tolerates. The pull request metadata gates have their own aggregate in
+#   eg-metadata.yml. Uncomment and adapt the needs list to your jobs:
 #
 #   all-checks:
 #     name: "DEV-50: all checks are green before merge"
 #     if: always()
-#     needs: [quality, repo-contract, pr-metadata]
+#     needs: [quality, repo-contract]
 #     runs-on: ubuntu-latest
 #     steps:
 #       - name: Verify all gates green
@@ -161,28 +162,3 @@ jobs:
         run: python3 .github/workflows/tools/check_exception_handling.py
       - name: Check layer structure (COD-10)
         run: python3 .github/workflows/tools/check_layer_structure.py
-
-  # Pull request metadata: at least one label other than needs-triage
-  # (EG-DEV-31); `opened` events settle for 30 seconds and re-fetch (#160).
-  pr-metadata:
-    name: "DEV-31: PR labels are set"
-    if: github.event_name == 'pull_request'
-    permissions:
-      contents: read
-      pull-requests: read
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Check pull request metadata
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ITEM_SETTLE_DELAY_SECONDS: "30"
-        run: python3 .github/workflows/tools/check_item_metadata.py
-      - name: Check pull request issue reference (DEV-30)
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ITEM_SETTLE_DELAY_SECONDS: "30"
-        run: python3 .github/workflows/tools/check_pr_issue_ref.py

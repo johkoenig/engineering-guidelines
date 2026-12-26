@@ -78,11 +78,11 @@ class RepositoryContractTests(unittest.TestCase):
 
         pin_pattern = re.compile(r"uses:\s*(\S+@[0-9a-f]{40})")
         root_pins = set()
-        for name in ("eg.yml", "issue.yaml", "release-tag.yml"):
+        for name in ("eg.yml", "eg-metadata.yml", "issue.yaml", "release-tag.yml"):
             path = REPOSITORY_ROOT / ".github" / "workflows" / name
             if path.exists():
                 root_pins.update(pin_pattern.findall(path.read_text(encoding="utf-8")))
-        for name in ("eg.yml", "issue.yaml"):
+        for name in ("eg.yml", "eg-metadata.yml", "issue.yaml"):
             template_path = REPOSITORY_ROOT / "template" / ".github" / "workflows" / name
             template_pins = set(pin_pattern.findall(template_path.read_text(encoding="utf-8")))
             for pin in template_pins:
@@ -135,11 +135,7 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("issue-triage-", issue_workflow)
         self.assertIn("name: Issue Triage", issue_workflow)
         self.assertIn("cancel-in-progress: true", issue_workflow)
-        root_ci = (REPOSITORY_ROOT / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
-        self.assertIn("run: python3 .github/workflows/tools/check_item_metadata.py", root_ci)
-        self.assertIn("types: [opened, synchronize, reopened]", root_ci)
-        self.assertIn("ITEM_SETTLE_DELAY_SECONDS", root_ci)
-        # Template mirrors the same two-workflow architecture.
+        # Template mirrors the same workflow architecture.
         template_issue = (
             REPOSITORY_ROOT / "template" / ".github" / "workflows" / "issue.yaml"
         ).read_text(encoding="utf-8")
@@ -148,12 +144,61 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("TRIAGE_DELAY_SECONDS", template_issue)
         self.assertIn("name: Issue Triage", template_issue)
         self.assertIn("cancel-in-progress: true", template_issue)
-        template_ci = (
-            REPOSITORY_ROOT / "template" / ".github" / "workflows" / "eg.yml"
-        ).read_text(encoding="utf-8")
-        self.assertIn("run: python3 .github/workflows/tools/check_item_metadata.py", template_ci)
-        self.assertIn("types: [opened, synchronize, reopened]", template_ci)
-        self.assertIn("ITEM_SETTLE_DELAY_SECONDS", template_ci)
+
+    def test_pr_metadata_runs_in_dedicated_workflow(self) -> None:
+        """Root and template gate PR metadata in eg-metadata.yml, not in eg.yml (EG-DEV-30, EG-DEV-31, #163)."""
+        import yaml
+
+        for prefix in (REPOSITORY_ROOT, REPOSITORY_ROOT / "template"):
+            with self.subTest(prefix=prefix):
+                metadata = (prefix / ".github" / "workflows" / "eg-metadata.yml").read_text(encoding="utf-8")
+                self.assertIn("name: EG Metadata", metadata)
+                self.assertIn("types: [opened, synchronize, reopened, labeled, unlabeled]", metadata)
+                self.assertIn("run: python3 .github/workflows/tools/check_item_metadata.py", metadata)
+                self.assertIn("run: python3 .github/workflows/tools/check_pr_issue_ref.py", metadata)
+                self.assertIn("ITEM_SETTLE_DELAY_SECONDS", metadata)
+                self.assertIn('name: "DEV-31: PR labels are set"', metadata)
+                self.assertIn('name: "DEV-30: pull requests reference issues"', metadata)
+                self.assertIn('name: "DEV-50: metadata checks are green before merge"', metadata)
+                self.assertIn("if: always()", metadata)
+                self.assertIn("needs: [pr-metadata, pr-issue-ref]", metadata)
+                # Least-privilege permissions on both metadata jobs (AC-6).
+                document = yaml.safe_load(metadata)
+                jobs = document["jobs"]
+                for job_id in ("pr-metadata", "pr-issue-ref"):
+                    self.assertEqual({"contents": "read", "pull-requests": "read"}, jobs[job_id].get("permissions"))
+                # Isolated per-pull-request concurrency without cancellation (AC-8).
+                self.assertIn("group: eg-metadata-${{ github.event.pull_request.number }}", metadata)
+                self.assertIn("cancel-in-progress: false", metadata)
+                # Metadata jobs and scripts are removed from eg.yml (AC-6).
+                full_ci = (prefix / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
+                self.assertNotIn("check_item_metadata.py", full_ci)
+                self.assertNotIn("check_pr_issue_ref.py", full_ci)
+                self.assertNotIn("pr-metadata", full_ci)
+                self.assertNotIn("pr-issue-ref", full_ci)
+                self.assertNotIn("ITEM_SETTLE_DELAY_SECONDS", full_ci)
+                self.assertIn("types: [opened, synchronize, reopened]", full_ci)
+
+    def test_labeled_and_unlabeled_trigger_only_the_metadata_workflow(self) -> None:
+        """Pull request label events start only EG Metadata, never the full EG pipeline (AC-8)."""
+        import yaml
+
+        for prefix in (REPOSITORY_ROOT, REPOSITORY_ROOT / "template"):
+            workflows = prefix / ".github" / "workflows"
+            for path in sorted(workflows.glob("*.yml")) + sorted(workflows.glob("*.yaml")):
+                with self.subTest(prefix=prefix, workflow=path.name):
+                    document = yaml.safe_load(path.read_text(encoding="utf-8"))
+                    triggers = document.get("on", document.get(True))
+                    pull_request = triggers.get("pull_request") if isinstance(triggers, dict) else None
+                    types = pull_request.get("types") if isinstance(pull_request, dict) else None
+                    if path.name == "eg-metadata.yml":
+                        if not isinstance(types, list):
+                            self.fail("eg-metadata.yml must declare pull request trigger types")
+                        self.assertIn("labeled", types)
+                        self.assertIn("unlabeled", types)
+                    elif isinstance(types, list):
+                        self.assertNotIn("labeled", types, f"{path.name} must not trigger on pull request label events")
+                        self.assertNotIn("unlabeled", types, f"{path.name} must not trigger on pull request label events")
 
     def test_ci_runs_branch_and_tool_checks(self) -> None:
         """Root and template CI execute the branch check; root CI runs tool tests."""

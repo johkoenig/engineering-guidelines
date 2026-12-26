@@ -9,6 +9,22 @@
 Closes #<issue-number> (replace with the issue or issues this pull request
 resolves, EG-DEV-30)
 
+<!-- Issue reference (EG-DEV-30): issue traceability is the default. Without an
+     issue reference, the pull request passes only with explicit metadata, never
+     with body keywords: the actor dependabot[bot] or one of the labels
+     `small-fix`, `release`, or `documentation` (case-insensitive). Set exactly
+     one exempt label that matches the change:
+     - `small-fix`: small, self-contained corrections such as typos, link
+       repairs, and similarly limited fixes; not features, refactorings,
+       dependency changes, or release mechanics.
+     - `release`: exclusively version bumps or release metadata such as
+       changelog entries and generated release notes; application code, tests,
+       and workflow logic require an issue.
+     - `documentation`: documentation-only changes.
+     The human reviewer checks that `small-fix` and `release` stay within this
+     scope and corrects misuse by adding an issue reference or removing the
+     label. A note or reason in the body does not exempt the pull request. -->
+
 <!-- Write for human readers: state the problem this PR solves, what changed at
      a high level, and how to verify the change. A reviewer who has not read
      the diff yet must be able to tell all three from this section alone.

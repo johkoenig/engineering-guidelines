@@ -9,8 +9,9 @@
 
 ## Non-negotiables
 
-- EG is the gate: `.github/workflows/eg.yml` runs the quality gates (lint, format, SPDX headers, tool tests, coverage, metadata checks) on every pull request
-  and every push to `main`; never merge before it is green.
+- EG is the gate: `.github/workflows/eg.yml` runs the quality gates (lint, format, SPDX headers, tool tests, coverage) on every pull request and every push to
+  `main`; `.github/workflows/eg-metadata.yml` (`EG Metadata`) runs the pull request metadata checks (EG-DEV-30, EG-DEV-31) on every pull request including label
+  events; never merge before both are green.
 - `main` is protected (this repository is public): changes only via pull request referencing an issue, with at least one human review; auto-merge and
   delete-on-merge enabled.
 - Never commit secrets, tokens, or personal data; use synthetic data in issues and docs.

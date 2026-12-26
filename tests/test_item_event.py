@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Tests for the pull request settling helper (EG-DEV-31, #160)."""
+"""Tests for the pull request settling helper (EG-DEV-31, #160, #163)."""
 
 import json
 import time
@@ -104,7 +104,7 @@ class FetchTests(unittest.TestCase):
 
 
 class CurrentPullRequestTests(unittest.TestCase):
-    """Settling re-fetches only opened events with a positive delay."""
+    """Settling re-fetches only opened and unlabeled events with a positive delay."""
 
     def test_opened_event_sleeps_and_refetches(self) -> None:
         """An opened event with delay sleeps and returns the fresh payload."""
@@ -120,9 +120,23 @@ class CurrentPullRequestTests(unittest.TestCase):
         fetch.assert_called_once_with(42, "fake", "owner/repo")
         self.assertEqual("Closes #7", result["body"])
 
+    def test_unlabeled_event_sleeps_and_refetches(self) -> None:
+        """An unlabeled event with delay sleeps and returns the fresh payload."""
+        event = make_event("unlabeled", body="snapshot")
+        fresh = {"number": 42, "body": "Closes #7"}
+        sleeps: list[float] = []
+        with (
+            patch.object(time, "sleep", side_effect=lambda seconds: sleeps.append(seconds)),
+            patch.object(item_event, "fetch_pull_request", return_value=fresh) as fetch,
+        ):
+            result = item_event.current_pull_request(event, "fake", "owner/repo", "30")
+        self.assertEqual([30.0], sleeps)
+        fetch.assert_called_once_with(42, "fake", "owner/repo")
+        self.assertEqual("Closes #7", result["body"])
+
     def test_other_actions_use_snapshot_without_sleep(self) -> None:
         """Other actions return the snapshot without sleeping or fetching."""
-        for action in ("synchronize", "reopened", "labeled", "unlabeled"):
+        for action in ("synchronize", "reopened", "labeled"):
             with self.subTest(action=action):
                 event = make_event(action)
                 with (
@@ -146,23 +160,39 @@ class CurrentPullRequestTests(unittest.TestCase):
         fetch.assert_not_called()
         self.assertIs(event["pull_request"], result)
 
-    def test_opened_with_delay_requires_token_and_repo(self) -> None:
+    def test_unlabeled_without_delay_uses_snapshot(self) -> None:
+        """A zero delay disables settling even on unlabeled events."""
+        event = make_event("unlabeled")
+        with (
+            patch.object(time, "sleep") as sleep,
+            patch.object(item_event, "fetch_pull_request") as fetch,
+        ):
+            result = item_event.current_pull_request(event, "fake", "owner/repo", "0")
+        sleep.assert_not_called()
+        fetch.assert_not_called()
+        self.assertIs(event["pull_request"], result)
+
+    def test_settled_actions_require_token_and_repo(self) -> None:
         """Settling without token or repository raises RuntimeError."""
-        event = make_event("opened")
-        with self.assertRaises(RuntimeError):
-            item_event.current_pull_request(event, "", "owner/repo", "30")
-        with self.assertRaises(RuntimeError):
-            item_event.current_pull_request(event, "fake", "", "30")
+        for action in ("opened", "unlabeled"):
+            with self.subTest(action=action):
+                event = make_event(action)
+                with self.assertRaises(RuntimeError):
+                    item_event.current_pull_request(event, "", "owner/repo", "30")
+                with self.assertRaises(RuntimeError):
+                    item_event.current_pull_request(event, "fake", "", "30")
 
     def test_api_failure_propagates(self) -> None:
         """A failing re-fetch raises RuntimeError so callers fail closed."""
-        event = make_event("opened")
-        with (
-            patch.object(time, "sleep"),
-            patch.object(item_event, "fetch_pull_request", side_effect=RuntimeError("boom")),
-        ):
-            with self.assertRaises(RuntimeError):
-                item_event.current_pull_request(event, "fake", "owner/repo", "30")
+        for action in ("opened", "unlabeled"):
+            with self.subTest(action=action):
+                event = make_event(action)
+                with (
+                    patch.object(time, "sleep"),
+                    patch.object(item_event, "fetch_pull_request", side_effect=RuntimeError("boom")),
+                ):
+                    with self.assertRaises(RuntimeError):
+                        item_event.current_pull_request(event, "fake", "owner/repo", "30")
 
     def test_event_without_pull_request_raises(self) -> None:
         """An event without a pull request raises RuntimeError."""
