@@ -14,7 +14,7 @@ Thanks for your interest in improving these guidelines.
 - **One branch solves one problem. One commit makes one step.**
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/) with a mandatory scope, for example `docs(git): clarify branch naming`. Subjects
   are in English and imperative mood; the binding limits are pinned in `commitlint.config.mjs`.
-- Every pull request requires green CI and at least one human review before merge.
+- Every pull request requires green CI and at least one review before merge.
 - **Rule conflicts** follow the [rule-conflict policy](#rule-conflicts).
 
 ## Rule conflicts

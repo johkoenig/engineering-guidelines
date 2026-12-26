@@ -36,7 +36,7 @@ No other top-level fields are allowed (`additionalProperties: false`).
 | `status` | yes | `temporary`, `standing`, or `open` (see semantics below) |
 | `paths` | no | Glob patterns limiting the deviation; without this field it applies repository-wide |
 | `reason` | yes | Rationale for the deviation |
-| `owner` | yes | Owner who approves the deviation; only the owner approves, AI agents may propose but not approve |
+| `owner` | yes | Owner who approves the deviation; only the owner approves |
 | `approved_at` | yes | Approval date as quoted ISO 8601 calendar date (`YYYY-MM-DD`) |
 | `review_by` | yes | Next review or expiry date as quoted ISO 8601 calendar date (`YYYY-MM-DD`) |
 | `issue` | no | Tracking reference for the deviation |

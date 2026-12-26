@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
+- Review wording is role-neutral (`The reviewer checks` everywhere), AI autonomy mandates are removed, EG-DEV-40 is retitled to
+  `Commits disclose the responsible operator` and limited to commits ([#169](https://github.com/johkoenig/engineering-guidelines/issues/169))
 - EG-DOC-30: fence style stated explicitly — backtick fences with a language on the opening fence, a bare closing fence, one fence per example, literal fenced
   content; the CommonMark contract test now covers all Markdown documents ([#173](https://github.com/johkoenig/engineering-guidelines/issues/173))
 - EG-DEV-30: rule retitled to `Pull requests reference issues unless explicitly exempt` with binding `MUST`; actor and label exemptions unchanged

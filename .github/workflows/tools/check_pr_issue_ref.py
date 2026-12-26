@@ -12,7 +12,7 @@ metadata, never from body keywords:
   dependencies, not issues.
 - Pull requests carrying one of the exempt labels `small-fix`, `release`, or
   `documentation` (case-insensitive) are exempt. The labels are declarations
-  for the gate; the human reviewer checks that `small-fix` and `release` are
+  for the gate; the reviewer checks that `small-fix` and `release` are
   used within their documented scope (EG-DEV-30) and corrects misuse by adding
   an issue reference or removing the label.
 

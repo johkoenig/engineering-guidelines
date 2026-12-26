@@ -62,7 +62,7 @@ def process_items(items: list[str]) -> None:  # too narrow
 
 ## Enforcement
 
-- **Review**: Human review checks whether broader types could be accepted
+- **Review**: The reviewer checks whether broader types could be accepted
 - No automated pipeline check (context-dependent)
 
 ## References

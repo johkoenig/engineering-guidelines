@@ -27,7 +27,7 @@ Repository labels are settings, not versioned files. Create them before enforcem
 - `release` — pull requests that exclusively bump versions or change release metadata such as changelog entries and generated release notes
 - `documentation` — documentation-only changes (usually already present)
 
-The labels are declarations for the gate; the human reviewer checks their scope and corrects misuse by adding an issue reference or removing the label.
+The labels are declarations for the gate; the reviewer checks their scope and corrects misuse by adding an issue reference or removing the label.
 
 ## Root cutover (this repository)
 

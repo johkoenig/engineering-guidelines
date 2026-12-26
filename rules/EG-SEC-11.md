@@ -43,7 +43,7 @@ user = {"name": "John Doe", "email": "john.doe@company.com"}
 
 ## Enforcement
 
-- **Review**: Human review checks for real data
+- **Review**: The reviewer checks for real data
 - No automated pipeline check (semantic, context-dependent)
 
 ## References

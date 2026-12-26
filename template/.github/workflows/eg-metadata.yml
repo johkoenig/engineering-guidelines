@@ -28,7 +28,7 @@ name: EG Metadata
 #   references an issue. Exemptions come only from explicit metadata, never
 #   from body keywords: the actor dependabot[bot] or the labels `small-fix`,
 #   `release`, or `documentation` (case-insensitive). Create these labels in
-#   the repository before enabling the gate; the human reviewer checks that
+#   the repository before enabling the gate; the reviewer checks that
 #   `small-fix` and `release` stay within their documented scope (EG-DEV-30).
 # - Both metadata jobs keep least-privilege permissions (contents: read,
 #   pull-requests: read); the re-fetch on settled events needs the token.
