@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
+- Removed project-specific human-review and human-only merge mandates from template and consumer documentation; review, approval, merging, and agent autonomy
+  are decisions of each repository's owner or PO ([#169](https://github.com/johkoenig/engineering-guidelines/issues/169))
 - Pull request metadata: removed the `labeled`/`unlabeled` triggers (duplicate EG runs) and added a 30-second settling window with API re-fetch on `opened` for
   `pr-metadata` and `pr-issue-ref` ([#160](https://github.com/johkoenig/engineering-guidelines/issues/160))
 - Label criteria softened for issues and pull requests: every label except `needs-triage` counts
