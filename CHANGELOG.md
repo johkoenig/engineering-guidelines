@@ -39,6 +39,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 - Merged example fences in twelve rule files: an outer four-backtick fence swallowed the good/bad headings and following rule sections; each example now renders
   as its own fenced block, guarded by a CommonMark contract test ([#173](https://github.com/johkoenig/engineering-guidelines/issues/173))
+- EG-DOC-31: the bad table example keeps its aligned form again — `compact_tables.py` no longer rewrites tables inside fenced code blocks, which are literal
+  examples ([#173](https://github.com/johkoenig/engineering-guidelines/issues/173))
 - EG-COD-60: the good Python example now carries the enforced docstring type hints, Java/Javadoc examples were added, and a contract test guards the example
   against the pydoclint gate ([#171](https://github.com/johkoenig/engineering-guidelines/issues/171))
 - Issue templates declared `description` instead of the GitHub-required `about` frontmatter key and failed to load; all six template copies now use `about`, and

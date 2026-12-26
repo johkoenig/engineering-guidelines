@@ -20,6 +20,7 @@ Classic Markdown cannot handle tables properly, so dedicated formats and linters
 
 - Table separator rows contain **no spaces**
 - Table rows are **not aligned** — each row is only as long as necessary, so adding a row with long content does not require reflowing the other rows
+- **Fenced examples are literals** — tables inside fenced code blocks are exempt from compaction and keep their authored form (see the bad example below)
 - The desired behavior is produced by the pinned tooling, which runs in CI
 
 ## Examples
@@ -36,9 +37,9 @@ Classic Markdown cannot handle tables properly, so dedicated formats and linters
 ### ❌ Bad
 
 ```markdown
-| Name | Value |
-|---|---|
-| foo | bar |
+| Name        | Value             |
+|-------------|-------------------|
+| foo         | bar               |
 | longer-name | even-longer-value |
 ```
 
