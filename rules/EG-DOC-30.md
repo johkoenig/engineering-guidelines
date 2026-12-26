@@ -21,7 +21,7 @@ This keeps changes atomic because formatting is always enforced. Uniform formatt
 Markdown documents in the repository are formatted and uniform:
 
 - Ordered lists are numbered **sequentially** (1, 2, 3, …), not with every item numbered 1
-- It does not matter whether a deterministic formatter or the AI formats them — what matters is that formatted documents land in the repo
+- It does not matter whether a deterministic formatter or a contributor formats them — what matters is that formatted documents land in the repo
 - The style is defined precisely enough that rendering a document repeatably produces the same document
 - Code examples use **fenced code blocks** with backticks — never indented code blocks and never tilde fences
 - The **opening fence carries a language identifier** (for example `python`, `java`, or `text`); the **closing fence is bare**

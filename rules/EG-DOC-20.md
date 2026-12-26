@@ -3,7 +3,7 @@ id: EG-DOC-20
 title: Each audience has its authoritative document
 enforcement: review
 binding: MUST
-last-change: 2.0.0
+last-change: 2.0.1-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -22,16 +22,16 @@ Each audience has its authoritative document:
 
 | Audience | Document | Location |
 |---|---|---|
-| AI agents | `AGENTS.md` | Repository root |
+| All contributors | `AGENTS.md` | Repository root |
 | Developers | `CONTRIBUTING.md` | Repository root |
-| AI agents & developers | ADRs | `docs/adr/` |
+| All contributors & developers | ADRs | `docs/adr/` |
 | Users | `README.md` | Repository root |
 
 - A developer should know the developer and user documents
-- An AI agent must know the AI, developer, and user documents
+- Every contributor must know the documents for their audience
 - The documents **reference each other** in a reference chain instead of replicating content
-- `AGENTS.md` contains above all how far the AI may act autonomously (pushing, PR creation) and instructions that steer automation
-- How to work is identical for humans and machines and therefore lives in `CONTRIBUTING.md` or the ADRs, not duplicated in `AGENTS.md`
+- `AGENTS.md` contains the repository-specific working rules for all contributors
+- How to work is identical for all contributors and therefore lives in `CONTRIBUTING.md` or the ADRs, not duplicated in `AGENTS.md`
 
 ## Enforcement
 

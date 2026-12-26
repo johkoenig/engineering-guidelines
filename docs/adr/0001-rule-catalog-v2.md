@@ -44,7 +44,7 @@ the rule files remain the single source of truth.
 
 ### Consequences
 
-- Good, because every rule is now machine-checkable or consciously human-reviewed, and the catalog is small enough to be read and followed.
+- Good, because every rule is now machine-checkable or consciously reviewed, and the catalog is small enough to be read and followed.
 - Good, because rule details live in pinned configs (for example `.markdownlint.yaml`, `commitlint.config.mjs`) instead of being duplicated in prose.
 - Bad, because the redesign is a breaking change: previous deep links and rule IDs are gone; consumers pin a catalog version.
 - Bad, because a pipeline rule without an implemented CI gate is a claim until the gate exists; the remaining gates are tracked in issue
@@ -61,7 +61,7 @@ the rule files remain the single source of truth.
 5. Put rule details into the pinned config of the subject (for example `.markdownlint.yaml`) instead of duplicating them in prose; the project owner decides the
    rule set where no config exists.
 6. Regenerate the index with `python3 .github/workflows/tools/generate_rule_index.py`; CI verifies its freshness.
-7. Add a changelog entry with the issue link when the change is user-visible, and merge only with green CI and a human review.
+7. Add a changelog entry with the issue link when the change is user-visible, and merge only with green CI and a review.
 
 ## More Information
 

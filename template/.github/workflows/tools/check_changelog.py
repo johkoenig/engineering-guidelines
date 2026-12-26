@@ -8,8 +8,8 @@ with the six categories (Added, Changed, Deprecated, Removed, Fixed, Security)
 and release sections newest first under version-tag headings. Additionally,
 entries in the Unreleased section and in releases newer than BASELINE_VERSION
 must be short (at most two lines) and reference their ticket; older history is
-grandfathered (baseline pattern, like the commitlint and AI-attribution
-baselines).
+grandfathered (baseline pattern, like the commitlint
+baseline).
 
 Usage:
     python3 .github/workflows/tools/check_changelog.py

@@ -45,7 +45,7 @@ def test_calculate_total():
 
 ## Enforcement
 
-- **Review**: Human review checks that tests assert concrete expectations
+- **Review**: The reviewer checks that tests assert concrete expectations
 - No automated pipeline check (semantic, context-dependent)
 
 ## References

@@ -14,7 +14,7 @@ last-change: 2.0.1-dev.0
 
 ## Purpose
 
-No real data enters the project; privacy by design, including AI-generated content.
+No real data enters the project; privacy by design, including tool-generated content.
 
 ## Rule
 
@@ -22,8 +22,8 @@ Only **synthetic data** is used:
 
 - No real **personal data**, real names, real email addresses, or real file names
 - Applies at **any level**: code, tests, logs, configuration, documentation, commit messages, or issue and pull request texts
-- This applies in particular to **AI-generated content**
-- **Exempt**: Authorship information and AI-attribution trailers (EG-SEC-12, EG-DEV-40)
+- This applies in particular to **tool-generated content**
+- **Exempt**: Authorship information and attribution trailers (EG-SEC-12, EG-DEV-40)
 
 ## Examples
 
@@ -43,7 +43,7 @@ user = {"name": "John Doe", "email": "john.doe@company.com"}
 
 ## Enforcement
 
-- **Review**: Human review checks for real data
+- **Review**: The reviewer checks for real data
 - No automated pipeline check (semantic, context-dependent)
 
 ## References

@@ -6,7 +6,7 @@ Authorship information (names and email addresses of contributors) appears only
 in SPDX headers, in AUTHORS.md, in commit metadata and trailers (which are not
 project files), and in the Deciders attribution line of architecture decision
 records under docs/adr/. This gate scans every git-tracked text file for the
-identities of human contributors, derived from the git author history, and
+identities of contributors, derived from the git author history, and
 reports any occurrence outside those allowed places.
 
 Usage:
@@ -33,7 +33,7 @@ def identity_patterns(identities: list[tuple[str, str]]) -> list[tuple[str, re.P
     """Compile search patterns for contributor names and email addresses.
 
     Args:
-        identities (list[tuple[str, str]]): Distinct (name, email) pairs of human contributors.
+        identities (list[tuple[str, str]]): Distinct (name, email) pairs of contributors.
 
     Returns:
         list[tuple[str, re.Pattern[str]]]: (identity, pattern) pairs to search for.
@@ -101,7 +101,7 @@ def main() -> int:
         print(f"ERROR: git failed: {git_error} (EG-SEC-12)")
         return 2
     if not identities:
-        print("No human contributor identities found; nothing to scan (EG-SEC-12).")
+        print("No contributor identities found; nothing to scan (EG-SEC-12).")
         return 0
     patterns = identity_patterns(identities)
     result = subprocess.run(["git", "ls-files"], capture_output=True, text=True, cwd=REPO_ROOT)

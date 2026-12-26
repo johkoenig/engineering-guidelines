@@ -27,7 +27,7 @@ only from explicit metadata, never from body keywords:
   exempt a pull request.
 - A note or reason in the pull request body is not an exemption mechanism; body keywords never exempt.
 
-The exemption labels are declarations for the gate; the human reviewer checks that they are used within their documented scope:
+The exemption labels are declarations for the gate; the reviewer checks that they are used within their documented scope:
 
 - `small-fix` is restricted to small, self-contained corrections such as typos, link repairs, and similarly limited fixes. It must not cover features,
   refactorings, dependency changes, or release mechanics.

@@ -50,7 +50,7 @@ def format_date(date):
 
 ## Enforcement
 
-- **Review**: Human review checks whether existing code could be reused
+- **Review**: The reviewer checks whether existing code could be reused
 - No automated pipeline check (context-dependent)
 
 ## References

@@ -50,7 +50,7 @@ uid = get_uid(un)    # inconsistent with user_id elsewhere
 
 ## Enforcement
 
-- **Review**: Human review checks naming quality and consistency
+- **Review**: The reviewer checks naming quality and consistency
 - No automated pipeline check (subjective)
 
 ## References

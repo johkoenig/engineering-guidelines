@@ -25,7 +25,7 @@ consumer-local configuration that CI can validate.
 - Validation must be machine-checkable in CI against a JSON Schema
 - YAML matches existing repository conventions and is already machine-readable; JSON or XML were rejected
 - Central deviations in the public guideline repository were rejected because deviations are consumer-specific
-- Only the owner approves deviations; AI agents may propose but not approve them
+- Only the owner approves deviations
 - Safety and platform boundaries must remain non-deviable
 - The v1 compatibility file is removed; `.eg.yaml` is the sole version source
 
@@ -55,8 +55,8 @@ are quoted ISO 8601 calendar dates.
 
 Semantics: `temporary` deviations expire at `review_by`; `standing` deviations remain active but require periodic review; `open` deviations are not accepted and
 keep CI or review blocked. Valid deviations apply only to the matching rule and path scope. Unknown rule IDs, invalid configuration, and expired deviations fail
-validation. Only the owner approves deviations; AI agents may propose but not approve them. Safety and platform boundaries remain non-deviable. Missing
-implementations such as CI gates, compact tables, or SPDX headers are not deviations and remain implementation tasks.
+validation. Only the owner approves deviations. Safety and platform boundaries remain non-deviable. Missing implementations such as CI gates, compact tables, or
+SPDX headers are not deviations and remain implementation tasks.
 
 `.eg.yaml` is the sole authoritative version source. `guidelines_version` is normalized without a leading `v` and is used directly by rule metadata and release
 tooling. The v1 compatibility file is removed during the v2 migration; no generated copy is required.

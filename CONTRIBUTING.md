@@ -14,7 +14,7 @@ Thanks for your interest in improving these guidelines.
 - **One branch solves one problem. One commit makes one step.**
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org/) with a mandatory scope, for example `docs(git): clarify branch naming`. Subjects
   are in English and imperative mood; the binding limits are pinned in `commitlint.config.mjs`.
-- Every pull request requires green CI and at least one human review before merge.
+- Every pull request requires green CI and at least one review before merge.
 - **Rule conflicts** follow the [rule-conflict policy](#rule-conflicts).
 
 ## Rule conflicts
@@ -24,11 +24,9 @@ affected enforcement artifacts. While the conflict is escalated, apply higher-pr
 resolve it. The resolving issue or pull request identifies the decision and the authoritative rule; update all affected documents, examples, templates, and
 checks in the same change.
 
-## AI-assisted contributions
+## Commit attribution
 
-AI-assisted coding is welcome, but the guidelines apply without exception. In particular:
-
-- Commit authorship with AI assistance follows EG-DEV-40.
+- Commit attribution follows EG-DEV-40.
 - No placeholder content (stubs, `TODO-fill-me`).
 
 ## What to contribute

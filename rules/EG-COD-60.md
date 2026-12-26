@@ -26,7 +26,7 @@ Every package, class, method, and field carries a documentation block, and the b
 - Documentation describes **what** the code does (behavior, signatures, constraints)
 - Uses the **idiomatic form** of the language (Javadoc, docstrings, etc.)
 - Information is useful to a developer, not filler
-- **No author or AI attribution** in documentation blocks (see EG-SEC-12, EG-LAW-11)
+- **No author attribution** in documentation blocks (see EG-SEC-12, EG-LAW-11)
 - **No TODOs** allowed in code
 
 ## Examples

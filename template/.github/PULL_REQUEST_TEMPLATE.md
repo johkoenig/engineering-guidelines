@@ -21,16 +21,16 @@ resolves, EG-DEV-30)
        changelog entries and generated release notes; application code, tests,
        and workflow logic require an issue.
      - `documentation`: documentation-only changes.
-     The human reviewer checks that `small-fix` and `release` stay within this
+     The reviewer checks that `small-fix` and `release` stay within this
      scope and corrects misuse by adding an issue reference or removing the
      label. A note or reason in the body does not exempt the pull request. -->
 
-<!-- Write for human readers: state the problem this PR solves, what changed at
+<!-- Write for readers: state the problem this PR solves, what changed at
      a high level, and how to verify the change. A reviewer who has not read
      the diff yet must be able to tell all three from this section alone.
      Do NOT restate the diff file by file, paste raw tool output, or pad with
-     filler. Agent-only details (prompts, plans, tool logs) go into the
-     collapsed details block at the bottom. -->
+     filler. Further details (prompts, plans, tool logs) go into the collapsed
+     details block at the bottom. -->
 
 ## Verification evidence
 
@@ -51,7 +51,7 @@ resolves, EG-DEV-30)
 - [ ] No secrets, tokens, or personal data included (EG-SEC-10, EG-SEC-11)
 - [ ] Diagnostics use structured field selection and synthetic data (EG-SEC-11)
 - [ ] Commit messages follow Conventional Commits (EG-DEV-10) with AI attribution (EG-DEV-40)
-- [ ] PR description is written for human readers: problem, high-level change, and verification are clear without reading the diff
+- [ ] PR description is written for readers: problem, high-level change, and verification are clear without reading the diff
 - [ ] Agent-only details (prompts, plans, tool logs) are collapsed in a `details` block below, not in the visible text
 
 ---
@@ -60,6 +60,6 @@ resolves, EG-DEV-30)
 <summary>Agent-only details (collapsed — optional)</summary>
 
 <!-- Prompts, plans, tool logs, and other agent-only information goes here.
-     Human reviewers can skip this section. -->
+     Reviewers can skip this section. -->
 
 </details>
