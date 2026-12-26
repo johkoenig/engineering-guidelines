@@ -41,6 +41,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Deprecated
 
+- The `template/` directory is deprecated as of 2.1.0; the root workflows and tools are the reference implementation, and `template/` will be removed in 3.0.0
+  ([#183](https://github.com/johkoenig/engineering-guidelines/issues/183))
+
 ### Removed
 
 - EG-DEV-22 retired (ID never reused); its history-rewrite policy moved to EG-DEV-20 (`Protected branches require pull requests and reject history rewrites`),
