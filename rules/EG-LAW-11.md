@@ -3,7 +3,7 @@ id: EG-LAW-11
 title: Commentable files carry SPDX headers
 enforcement: pipeline
 binding: SHOULD
-last-change: 2.0.1-dev.0
+last-change: 2.1.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

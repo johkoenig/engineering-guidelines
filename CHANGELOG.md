@@ -13,6 +13,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [2.1.0] - 2026-12-26
+
+### Added
+
 - Dedicated `EG PR Metadata` workflow (`eg-pr-metadata.yml`) gates pull request metadata with its own required aggregate check, so late label changes revalidate
   metadata without rerunning the full EG pipeline ([#163](https://github.com/johkoenig/engineering-guidelines/issues/163))
 - EG-LAW-11: `check_spdx_headers.py` now enforces an explicit format matrix with per-format comment-style and header-position validation; `.txt` is exempt as a
@@ -22,18 +36,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 - Standardized workflow names and filenames on the EG prefix: `EG PR Metadata` (`eg-pr-metadata.yml`), `EG Issue Metadata` (`eg-issue-metadata.yaml`),
   `EG Release Tag` (`eg-release-tag.yml`, root only) ([#191](https://github.com/johkoenig/engineering-guidelines/issues/191))
-- Review wording is role-neutral (`The reviewer checks` everywhere), AI autonomy mandates are removed, EG-DEV-40 is retitled to
+- Review wording is role-neutral in the review rules, EG-DEV-30, workflows, and documentation; AI autonomy mandates are removed; EG-DEV-40 is retitled to
   `Commits disclose the responsible operator` and limited to commits ([#169](https://github.com/johkoenig/engineering-guidelines/issues/169))
 - EG-DOC-30: fence style stated explicitly — backtick fences with a language on the opening fence, a bare closing fence, one fence per example, literal fenced
   content; the CommonMark contract test now covers all Markdown documents ([#173](https://github.com/johkoenig/engineering-guidelines/issues/173))
-- EG-DEV-30: rule retitled to `Pull requests reference issues unless explicitly exempt` with binding `MUST`; actor and label exemptions unchanged
-  ([#178](https://github.com/johkoenig/engineering-guidelines/issues/178))
+- EG-DEV-30: retitled with binding `MUST`; traceability is the default, exemptions only via `dependabot[bot]` or labels `small-fix`/`release`/`documentation`
+  ([#178](https://github.com/johkoenig/engineering-guidelines/issues/178), [#163](https://github.com/johkoenig/engineering-guidelines/issues/163))
 - EG-DEV-21: rule retitled to `Branches are prefixed, lowercase, and deleted on merge`; enforcement now separates the automated branch-name check from the
   owner-managed delete-on-merge repository setting ([#179](https://github.com/johkoenig/engineering-guidelines/issues/179))
-- EG-DEV-30: issue traceability is the default; body-keyword exemptions are removed — exemptions come only from the actor `dependabot[bot]` or the labels
-  `small-fix`, `release`, or `documentation` ([#163](https://github.com/johkoenig/engineering-guidelines/issues/163))
-- Pull request metadata: removed the `labeled`/`unlabeled` triggers (duplicate EG runs) and added a 30-second settling window with API re-fetch on `opened` for
-  `pr-metadata` and `pr-issue-ref` ([#160](https://github.com/johkoenig/engineering-guidelines/issues/160))
+- Pull request metadata: EG workflow triggers reduced to `opened`/`synchronize`/`reopened`; the `EG PR Metadata` workflow keeps `labeled`/`unlabeled` and
+  settles `opened`/`unlabeled` with a 30-second API re-fetch ([#160](https://github.com/johkoenig/engineering-guidelines/issues/160))
 - Label criteria softened for issues and pull requests: every label except `needs-triage` counts
   ([#160](https://github.com/johkoenig/engineering-guidelines/issues/160), [#161](https://github.com/johkoenig/engineering-guidelines/issues/161))
 - Renamed `check_issue_metadata.py` to `check_item_metadata.py` (an item is an issue or a pull request) and the issue workflow to `EG Issue Metadata` with
@@ -42,6 +54,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   untouched ([#166](https://github.com/johkoenig/engineering-guidelines/issues/166))
 - EG-LAW-20: `check_authors.py` resolves git identities through a fail-closed hierarchy — GitHub handle (offline from noreply email), then exact,
   case-insensitive, and umlaut-normalized name matching ([#195](https://github.com/johkoenig/engineering-guidelines/issues/195))
+- Root SemVer handling consolidated on the pinned `semver` library (3.2.2) in `rule_metadata.py` and `release_tag.py`; license and provenance added to
+  `THIRD-PARTY-LICENSES.md` ([#186](https://github.com/johkoenig/engineering-guidelines/issues/186))
+- Root release automation supports SHA-256 commit IDs in addition to SHA-1 ([#187](https://github.com/johkoenig/engineering-guidelines/issues/187))
 
 ### Deprecated
 
@@ -183,4 +198,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 [1.2.0]: https://github.com/johkoenig/engineering-guidelines/releases/tag/v1.2.0
 [1.3.0]: https://github.com/johkoenig/engineering-guidelines/releases/tag/v1.3.0
 [2.0.0]: https://github.com/johkoenig/engineering-guidelines/releases/tag/v2.0.0
-[unreleased]: https://github.com/johkoenig/engineering-guidelines/compare/v2.0.0...HEAD
+[2.1.0]: https://github.com/johkoenig/engineering-guidelines/releases/tag/v2.1.0
+[unreleased]: https://github.com/johkoenig/engineering-guidelines/compare/v2.1.0...HEAD

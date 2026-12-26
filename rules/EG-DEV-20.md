@@ -3,7 +3,7 @@ id: EG-DEV-20
 title: Protected branches require pull requests and reject history rewrites
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.1-dev.0
+last-change: 2.1.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

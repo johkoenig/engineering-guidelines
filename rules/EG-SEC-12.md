@@ -3,7 +3,7 @@ id: EG-SEC-12
 title: Authorship appears only in allowed places
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.1-dev.0
+last-change: 2.1.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
