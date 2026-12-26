@@ -17,7 +17,7 @@ on:
         required: true
         type: string
       commit:
-        description: Full 40-character lowercase recovery release commit SHA
+        description: Full 40- or 64-character lowercase recovery release commit SHA
         required: true
         type: string
       release_id:

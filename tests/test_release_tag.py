@@ -24,6 +24,10 @@ COMMIT = "1" * 40
 PREVIOUS_COMMIT = "3" * 40
 OTHER_COMMIT = "2" * 40
 ANNOTATED_TAG_SHA = "a" * 40
+COMMIT_256 = "1" * 64
+PREVIOUS_COMMIT_256 = "3" * 64
+OTHER_COMMIT_256 = "2" * 64
+ANNOTATED_TAG_SHA_256 = "a" * 64
 TAG = "v1.2.3"
 DETACHED_TAG = "untagged-8ca8586ebb1d5ad62998"
 REPOSITORY = "example/project"
@@ -284,6 +288,28 @@ class FakeGitHub:
         raise AssertionError(f"Unexpected API call: {method} {endpoint}")
 
 
+class CommitIdPatternTests(unittest.TestCase):
+    """Verify commit ID pattern accepts 40- and 64-character lowercase hex."""
+
+    def test_commit_pattern_accepts_40_and_64_character_ids(self) -> None:
+        """Both SHA-1 (40) and SHA-256 (64) lowercase hex IDs are accepted."""
+        for commit_id in (COMMIT, COMMIT_256, "a" * 40, "b" * 64, "0" * 40, "f" * 64):
+            with self.subTest(commit_id=commit_id):
+                self.assertIsNotNone(release_tag.COMMIT_PATTERN.fullmatch(commit_id))
+
+    def test_commit_pattern_rejects_invalid_lengths(self) -> None:
+        """Lengths other than 40 or 64 are rejected."""
+        for commit_id in ("1" * 39, "1" * 41, "1" * 63, "1" * 65, "", "1" * 20):
+            with self.subTest(commit_id=commit_id):
+                self.assertIsNone(release_tag.COMMIT_PATTERN.fullmatch(commit_id))
+
+    def test_commit_pattern_rejects_uppercase_and_non_hex(self) -> None:
+        """Uppercase letters and non-hexadecimal characters are rejected."""
+        for commit_id in ("A" * 40, "A" * 64, "1" * 39 + "G", "1" * 63 + "G", "g" * 40, "g" * 64):
+            with self.subTest(commit_id=commit_id):
+                self.assertIsNone(release_tag.COMMIT_PATTERN.fullmatch(commit_id))
+
+
 class SemanticVersionTests(unittest.TestCase):
     """Verify SemVer validation and precedence used by rollover guards."""
 
@@ -540,6 +566,20 @@ class TagAndReleaseTests(unittest.TestCase):
         ):
             with self.assertRaises(release_tag.ReleaseError):
                 release_tag.resolve_tag_commit(REPOSITORY, TAG)
+
+    def test_tag_resolution_supports_64_character_commit_ids(self) -> None:
+        """Tag resolution accepts 64-character SHA-256 commit IDs."""
+        with patch.object(release_tag, "api_json", return_value={"object": {"type": "commit", "sha": COMMIT_256}}):
+            self.assertEqual(COMMIT_256, release_tag.resolve_tag_commit(REPOSITORY, TAG))
+        with patch.object(
+            release_tag,
+            "api_json",
+            side_effect=[
+                {"object": {"type": "tag", "sha": ANNOTATED_TAG_SHA_256}},
+                {"object": {"type": "commit", "sha": COMMIT_256}},
+            ],
+        ):
+            self.assertEqual(COMMIT_256, release_tag.resolve_tag_commit(REPOSITORY, TAG))
 
     def test_tag_precedence_rejects_same_or_newer_versions(self) -> None:
         """Other SemVer tags must be strictly older; unrelated tags are ignored."""
@@ -854,6 +894,15 @@ class AutomaticReleaseTests(unittest.TestCase):
                 self.assertEqual(1, code)
                 self.assertEqual([], fake.calls)
 
+    def test_invalid_commit_lengths_fail_before_api(self) -> None:
+        """Commit IDs with lengths other than 40 or 64 fail before any request."""
+        for bad_commit in ("1" * 39, "1" * 41, "1" * 63, "1" * 65, "A" * 40, "A" * 64, "g" * 40):
+            with self.subTest(commit=bad_commit):
+                fake = FakeGitHub(None, None)
+                code, _ = self.run_main(fake, commit=bad_commit)
+                self.assertEqual(1, code)
+                self.assertEqual([], fake.calls)
+
     def test_invalid_release_id_and_automatic_repair_fail_before_api(self) -> None:
         """Release-ID recovery requires a positive ID and manual dispatch."""
         for kwargs in ({"release_id": 0}, {"automatic": True, "tag": None, "release_id": 7}):
@@ -958,6 +1007,11 @@ class CiWaitTests(unittest.TestCase):
             with self.subTest(repository=repository, commit=commit):
                 with self.assertRaises(release_tag.ReleaseError):
                     release_tag.wait_for_ci(repository, commit)
+
+    def test_wait_ci_accepts_64_character_commit(self) -> None:
+        """CI wait accepts 64-character SHA-256 commit IDs."""
+        with patch.object(release_tag, "api_json", return_value=check_run_response()):
+            release_tag.wait_for_ci(REPOSITORY, COMMIT_256)
 
     def test_wait_ci_main_uses_read_only_token(self) -> None:
         """The wait-ci CLI delegates with the repository and exact commit."""

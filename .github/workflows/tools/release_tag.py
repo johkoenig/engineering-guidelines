@@ -21,7 +21,7 @@ import yaml
 # Decoded GitHub API JSON body: objects, arrays, scalars, or None for an allowed 404.
 JsonBody = dict[str, Any] | list[Any] | str | int | float | bool | None
 
-COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}")
+COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 REPOSITORY_PATTERN = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 NUMERIC_IDENTIFIER = r"(?:0|[1-9][0-9]*)"
 PRERELEASE_IDENTIFIER = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
@@ -742,7 +742,7 @@ def run_automatic_release(
     if not REPOSITORY_PATTERN.fullmatch(repository):
         raise ReleaseError("Repository must use the owner/name form")
     if not COMMIT_PATTERN.fullmatch(commit):
-        raise ReleaseError("Commit must be a full 40-character lowercase SHA")
+        raise ReleaseError("Commit must be a full 40- or 64-character lowercase SHA")
     if automatic and not previous_commit:
         raise ReleaseError("Automatic finalization requires the previous main commit")
     if automatic and release_id is not None:
@@ -752,7 +752,7 @@ def run_automatic_release(
     if not automatic and not tag:
         raise ReleaseError("Recovery finalization requires an explicit tag")
     if previous_commit and not COMMIT_PATTERN.fullmatch(previous_commit):
-        raise ReleaseError("Previous commit must be a full 40-character lowercase SHA")
+        raise ReleaseError("Previous commit must be a full 40- or 64-character lowercase SHA")
 
     commit_response = api_json(f"repos/{repository}/commits/{commit}")
     if not isinstance(commit_response, dict) or commit_response.get("sha") != commit:
@@ -824,7 +824,7 @@ def wait_for_ci(repository: str, commit: str, timeout_seconds: int = CI_TIMEOUT_
     if not REPOSITORY_PATTERN.fullmatch(repository):
         raise ReleaseError("Repository must use the owner/name form")
     if not COMMIT_PATTERN.fullmatch(commit):
-        raise ReleaseError("Commit must be a full 40-character lowercase SHA")
+        raise ReleaseError("Commit must be a full 40- or 64-character lowercase SHA")
     deadline = time.monotonic() + timeout_seconds
     while True:
         response = api_json(f"repos/{repository}/commits/{commit}/check-runs?per_page=100")
