@@ -22,6 +22,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 - EG-DOC-30: fence style stated explicitly — backtick fences with a language on the opening fence, a bare closing fence, one fence per example, literal fenced
   content; the CommonMark contract test now covers all Markdown documents ([#173](https://github.com/johkoenig/engineering-guidelines/issues/173))
+- EG-DEV-30: rule retitled to `Pull requests reference issues unless explicitly exempt` with binding `MUST`; actor and label exemptions unchanged
+  ([#178](https://github.com/johkoenig/engineering-guidelines/issues/178))
+- EG-DEV-21: rule retitled to `Branches are prefixed, lowercase, and deleted on merge`; enforcement now separates the automated branch-name check from the
+  owner-managed delete-on-merge repository setting ([#179](https://github.com/johkoenig/engineering-guidelines/issues/179))
 - EG-DEV-30: issue traceability is the default; body-keyword exemptions are removed — exemptions come only from the actor `dependabot[bot]` or the labels
   `small-fix`, `release`, or `documentation` ([#163](https://github.com/johkoenig/engineering-guidelines/issues/163))
 - Pull request metadata: removed the `labeled`/`unlabeled` triggers (duplicate EG runs) and added a 30-second settling window with API re-fetch on `opened` for
@@ -36,6 +40,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Deprecated
 
 ### Removed
+
+- EG-DEV-22 retired (ID never reused); its history-rewrite policy moved to EG-DEV-20 (`Protected branches require pull requests and reject history rewrites`),
+  including removal of the stale branch-protection test claim ([#180](https://github.com/johkoenig/engineering-guidelines/issues/180))
 
 ### Fixed
 

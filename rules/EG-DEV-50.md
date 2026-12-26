@@ -35,6 +35,6 @@ Every pull request runs all pipeline rules; the gate secures main, and after the
 
 ## References
 
-- Related: EG-DEV-20 (main is protected and changes go through pull requests)
+- Related: EG-DEV-20 (Protected branches require pull requests and reject history rewrites)
 - Workflows: `.github/workflows/eg.yml`, `.github/workflows/eg-metadata.yml`
 - Rollout: `docs/eg-metadata-rollout.md` (required labels, required checks, cutover and consumer migration order)
