@@ -3,7 +3,7 @@ id: EG-COD-13
 title: Existing code is reused whenever possible
 enforcement: review
 binding: SHOULD
-last-change: 2.0.0
+last-change: 2.0.1-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -30,22 +30,24 @@ Only when none of these options fits, new code is written.
 
 ### ✅ Good
 
-````python
+```python
 # Reuse existing internal utility
 from myproject.utils import format_date
-```text
+```
+
 ```java
 // Reuse framework code
 import org.apache.commons.lang3.StringUtils;
-````
+```
 
 ### ❌ Bad
 
-````python
+```python
 # Reinventing the wheel
 def format_date(date):
     return date.strftime("%Y-%m-%d")  # why not use existing utility?
-```text
+```
+
 ## Enforcement
 
 - **Review**: Human review checks whether existing code could be reused
@@ -54,4 +56,3 @@ def format_date(date):
 ## References
 
 - Related: EG-COD-12 (Names are descriptive and consistent)
-````

@@ -31,3 +31,5 @@ Python packages the CI toolchain installs, pinned in [requirements-ci.txt](requi
 | [pyyaml](https://pypi.org/project/pyyaml/) | CI YAML parsing of .eg.yaml (ADR-0003) | MIT | PyPI package pyyaml 6.0.4 |
 | [types-jsonschema](https://pypi.org/project/types-jsonschema/) | Type stubs for jsonschema (EG-COD-20) | Apache-2.0 | PyPI package types-jsonschema 4.26.0.20261224 |
 | [types-PyYAML](https://pypi.org/project/types-PyYAML/) | Type stubs for pyyaml (EG-COD-20) | Apache-2.0 | PyPI package types-PyYAML 6.0.12.20261223 |
+| [markdown-it-py](https://pypi.org/project/markdown-it-py/) | CommonMark parser for the rule example fence contract test | MIT | PyPI package markdown-it-py 4.3.0 |
+| [mdurl](https://pypi.org/project/mdurl/) | URL utility dependency of markdown-it-py | MIT | PyPI package mdurl 0.1.2 |
