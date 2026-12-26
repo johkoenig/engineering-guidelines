@@ -177,7 +177,7 @@ def resolve_identity(
     Args:
         name (str): Git author display name.
         email (str): Git author email address.
-        entries (list[tuple[str, str | None]]): Parsed AUTHORS.md entries.
+        entries (Sequence[tuple[str, str | None]]): Parsed AUTHORS.md entries.
 
     Returns:
         tuple[str, tuple[str, str | None] | None, list[tuple[str, str | None]]]:
@@ -251,8 +251,8 @@ def check_identities(
     """Check all human git identities against parsed AUTHORS.md entries.
 
     Args:
-        authors (list[tuple[str, str]]): (name, email) pairs from git_authors.
-        entries (list[tuple[str, str | None]]): Parsed AUTHORS.md entries.
+        authors (Sequence[tuple[str, str]]): (name, email) pairs from git_authors.
+        entries (Sequence[tuple[str, str | None]]): Parsed AUTHORS.md entries.
 
     Returns:
         tuple[list[str], int]: (error messages, count of resolved human identities).
