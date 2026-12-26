@@ -5,16 +5,16 @@
 A rule's `last-change` frontmatter field carries the version in which the rule
 was last changed: the full current version from `.eg.yaml` during development
 (for example `2.1.0-dev.0`) and the plain release version after stamping (for
-example `2.1.0`). Markers are compared with semver precedence.
+example `2.1.0`). Markers are validated and compared with semver precedence
+through the pinned `semver` library (EG-COD-21).
 """
 
-import re
 import subprocess
 from pathlib import Path
 
+import semver
 import yaml
 
-MARKER_PATTERN = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$")
 CONFIG_FILE = ".eg.yaml"
 
 
@@ -31,8 +31,35 @@ def normalize_version(text: str) -> str:
     return stripped[1:] if stripped.startswith(("v", "V")) else stripped
 
 
+def _parse_marker_version(marker: str) -> semver.Version:
+    """Parse a version marker strictly with the semver library.
+
+    Markers carry no build metadata; invalid SemVer forms, including leading
+    zeroes in numeric identifiers, are rejected.
+
+    Args:
+        marker (str): Version marker of the form X.Y.Z with an optional -prerelease suffix.
+
+    Returns:
+        semver.Version: The parsed version.
+
+    Raises:
+        ValueError: When the marker is not a valid SemVer version without build metadata.
+    """
+    try:
+        parsed = semver.Version.parse(marker)
+    except ValueError as error:
+        raise ValueError(f"invalid version marker {marker!r} (expected X.Y.Z with optional -prerelease)") from error
+    if parsed.build is not None:
+        raise ValueError(f"invalid version marker {marker!r} (expected X.Y.Z with optional -prerelease, no build metadata)")
+    return parsed
+
+
 def parse_marker(marker: str) -> tuple[int, int, int, str | None]:
     """Parse a version marker into (major, minor, patch, prerelease or None).
+
+    Invalid SemVer forms — including leading zeroes in numeric identifiers and
+    build metadata — are rejected with ValueError.
 
     Args:
         marker (str): Version marker of the form X.Y.Z with an optional -prerelease suffix.
@@ -40,31 +67,27 @@ def parse_marker(marker: str) -> tuple[int, int, int, str | None]:
     Returns:
         tuple[int, int, int, str | None]: (major, minor, patch, prerelease) components,
             where prerelease is None for a plain release version.
-
-    Raises:
-        ValueError: When the marker does not have the expected version form.
     """
-    match = MARKER_PATTERN.match(marker)
-    if not match:
-        raise ValueError(f"invalid version marker {marker!r} (expected X.Y.Z with optional -prerelease)")
-    major, minor, patch, prerelease = match.groups()
-    return int(major), int(minor), int(patch), prerelease
+    parsed = _parse_marker_version(marker)
+    return parsed.major, parsed.minor, parsed.patch, parsed.prerelease
 
 
-def version_key(marker: str) -> tuple[int, int, int, int, str]:
-    """Return a sort key with semver precedence (release outranks its prereleases).
+def version_key(marker: str) -> semver.Version:
+    """Return the parsed marker carrying semver precedence (release outranks its prereleases).
+
+    Invalid SemVer forms — including leading zeroes in numeric identifiers and
+    build metadata — are rejected with ValueError.
 
     Args:
         marker (str): Version marker of the form X.Y.Z with an optional -prerelease suffix.
 
     Returns:
-        tuple[int, int, int, int, str]: Sort key (major, minor, patch, release flag,
-            prerelease) in which a plain release sorts after its own prereleases.
+        semver.Version: The parsed version; ordering follows SemVer 2.0.0 precedence,
+            so numeric prerelease identifiers compare numerically (for example
+            `2.1.0-dev.2` precedes `2.1.0-dev.10`) and a plain release sorts after
+            its own prereleases.
     """
-    major, minor, patch, prerelease = parse_marker(marker)
-    # Prerelease identifiers are compared as strings; sufficient for the
-    # controlled marker forms used here (for example dev.0, dev.1, rc.1).
-    return major, minor, patch, 0 if prerelease else 1, prerelease or ""
+    return _parse_marker_version(marker)
 
 
 def _version_from_config(text: str) -> str:

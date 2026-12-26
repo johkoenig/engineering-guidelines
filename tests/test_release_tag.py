@@ -368,6 +368,26 @@ class SemanticVersionTests(unittest.TestCase):
         self.assertEqual(1, release_tag.compare_versions("2.0.0", "1.9.9"))
         self.assertEqual(0, release_tag.compare_versions("1.2.3+one", "1.2.3+two"))
 
+    def test_numeric_prerelease_identifiers_compare_numerically(self) -> None:
+        """Multi-digit numeric identifiers order numerically, not lexicographically."""
+        self.assertEqual(-1, release_tag.compare_versions("2.1.0-dev.2", "2.1.0-dev.10"))
+        self.assertEqual(1, release_tag.compare_versions("2.1.0-dev.10", "2.1.0-dev.2"))
+        self.assertEqual(-1, release_tag.compare_versions("2.1.0-rc.2", "2.1.0-rc.10"))
+
+    def test_mixed_prerelease_identifier_precedence(self) -> None:
+        """Numeric identifiers precede alphanumeric ones; shorter lists precede longer ones."""
+        self.assertEqual(-1, release_tag.compare_versions("1.0.0-1", "1.0.0-alpha"))
+        self.assertEqual(-1, release_tag.compare_versions("1.0.0-alpha", "1.0.0-alpha.1"))
+        self.assertEqual(-1, release_tag.compare_versions("1.0.0-alpha.1", "1.0.0-alpha.beta"))
+
+    def test_parse_version_parts_contract(self) -> None:
+        """Component access keeps the documented shapes for releases and prereleases."""
+        self.assertEqual((1, 2, 3, None), release_tag.parse_version_parts("1.2.3"))
+        self.assertEqual((1, 2, 3, ("rc", "1")), release_tag.parse_version_parts("1.2.3-rc.1"))
+        self.assertEqual((1, 2, 3, ("dev", "10")), release_tag.parse_version_parts("1.2.3-dev.10+build.5"))
+        with self.assertRaises(release_tag.ReleaseError):
+            release_tag.parse_version_parts("01.2.3")
+
     def test_prerelease_detection(self) -> None:
         """Only versions with prerelease identifiers set the release flag."""
         self.assertTrue(release_tag.version_is_prerelease("1.2.3-rc.1"))

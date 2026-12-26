@@ -166,6 +166,15 @@ class RenderTests(unittest.TestCase):
         view = gen.render(rules).split("## By last change")[1]
         self.assertLess(view.index("2.0.0 ·"), view.index("2.0.0-dev.0 ·"))
 
+    def test_numeric_prerelease_identifiers_order_numerically(self) -> None:
+        """The newest-first last-change view orders dev.10 before dev.2 (SemVer precedence)."""
+        rules = [
+            ("EG-COD-10", "A", "code", "pipeline", "MUST", "2.1.0-dev.2"),
+            ("EG-COD-20", "B", "code", "pipeline", "MUST", "2.1.0-dev.10"),
+        ]
+        view = gen.render(rules).split("## By last change")[1]
+        self.assertLess(view.index("2.1.0-dev.10 ·"), view.index("2.1.0-dev.2 ·"))
+
     def test_header_notes_generated_and_ssot(self) -> None:
         out = gen.render(self.rules())
         self.assertIn("do not edit by hand", out)
