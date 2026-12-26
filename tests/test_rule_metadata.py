@@ -35,12 +35,30 @@ class ParseAndKeyTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     rule_metadata.parse_marker(bad)
 
+    def test_parse_marker_rejects_invalid_semver_forms(self) -> None:
+        """Leading zeroes, empty identifiers, and build metadata are rejected."""
+        for bad in ("01.2.3", "2.1.0-01", "2.1.0-dev..1", "2.1.0+build", "2.1.0-"):
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    rule_metadata.parse_marker(bad)
+
     def test_version_key_semver_precedence(self) -> None:
         """Releases outrank their prereleases; numeric cores compare numerically."""
         self.assertLess(rule_metadata.version_key("2.1.0-dev.0"), rule_metadata.version_key("2.1.0"))
         self.assertLess(rule_metadata.version_key("2.9.0"), rule_metadata.version_key("2.10.0"))
         self.assertLess(rule_metadata.version_key("2.1.0-dev.0"), rule_metadata.version_key("2.1.0-dev.1"))
         self.assertLess(rule_metadata.version_key("1.3.0"), rule_metadata.version_key("2.0.0-dev.0"))
+
+    def test_version_key_orders_numeric_prerelease_identifiers_numerically(self) -> None:
+        """Numeric prerelease identifiers compare numerically, not as strings."""
+        self.assertLess(rule_metadata.version_key("2.1.0-dev.2"), rule_metadata.version_key("2.1.0-dev.10"))
+        self.assertLess(rule_metadata.version_key("2.1.0-rc.2"), rule_metadata.version_key("2.1.0-rc.10"))
+
+    def test_version_key_orders_mixed_prerelease_identifiers(self) -> None:
+        """Numeric identifiers precede alphanumeric ones; shorter lists precede longer ones."""
+        self.assertLess(rule_metadata.version_key("1.0.0-1"), rule_metadata.version_key("1.0.0-alpha"))
+        self.assertLess(rule_metadata.version_key("1.0.0-alpha"), rule_metadata.version_key("1.0.0-alpha.1"))
+        self.assertLess(rule_metadata.version_key("1.0.0-alpha.1"), rule_metadata.version_key("1.0.0-alpha.beta"))
 
 
 class CurrentVersionTests(unittest.TestCase):

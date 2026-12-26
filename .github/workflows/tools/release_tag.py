@@ -16,6 +16,7 @@ import time
 from typing import Any, cast
 from urllib.parse import quote
 
+import semver
 import yaml
 
 # Decoded GitHub API JSON body: objects, arrays, scalars, or None for an allowed 404.
@@ -23,21 +24,7 @@ JsonBody = dict[str, Any] | list[Any] | str | int | float | bool | None
 
 COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}")
 REPOSITORY_PATTERN = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
-NUMERIC_IDENTIFIER = r"(?:0|[1-9][0-9]*)"
-PRERELEASE_IDENTIFIER = r"(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
-BUILD_IDENTIFIER = r"[0-9A-Za-z-]+"
-SEMVER_PATTERN = (
-    rf"{NUMERIC_IDENTIFIER}\.{NUMERIC_IDENTIFIER}\.{NUMERIC_IDENTIFIER}"
-    rf"(?:-{PRERELEASE_IDENTIFIER}(?:\.{PRERELEASE_IDENTIFIER})*)?"
-    rf"(?:\+{BUILD_IDENTIFIER}(?:\.{BUILD_IDENTIFIER})*)?"
-)
-TAG_PATTERN = re.compile(rf"v({SEMVER_PATTERN})")
 UNTAGGED_TAG_PATTERN = re.compile(r"untagged-[0-9a-f]{20}")
-VERSION_PARTS_PATTERN = re.compile(
-    rf"^(?P<major>{NUMERIC_IDENTIFIER})\.(?P<minor>{NUMERIC_IDENTIFIER})\.(?P<patch>{NUMERIC_IDENTIFIER})"
-    rf"(?:-(?P<prerelease>{PRERELEASE_IDENTIFIER}(?:\.{PRERELEASE_IDENTIFIER})*))?"
-    rf"(?:\+{BUILD_IDENTIFIER}(?:\.{BUILD_IDENTIFIER})*)?$"
-)
 EG_CHECK_NAME = "DEV-50: all checks are green before merge"
 CI_TIMEOUT_SECONDS = 600
 CI_POLL_SECONDS = 10
@@ -49,6 +36,45 @@ MAX_VERSION_CHARS = 128
 
 class ReleaseError(Exception):
     """Report a fail-closed release validation or GitHub API error."""
+
+
+def _parse_semver(version: str) -> semver.Version:
+    """Parse a SemVer version string with the pinned semver library.
+
+    Args:
+        version (str): SemVer version string without any 'v' prefix.
+
+    Returns:
+        semver.Version: The parsed version.
+
+    Raises:
+        ReleaseError: When the version exceeds the size limit or is not valid SemVer.
+    """
+    if len(version) > MAX_VERSION_CHARS:
+        raise ReleaseError("Version exceeds the release input size limit")
+    try:
+        return semver.Version.parse(version)
+    except ValueError as error:
+        raise ReleaseError("Invalid SemVer version") from error
+
+
+def _tag_version_or_none(tag: str) -> str | None:
+    """Return the version of a v-prefixed SemVer tag, or None for unrelated tags.
+
+    Args:
+        tag (str): Candidate tag name.
+
+    Returns:
+        str | None: The version without the leading 'v', or None when the tag is
+            not a v-prefixed full SemVer version.
+    """
+    if not tag.startswith("v"):
+        return None
+    try:
+        semver.Version.parse(tag[1:])
+    except ValueError:
+        return None
+    return tag[1:]
 
 
 def parse_tag(tag: str) -> str:
@@ -65,65 +91,37 @@ def parse_tag(tag: str) -> str:
     """
     if len(tag) > MAX_VERSION_CHARS:
         raise ReleaseError("Tag exceeds the release input size limit")
-    match = TAG_PATTERN.fullmatch(tag)
-    if not match:
+    version = _tag_version_or_none(tag)
+    if version is None:
         raise ReleaseError("Tag must be a full SemVer version prefixed with v")
-    return match.group(1)
+    return version
 
 
 def parse_version_parts(version: str) -> tuple[int, int, int, tuple[str, ...] | None]:
     """Parse a validated SemVer version into precedence-relevant components.
+
+    Invalid versions are rejected with ReleaseError.
 
     Args:
         version (str): SemVer version string without any 'v' prefix.
 
     Returns:
         tuple[int, int, int, tuple[str, ...] | None]: Major, minor, and patch numbers plus the prerelease identifiers, or None when the version is stable.
-
-    Raises:
-        ReleaseError: When the version exceeds the size limit or is not valid SemVer.
     """
-    if len(version) > MAX_VERSION_CHARS:
-        raise ReleaseError("Version exceeds the release input size limit")
-    match = VERSION_PARTS_PATTERN.fullmatch(version)
-    if not match:
-        raise ReleaseError("Invalid SemVer version")
-    prerelease = match.group("prerelease")
+    parsed = _parse_semver(version)
+    prerelease = parsed.prerelease
     return (
-        int(match.group("major")),
-        int(match.group("minor")),
-        int(match.group("patch")),
+        parsed.major,
+        parsed.minor,
+        parsed.patch,
         tuple(prerelease.split(".")) if prerelease is not None else None,
     )
 
 
-def compare_prerelease(left: tuple[str, ...], right: tuple[str, ...]) -> int:
-    """Compare two SemVer prerelease identifier sequences.
-
-    Args:
-        left (tuple[str, ...]): Prerelease identifiers of the first version.
-        right (tuple[str, ...]): Prerelease identifiers of the second version.
-
-    Returns:
-        int: -1 when left precedes right, 0 when they are equal, 1 when left follows right.
-    """
-    for left_identifier, right_identifier in zip(left, right):
-        if left_identifier == right_identifier:
-            continue
-        left_numeric = left_identifier.isdigit()
-        right_numeric = right_identifier.isdigit()
-        if left_numeric and right_numeric:
-            return -1 if int(left_identifier) < int(right_identifier) else 1
-        if left_numeric != right_numeric:
-            return -1 if left_numeric else 1
-        return -1 if left_identifier < right_identifier else 1
-    if len(left) == len(right):
-        return 0
-    return -1 if len(left) < len(right) else 1
-
-
 def compare_versions(left: str, right: str) -> int:
     """Compare two SemVer versions by SemVer precedence, ignoring build metadata.
+
+    Invalid versions are rejected with ReleaseError.
 
     Args:
         left (str): First SemVer version to compare.
@@ -132,19 +130,7 @@ def compare_versions(left: str, right: str) -> int:
     Returns:
         int: -1 when left precedes right, 0 when they are equal, 1 when left follows right.
     """
-    left_major, left_minor, left_patch, left_prerelease = parse_version_parts(left)
-    right_major, right_minor, right_patch, right_prerelease = parse_version_parts(right)
-    left_core = (left_major, left_minor, left_patch)
-    right_core = (right_major, right_minor, right_patch)
-    if left_core != right_core:
-        return -1 if left_core < right_core else 1
-    if left_prerelease is None and right_prerelease is None:
-        return 0
-    if left_prerelease is None:
-        return 1
-    if right_prerelease is None:
-        return -1
-    return compare_prerelease(left_prerelease, right_prerelease)
+    return _parse_semver(left).compare(_parse_semver(right))
 
 
 def version_is_prerelease(version: str) -> bool:
@@ -519,10 +505,10 @@ def validate_tag_precedence(repository: str, tag: str, version: str) -> None:
         name = item["name"]
         if name == tag:
             continue
-        match = TAG_PATTERN.fullmatch(name)
-        if not match:
+        other_version = _tag_version_or_none(name)
+        if other_version is None:
             continue
-        if compare_versions(version, match.group(1)) <= 0:
+        if compare_versions(version, other_version) <= 0:
             raise ReleaseError(f"Release {tag} is not newer than existing tag {name}")
 
 
