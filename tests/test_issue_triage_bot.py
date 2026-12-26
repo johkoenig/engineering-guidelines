@@ -240,7 +240,7 @@ class MainTests(unittest.TestCase):
         """A marked guidance comment is rewritten to the completion notice first (#166)."""
         comments = [
             make_comment(1, "github-actions[bot]", "guidance text\n" + issue_triage_bot.MARKER),
-            make_comment(2, "johkoenig", "a regular comment"),
+            make_comment(2, "johkoenig", "a human comment"),
             make_comment(3, "github-actions[bot]", "historical guidance without marker"),
         ]
         status, _, calls, _ = self.run_main(make_issue(["needs-triage", "bug"], "Bug"), comments=comments)

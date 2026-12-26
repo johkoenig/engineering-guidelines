@@ -24,9 +24,11 @@ affected enforcement artifacts. While the conflict is escalated, apply higher-pr
 resolve it. The resolving issue or pull request identifies the decision and the authoritative rule; update all affected documents, examples, templates, and
 checks in the same change.
 
-## Commit attribution
+## AI-assisted contributions
 
-- Commit attribution follows EG-DEV-40.
+AI-assisted coding is welcome, but the guidelines apply without exception. In particular:
+
+- Commit authorship with AI assistance follows EG-DEV-40.
 - No placeholder content (stubs, `TODO-fill-me`).
 
 ## What to contribute

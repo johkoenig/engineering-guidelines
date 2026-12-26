@@ -20,7 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
-- Role-based wording across rules, templates, workflows, and documentation: review, approval, and merge requirements are role-neutral; EG-DEV-40 is retitled to
+- Review wording is role-neutral (`The reviewer checks` everywhere), AI autonomy mandates are removed, EG-DEV-40 is retitled to
   `Commits disclose the responsible operator` and limited to commits ([#169](https://github.com/johkoenig/engineering-guidelines/issues/169))
 - EG-DOC-30: fence style stated explicitly — backtick fences with a language on the opening fence, a bare closing fence, one fence per example, literal fenced
   content; the CommonMark contract test now covers all Markdown documents ([#173](https://github.com/johkoenig/engineering-guidelines/issues/173))
@@ -114,7 +114,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   ([#92](https://github.com/johkoenig/engineering-guidelines/issues/92))
 - EG-GIT-12 allows `chore` and `vibe` work-branch prefixes and adds an executable branch-name check
   ([#85](https://github.com/johkoenig/engineering-guidelines/issues/85))
-- EG-COD-02 defers Author and Co-Author selection to EG-GIT-21 so both authorship variants remain valid
+- EG-COD-02 defers Author and Co-Author selection to EG-GIT-21 so both AI authorship variants remain valid
   ([#84](https://github.com/johkoenig/engineering-guidelines/issues/84))
 
 ### Security
@@ -135,15 +135,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
-- EG-GIT-21 pins the commit message structure and allows both authorship variants: the author is git metadata only, never a message line; with assistance either
-  the developer or the tool is the Author and the other party is the Co-Author, with the model line mandatory in both variants; without assistance no trailers
-  are added ([#77](https://github.com/johkoenig/engineering-guidelines/issues/77), [#79](https://github.com/johkoenig/engineering-guidelines/issues/79))
+- EG-GIT-21 pins the commit message structure and allows both AI authorship variants: the author is git metadata only, never a message line; with AI assistance
+  either the human developer or the AI tool is the Author and the other party is the Co-Author, with the `AI: <model>` line mandatory in both variants; without
+  AI assistance no trailers are added ([#77](https://github.com/johkoenig/engineering-guidelines/issues/77),
+  [#79](https://github.com/johkoenig/engineering-guidelines/issues/79))
 
 ## [1.1.0] - 2026-12-20
 
 ### Added
 
-- EG-GIT-21: authorship attribution — the author remains Author, the assisting tool is Co-Author (with logo), specific model stated on its own line
+- EG-GIT-21: AI authorship attribution — human remains Author, AI tool is Co-Author (with logo), specific model stated on its own line
   ([#67](https://github.com/johkoenig/engineering-guidelines/issues/67))
 
 ### Changed

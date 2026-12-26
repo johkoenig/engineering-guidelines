@@ -10,5 +10,5 @@ Short description of what this project does (user-facing; English by default).
 
 ## How to contribute
 
-See [CONTRIBUTING.md](CONTRIBUTING.md); repository-specific working rules live in `AGENTS.md`. Full guidelines:
+See [CONTRIBUTING.md](CONTRIBUTING.md); agent-specific working rules live in `AGENTS.md`. Full guidelines:
 [johkoenig/engineering-guidelines](https://github.com/johkoenig/engineering-guidelines).

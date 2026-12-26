@@ -4,15 +4,15 @@
 
 # Engineering guidelines 💻
 
-The golden master for how I build software: a small, checkable rule catalog that applies across all my repositories — written so that every contributor can work
-with them. This repository applies its own rules to itself (dogfooding), pinned via [`.eg.yaml`](.eg.yaml).
+The golden master for how I build software: a small, checkable rule catalog that applies across all my repositories — written so that humans *and* AI agents can
+work with them. This repository applies its own rules to itself (dogfooding), pinned via [`.eg.yaml`](.eg.yaml).
 
 ## 🧭 Quick tour
 
 - **New here?** Start with the [rule index](rules/index.md): every rule is one short file with a stable ID, a one-line rationale, and its enforcement.
 - **Curious about the why?** Design decisions live as ADRs in [docs/adr/](docs/adr/) — currently [ADR-0001](docs/adr/0001-rule-catalog-v2.md), which also
   carries a step-by-step guide for extending the catalog.
-- **Want to join in?** See [CONTRIBUTING.md](CONTRIBUTING.md): how we work is identical for all contributors; repository-specific working rules live in
+- **Want to join in?** See [CONTRIBUTING.md](CONTRIBUTING.md): how we work is identical for humans and AI agents; agent-specific working rules live in
   [AGENTS.md](AGENTS.md).
 
 ## 📚 The catalog

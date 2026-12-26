@@ -5,7 +5,7 @@
 # AGENTS.md — working rules for this repository
 
 > Language: English only — developer-facing documents are never translated. Full guidelines:
-> [johkoenig/engineering-guidelines](https://github.com/johkoenig/engineering-guidelines). How we work — the same for every contributor:
+> [johkoenig/engineering-guidelines](https://github.com/johkoenig/engineering-guidelines). How we work — identical for humans and AI agents:
 > [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Non-negotiables

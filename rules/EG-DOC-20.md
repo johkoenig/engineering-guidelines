@@ -22,16 +22,16 @@ Each audience has its authoritative document:
 
 | Audience | Document | Location |
 |---|---|---|
-| All contributors | `AGENTS.md` | Repository root |
+| AI agents | `AGENTS.md` | Repository root |
 | Developers | `CONTRIBUTING.md` | Repository root |
-| All contributors & developers | ADRs | `docs/adr/` |
+| AI agents & developers | ADRs | `docs/adr/` |
 | Users | `README.md` | Repository root |
 
 - A developer should know the developer and user documents
-- Every contributor must know the documents for their audience
+- An AI agent must know the AI, developer, and user documents
 - The documents **reference each other** in a reference chain instead of replicating content
-- `AGENTS.md` contains the repository-specific working rules for all contributors
-- How to work is identical for all contributors and therefore lives in `CONTRIBUTING.md` or the ADRs, not duplicated in `AGENTS.md`
+- `AGENTS.md` contains the AI-specific working instructions for the repository
+- How to work is identical for all developers (human or AI) and therefore lives in `CONTRIBUTING.md` or the ADRs, not duplicated in `AGENTS.md`
 
 ## Enforcement
 

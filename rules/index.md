@@ -125,7 +125,6 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 
 ## By last change
 
-- 2.0.1-dev.0 · [EG-COD-11 — Projects follow the standard layout of their framework or language](EG-COD-11.md)
 - 2.0.1-dev.0 · [EG-COD-12 — Names are descriptive and consistent](EG-COD-12.md)
 - 2.0.1-dev.0 · [EG-COD-13 — Existing code is reused whenever possible](EG-COD-13.md)
 - 2.0.1-dev.0 · [EG-COD-20 — Strict typing is enforced](EG-COD-20.md)
@@ -158,6 +157,7 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - 2.0.1-dev.0 · [EG-SEC-21 — Workflow actions are pinned to commit SHAs](EG-SEC-21.md)
 - 2.0.1-dev.0 · [EG-SEC-22 — Workflow permissions are least privilege](EG-SEC-22.md)
 - 2.0.0 · [EG-COD-10 — Code is organized in clear layers](EG-COD-10.md)
+- 2.0.0 · [EG-COD-11 — Projects follow the standard layout of their framework or language](EG-COD-11.md)
 - 2.0.0 · [EG-COD-21 — Builds are deterministic](EG-COD-21.md)
 - 2.0.0 · [EG-COD-51 — Code coverage is at least 80 percent](EG-COD-51.md)
 - 2.0.0 · [EG-DEV-11 — Versions follow Semantic Versioning](EG-DEV-11.md)
