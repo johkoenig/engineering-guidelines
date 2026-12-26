@@ -64,8 +64,8 @@ CI runs `.github/workflows/tools/check_eg_config.py` (job `eg-config` in the EG 
 - a `temporary` deviation is expired (`review_by` before the current date) or a `standing` deviation has an overdue review
 - `review_by` is before `approved_at`
 
-When no `.eg.yaml` exists, the check passes with a notice; repositories without deviations are not forced to adopt the file. The template ships a starting
-`.eg.yaml`.
+When no `.eg.yaml` exists, the check passes with a notice; repositories without deviations are not forced to adopt the file. A starting `.eg.yaml` remains in
+the deprecated `template/` directory for informative reference until its removal in 3.0.0 ([ADR-0004](adr/0004-reference-implementation.md)).
 
 ## Example
 
