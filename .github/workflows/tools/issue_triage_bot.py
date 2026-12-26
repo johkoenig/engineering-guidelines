@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Triage assistant for issue metadata (EG-DEV-31, #161).
+"""Triage assistant for issue metadata (EG-DEV-31, #161, #166).
 
 GitHub cannot require native types or labels at issue creation, so a failing
 metadata check only produces confusing failure emails. Instead this bot labels
@@ -13,6 +13,13 @@ arbitrary and every label counts except the triage marker itself. Triage never
 fails on content or API errors (warnings only, no failure emails); a missing
 GitHub token is a configuration error and fails fast with the required
 permission.
+
+When the triage label is removed (#166), the bot rewrites its own guidance
+comment into a completion notice instead of leaving it unchanged. New guidance
+comments carry an invisible marker; only marked comments are rewritten, so
+historical comments stay untouched (no migration). The marker is removed from
+the rewritten body, and the comment is rewritten before the label is deleted,
+which makes a cancelled run safe to retry.
 
 Usage (GitHub Actions, issues events):
     GITHUB_TOKEN=... python3 .github/workflows/tools/issue_triage_bot.py
@@ -36,12 +43,18 @@ NATIVE_TYPES = frozenset({"Bug", "Feature", "Task"})
 TRIAGE_LABEL = "needs-triage"
 DELAY_ACTIONS = frozenset({"opened", "unlabeled", "untyped"})
 API_TIMEOUT_SECONDS = 30
+BOT_LOGIN = "github-actions[bot]"
+MARKER = "<!-- eg-dev-31-triage -->"
 
 COMMENT = (
     "Thanks for opening this issue! Per EG-DEV-31 every issue carries a native type "
     "(Bug, Feature, or Task) and at least one label other than `needs-triage`. Until a "
     "maintainer sets them, this issue carries the `needs-triage` label; it is removed "
-    "automatically once the metadata is complete."
+    "automatically once the metadata is complete.\n\n" + MARKER
+)
+COMPLETION_COMMENT = (
+    "Metadata complete: native type and at least one label are set - `needs-triage` "
+    "has been removed automatically. (EG-DEV-31)"
 )
 
 
@@ -135,6 +148,38 @@ def api(method: str, path: str, token: str, repo: str, payload: dict[str, Any] |
     return json.loads(body) if body else None
 
 
+def rewrite_completion_comments(number: int, token: str, repo: str) -> None:
+    """Rewrite marked guidance comments into a completion notice.
+
+    Lists the issue comments and updates each comment written by this bot that
+    still carries the triage marker. The marker is removed from the rewritten
+    body so a comment is never rewritten twice. Comments without the marker
+    (including all historical posts) stay untouched. Failures are warnings
+    only, following the never-fail design of the triage bot.
+
+    Args:
+        number (int): Issue number whose comments are rewritten.
+        token (str): GitHub token used as the bearer credential.
+        repo (str): Repository in "owner/name" form.
+    """
+    try:
+        comments = api("GET", f"/issues/{number}/comments?per_page=100", token, repo)
+        if not isinstance(comments, list):
+            return
+        for entry in comments:
+            if not isinstance(entry, dict):
+                continue
+            user = entry.get("user")
+            login = user.get("login") if isinstance(user, dict) else None
+            body = entry.get("body")
+            comment_id = entry.get("id")
+            if login == BOT_LOGIN and isinstance(body, str) and MARKER in body and isinstance(comment_id, int):
+                api("PATCH", f"/issues/comments/{comment_id}", token, repo, {"body": COMPLETION_COMMENT})
+                print(f"Rewrote guidance comment {comment_id} on issue #{number}: metadata complete.")
+    except Exception as error:  # noqa: BLE001 - trust boundary: report and never fail the workflow
+        print(f"WARNING: could not rewrite guidance comment on issue #{number}: {type(error).__name__}: {error}")
+
+
 def main() -> int:
     """Run the triage bot against the current issues event payload.
 
@@ -213,6 +258,9 @@ def main() -> int:
             api("POST", f"/issues/{number}/labels", token, repo, {"labels": [TRIAGE_LABEL]})
             print(f"Added '{TRIAGE_LABEL}' to issue #{number}.")
         else:
+            # Idempotent order (#166): rewrite the marked comment first, then
+            # delete the label, so a cancelled run can be retried safely.
+            rewrite_completion_comments(number, token, repo)
             api("DELETE", f"/issues/{number}/labels/{TRIAGE_LABEL}", token, repo)
             print(f"Removed '{TRIAGE_LABEL}' from issue #{number}: metadata complete.")
         if comment:

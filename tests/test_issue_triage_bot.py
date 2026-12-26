@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Tests for the issue triage bot (EG-DEV-31, #161)."""
+"""Tests for the issue triage bot (EG-DEV-31, #161, #166)."""
 
 import io
 import json
@@ -31,6 +31,20 @@ def make_issue(labels: list[str], native_type: str | None = None, number: int = 
     if native_type is not None:
         issue["type"] = {"name": native_type}
     return issue
+
+
+def make_comment(comment_id: int, login: str, body: str) -> dict[str, Any]:
+    """Build a synthetic issue comment payload.
+
+    Args:
+        comment_id (int): Comment identifier used in API paths.
+        login (str): Login of the comment author.
+        body (str): Comment body text.
+
+    Returns:
+        dict[str, Any]: Comment payload in the shape the GitHub API returns.
+    """
+    return {"id": comment_id, "user": {"login": login}, "body": body}
 
 
 class PlanTests(unittest.TestCase):
@@ -86,6 +100,7 @@ class MainTests(unittest.TestCase):
         api_side_effect: Exception | None = None,
         env_extra: dict[str, str] | None = None,
         action: str = "opened",
+        comments: list[dict[str, Any]] | None = None,
     ) -> tuple[int, str, list[tuple[str, str, Any]], list[float]]:
         """Run main() with an event snapshot and a mocked API re-fetch.
 
@@ -100,6 +115,8 @@ class MainTests(unittest.TestCase):
                 call, or None for normal responses.
             env_extra (dict[str, str] | None): Extra environment variables for the run.
             action (str): GitHub event action stored in the event payload.
+            comments (list[dict[str, Any]] | None): Comments returned by the mocked
+                comment listing, or None for an empty list.
 
         Returns:
             tuple[int, str, list[tuple[str, str, Any]], list[float]]: (status, output,
@@ -113,12 +130,14 @@ class MainTests(unittest.TestCase):
 
         def fake_api(
             method: str, path: str, token: str, repo: str, payload: dict[str, Any] | None = None
-        ) -> dict[str, Any] | None:
+        ) -> object | None:
             calls.append((method, path, payload))
             if api_side_effect is not None:
                 raise api_side_effect
             if method == "GET" and path == f"/issues/{current_issue['number']}":
                 return current_issue
+            if method == "GET" and path.startswith(f"/issues/{current_issue['number']}/comments"):
+                return comments if comments is not None else []
             return None
 
         env = {
@@ -197,13 +216,57 @@ class MainTests(unittest.TestCase):
         self.assertEqual("/issues/42/comments", calls[3][1])
         self.assertIn("needs-triage", output)
 
+    def test_add_flow_comment_contains_marker(self) -> None:
+        """A new guidance comment carries the invisible triage marker (#166)."""
+        _, _, calls, _ = self.run_main(make_issue([]))
+        comment_call = next(call for call in calls if call[1] == "/issues/42/comments")
+        body = comment_call[2]["body"]
+        self.assertIn(issue_triage_bot.MARKER, body)
+
     def test_remove_flow_deletes_label_without_comment(self) -> None:
-        """A completed issue only loses the triage label."""
+        """A completed issue only loses the triage label when no marked comment exists."""
         status, _, calls, _ = self.run_main(make_issue(["needs-triage", "bug"], "Bug"))
         self.assertEqual(0, status)
         self.assertEqual(
-            [("GET", "/issues/42", None), ("DELETE", "/issues/42/labels/needs-triage", None)], calls
+            [
+                ("GET", "/issues/42", None),
+                ("GET", "/issues/42/comments?per_page=100", None),
+                ("DELETE", "/issues/42/labels/needs-triage", None),
+            ],
+            calls,
         )
+
+    def test_remove_flow_rewrites_marked_comment_before_label_deletion(self) -> None:
+        """A marked guidance comment is rewritten to the completion notice first (#166)."""
+        comments = [
+            make_comment(1, "github-actions[bot]", "guidance text\n" + issue_triage_bot.MARKER),
+            make_comment(2, "johkoenig", "a human comment"),
+            make_comment(3, "github-actions[bot]", "historical guidance without marker"),
+        ]
+        status, _, calls, _ = self.run_main(make_issue(["needs-triage", "bug"], "Bug"), comments=comments)
+        self.assertEqual(0, status)
+        methods = [call[0] for call in calls]
+        self.assertEqual(["GET", "GET", "PATCH", "DELETE"], methods)
+        patch_call = next(call for call in calls if call[0] == "PATCH")
+        self.assertEqual("/issues/comments/1", patch_call[1])
+        self.assertEqual(issue_triage_bot.COMPLETION_COMMENT, patch_call[2]["body"])
+        self.assertNotIn(issue_triage_bot.MARKER, patch_call[2]["body"])
+        self.assertEqual("DELETE", calls[-1][0])
+
+    def test_remove_flow_ignores_historical_comments(self) -> None:
+        """Comments without marker stay untouched (no migration, #166)."""
+        comments = [make_comment(1, "github-actions[bot]", "historical guidance without marker")]
+        status, _, calls, _ = self.run_main(make_issue(["needs-triage", "bug"], "Bug"), comments=comments)
+        self.assertEqual(0, status)
+        self.assertNotIn("PATCH", [call[0] for call in calls])
+        self.assertEqual("DELETE", calls[-1][0])
+
+    def test_retry_after_partial_run_only_deletes_label(self) -> None:
+        """A retry after a partial run finds no marked comment and only deletes the label (#166)."""
+        status, _, calls, _ = self.run_main(make_issue(["needs-triage", "bug"], "Bug"), comments=[])
+        self.assertEqual(0, status)
+        self.assertNotIn("PATCH", [call[0] for call in calls])
+        self.assertEqual("DELETE", calls[-1][0])
 
     def test_noop_flow_only_refetches(self) -> None:
         """A complete unmarked issue triggers only the state re-fetch."""

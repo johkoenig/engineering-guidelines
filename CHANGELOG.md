@@ -21,6 +21,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   ([#160](https://github.com/johkoenig/engineering-guidelines/issues/160), [#161](https://github.com/johkoenig/engineering-guidelines/issues/161))
 - Renamed `check_issue_metadata.py` to `check_item_metadata.py` (an item is an issue or a pull request) and the issue workflow to `Issue Triage` with
   `cancel-in-progress: true` and action-specific delays ([#161](https://github.com/johkoenig/engineering-guidelines/issues/161))
+- Issue triage rewrites its guidance comment to a completion notice when `needs-triage` is removed; new comments carry a marker, historical comments stay
+  untouched ([#166](https://github.com/johkoenig/engineering-guidelines/issues/166))
 
 ### Deprecated
 
