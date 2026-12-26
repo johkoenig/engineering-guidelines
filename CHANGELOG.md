@@ -40,6 +40,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   `cancel-in-progress: true` and action-specific delays ([#161](https://github.com/johkoenig/engineering-guidelines/issues/161))
 - Issue triage rewrites its guidance comment to a completion notice when `needs-triage` is removed; new comments carry a marker, historical comments stay
   untouched ([#166](https://github.com/johkoenig/engineering-guidelines/issues/166))
+- EG-LAW-20: `check_authors.py` resolves git identities through a fail-closed hierarchy — GitHub handle (offline from noreply email), then exact,
+  case-insensitive, and umlaut-normalized name matching ([#195](https://github.com/johkoenig/engineering-guidelines/issues/195))
 
 ### Deprecated
 
