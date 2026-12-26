@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
+- EG-DOC-30: fence style stated explicitly — backtick fences with a language on the opening fence, a bare closing fence, one fence per example, literal fenced
+  content; the CommonMark contract test now covers all Markdown documents ([#173](https://github.com/johkoenig/engineering-guidelines/issues/173))
 - EG-DEV-30: issue traceability is the default; body-keyword exemptions are removed — exemptions come only from the actor `dependabot[bot]` or the labels
   `small-fix`, `release`, or `documentation` ([#163](https://github.com/johkoenig/engineering-guidelines/issues/163))
 - Pull request metadata: removed the `labeled`/`unlabeled` triggers (duplicate EG runs) and added a 30-second settling window with API re-fetch on `opened` for

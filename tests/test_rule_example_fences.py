@@ -1,26 +1,32 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Contract test for rule example fences (#173).
+"""Contract test for Markdown fence style (EG-DOC-30, #173).
 
-Rule examples must render as independent fenced code blocks under their good/bad
-headings. The merged-fence pattern wraps the good and bad examples of a rule file
-in one outer fence with four or more backticks; under CommonMark a closing fence
-needs at least as many backticks as the opening fence, so the inner triple-backtick
-separators, the good/bad headings, and following rule sections are swallowed into a
-single rendered code block. This test parses every rules/EG-*.md file with the
-pinned CommonMark parser and fails on the merged-fence pattern. Synthetic fixtures
-prove that the merged pattern is detected and the separated pattern passes.
+Code in Markdown must be fenced consistently: fenced code blocks with backticks
+(never indented code blocks or tilde fences), a language identifier on the
+opening fence, a bare closing fence, and one fence per example. The merged-fence
+pattern — an outer fence with four or more backticks wrapping several examples —
+is forbidden because under CommonMark a closing fence needs at least as many
+backticks as the opening fence, so inner separators, good/bad headings, and
+following rule sections are swallowed into a single rendered code block. Fenced
+content is literal and never rewritten by formatters.
+
+This test parses every Markdown document outside `.github/` with the pinned
+CommonMark parser and fails on any violation. Synthetic fixtures prove that each
+defect pattern is detected and the separated pattern passes.
 """
 
 import re
+import subprocess
 import unittest
 from pathlib import Path
 
 from markdown_it import MarkdownIt
 
-RULES_DIR = Path(__file__).resolve().parents[1] / "rules"
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE_HEADING = re.compile(r"^#{1,3} ([✅❌].*)$")
+FENCE_MARKER = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 
 MERGED_FIXTURE = """# Rule
 
@@ -55,6 +61,27 @@ bad_example()
 ```
 """
 
+NO_LANGUAGE_FIXTURE = "# Rule\n\n```\ncode\n```\n"
+TILDE_FIXTURE = "# Rule\n\n~~~python\ncode\n~~~\n"
+INDENTED_FIXTURE = "# Rule\n\n    indented code\n"
+NESTED_FIXTURE = "# Rule\n\n```python\ncode\n```text\nmore\n```\n"
+
+
+def markdown_files() -> list[Path]:
+    """Return all git-tracked Markdown files outside the lint-excluded templates.
+
+    Returns:
+        list[Path]: Absolute paths of the Markdown documents the fence style applies to.
+    """
+    result = subprocess.run(
+        ["git", "ls-files", "*.md"], capture_output=True, text=True, cwd=REPOSITORY_ROOT, check=True
+    )
+    return [
+        REPOSITORY_ROOT / name
+        for name in result.stdout.split()
+        if not name.startswith((".github/", "template/.github/"))
+    ]
+
 
 def heading_texts(text: str) -> set[str]:
     """Return the rendered heading texts of a Markdown document.
@@ -74,11 +101,12 @@ def heading_texts(text: str) -> set[str]:
 
 
 def fence_defects(text: str) -> list[str]:
-    """Return the fence defects of a Markdown document.
+    """Return the fence-style defects of a Markdown document (EG-DOC-30).
 
-    A defect is a fence opened with four or more backticks (the merged-fence
-    pattern) or an example heading that the CommonMark parser does not render as
-    a heading because a fence swallowed it.
+    Detects, via the CommonMark parser: indented code blocks, tilde fences,
+    fences without a language identifier, outer fences with four or more
+    backticks, fence-like marker lines inside fence content, and example
+    headings that a fence swallowed.
 
     Args:
         text (str): Markdown document to inspect.
@@ -88,8 +116,19 @@ def fence_defects(text: str) -> list[str]:
     """
     defects = []
     for token in MarkdownIt("commonmark").parse(text):
-        if token.type == "fence" and len(token.markup) >= 4:
-            defects.append(f"outer fence {token.markup} ({token.info or 'no language'}) merges example blocks")
+        if token.type == "code_block":
+            defects.append("indented code block is forbidden; use a fenced code block")
+        if token.type != "fence":
+            continue
+        if token.markup.startswith("~"):
+            defects.append(f"tilde fence is forbidden; use backticks: {token.markup}")
+        if not token.info.strip():
+            defects.append(f"opening fence without a language identifier: {token.content[:40]!r}")
+        if len(token.markup) >= 4:
+            defects.append(f"outer fence {token.markup} merges example blocks")
+        nested = [line for line in token.content.splitlines() if FENCE_MARKER.match(line)]
+        if nested:
+            defects.append(f"fence-like marker inside fence content: {nested[0]!r}")
     headings = heading_texts(text)
     for line in text.splitlines():
         match = EXAMPLE_HEADING.match(line)
@@ -98,13 +137,13 @@ def fence_defects(text: str) -> list[str]:
     return defects
 
 
-class RuleExampleFenceTests(unittest.TestCase):
-    """Parse all rule files and prove the fixtures distinguish both patterns."""
+class MarkdownFenceStyleTests(unittest.TestCase):
+    """Parse all Markdown documents and prove the fixtures distinguish the patterns."""
 
-    def test_rule_files_have_independent_example_fences(self) -> None:
-        """Every rule file renders each example as its own fenced block."""
-        for path in sorted(RULES_DIR.glob("EG-*.md")):
-            with self.subTest(rule=path.name):
+    def test_markdown_files_follow_the_fence_style(self) -> None:
+        """Every Markdown document outside .github follows the fence style."""
+        for path in markdown_files():
+            with self.subTest(file=path.name):
                 self.assertEqual([], fence_defects(path.read_text(encoding="utf-8")))
 
     def test_merged_fence_fixture_is_detected(self) -> None:
@@ -114,6 +153,22 @@ class RuleExampleFenceTests(unittest.TestCase):
     def test_separated_fence_fixture_passes(self) -> None:
         """The synthetic separated-fence fixture passes the contract."""
         self.assertEqual([], fence_defects(SEPARATED_FIXTURE))
+
+    def test_missing_language_fixture_is_detected(self) -> None:
+        """A fence without a language identifier fails the contract."""
+        self.assertTrue(fence_defects(NO_LANGUAGE_FIXTURE))
+
+    def test_tilde_fence_fixture_is_detected(self) -> None:
+        """A tilde fence fails the contract."""
+        self.assertTrue(fence_defects(TILDE_FIXTURE))
+
+    def test_indented_code_fixture_is_detected(self) -> None:
+        """Indented code fails the contract."""
+        self.assertTrue(fence_defects(INDENTED_FIXTURE))
+
+    def test_nested_marker_fixture_is_detected(self) -> None:
+        """A fence-like marker inside fence content fails the contract."""
+        self.assertTrue(fence_defects(NESTED_FIXTURE))
 
 
 if __name__ == "__main__":
