@@ -128,7 +128,9 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 ## By last change
 
 - 2.0.1-dev.0 · [EG-COD-60 — Code is fully documented at every level](EG-COD-60.md)
+- 2.0.1-dev.0 · [EG-DEV-30 — Every pull request references an issue](EG-DEV-30.md)
 - 2.0.1-dev.0 · [EG-DEV-31 — Issues and pull requests carry metadata](EG-DEV-31.md)
+- 2.0.1-dev.0 · [EG-DEV-50 — Every pull request runs the pipeline gates](EG-DEV-50.md)
 - 2.0.0 · [EG-COD-10 — Code is organized in clear layers](EG-COD-10.md)
 - 2.0.0 · [EG-COD-11 — Projects follow the standard layout of their framework or language](EG-COD-11.md)
 - 2.0.0 · [EG-COD-12 — Names are descriptive and consistent](EG-COD-12.md)
@@ -147,9 +149,7 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - 2.0.0 · [EG-DEV-21 — Branch names are lowercase and carry a prefix](EG-DEV-21.md)
 - 2.0.0 · [EG-DEV-22 — History is rewritten only outside protected branches](EG-DEV-22.md)
 - 2.0.0 · [EG-DEV-23 — Pull request branches run on the latest main](EG-DEV-23.md)
-- 2.0.0 · [EG-DEV-30 — Every pull request references an issue](EG-DEV-30.md)
 - 2.0.0 · [EG-DEV-40 — AI involvement is disclosed and has a human operator](EG-DEV-40.md)
-- 2.0.0 · [EG-DEV-50 — Every pull request runs the pipeline gates](EG-DEV-50.md)
 - 2.0.0 · [EG-DEV-51 — Issue and pull request templates are provided](EG-DEV-51.md)
 - 2.0.0 · [EG-DOC-10 — Documentation has exactly one authoritative location](EG-DOC-10.md)
 - 2.0.0 · [EG-DOC-11 — Developer documentation defaults to English](EG-DOC-11.md)

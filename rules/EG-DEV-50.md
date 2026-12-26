@@ -3,7 +3,7 @@ id: EG-DEV-50
 title: Every pull request runs the pipeline gates
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.0
+last-change: 2.0.1-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -21,14 +21,20 @@ Every pull request runs all pipeline rules; the gate secures main, and after the
 - Every rule with enforcement `pipeline` is checked by a pipeline that runs on **every pull request**
 - Merging before a green run is **forbidden**
 - After merging to main, only the build must pass — the full test suite does not re-run on main
+- Pull request metadata gates (EG-DEV-30, EG-DEV-31) run in a dedicated `EG Metadata` workflow so that late label changes revalidate the metadata without
+  rerunning the full EG pipeline; both workflows have their own required aggregate check
 
 ## Enforcement
 
-- **Pipeline**: `.github/workflows/eg.yml` runs all quality gates on every pull request
+- **Pipeline**: `.github/workflows/eg.yml` runs the quality gates on every pull request; the dedicated `.github/workflows/eg-metadata.yml` (`EG Metadata`) runs
+  the pull request metadata gates on every pull request, including label events
+- Each workflow pins exactly one aggregate job as its required check: `EG / DEV-50: all checks are green before merge` and
+  `EG Metadata / DEV-50: metadata checks are green before merge`
 - Gates include: lint, format, SPDX headers, tool tests, coverage, metadata checks
 - Violations are blocking
 
 ## References
 
 - Related: EG-DEV-20 (main is protected and changes go through pull requests)
-- Workflow: `.github/workflows/eg.yml`
+- Workflows: `.github/workflows/eg.yml`, `.github/workflows/eg-metadata.yml`
+- Rollout: `docs/eg-metadata-rollout.md` (required labels, required checks, cutover and consumer migration order)

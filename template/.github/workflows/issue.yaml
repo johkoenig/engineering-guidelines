@@ -10,8 +10,8 @@ name: Issue Triage
 # once an issue carries a native type and at least one label other than
 # `needs-triage`. It never fails. The native type itself is never guessed by
 # automation (EG-DEV-31). The 30-second delay applies only to `opened`,
-# `unlabeled`, and `untyped` events. Pull request metadata is validated in
-# eg.yml instead.
+# `unlabeled`, and `untyped` events. Pull request metadata is validated in the
+# dedicated EG Metadata workflow (eg-metadata.yml) instead.
 on:
   issues:
     types: [opened, edited, labeled, unlabeled, typed, untyped]
