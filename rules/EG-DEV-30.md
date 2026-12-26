@@ -70,7 +70,7 @@ Body: Trivial fix — typo correction. No issue needed.
 
 ## Enforcement
 
-- **Pipeline**: `.github/workflows/tools/check_pr_issue_ref.py` checks the pull request body in the `EG Metadata` workflow (`.github/workflows/eg-metadata.yml`,
+- **Pipeline**: `.github/workflows/tools/check_pr_issue_ref.py` checks the pull request body in the `EG PR Metadata` workflow (`.github/workflows/eg-pr-metadata.yml`,
   job `pr-issue-ref`)
 - The body must contain an issue reference unless the actor is `dependabot[bot]` or an exempt label is present
 - Violations are blocking
@@ -78,5 +78,5 @@ Body: Trivial fix — typo correction. No issue needed.
 ## References
 
 - Tool: `.github/workflows/tools/check_pr_issue_ref.py`
-- Workflow: `.github/workflows/eg-metadata.yml`
+- Workflow: `.github/workflows/eg-pr-metadata.yml`
 - Related: EG-DEV-31 (Issues and pull requests carry metadata)

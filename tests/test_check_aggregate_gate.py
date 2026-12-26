@@ -124,7 +124,7 @@ class EvaluateGateTests(unittest.TestCase):
         self.assertEqual(["branch-name=failure"], check_aggregate_gate.evaluate_gate(needs, "push", PULL_REQUEST_ONLY_JOBS))
 
     def test_push_without_allowlist_rejects_skips(self) -> None:
-        """An empty allowlist rejects every skipped job on push (EG Metadata shape)."""
+        """An empty allowlist rejects every skipped job on push (EG PR Metadata shape)."""
         needs = make_needs({"pr-metadata": "skipped"})
         self.assertEqual(["pr-metadata=skipped"], check_aggregate_gate.evaluate_gate(needs, "push", frozenset()))
 

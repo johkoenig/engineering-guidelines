@@ -8,16 +8,16 @@ name: EG
 # - Job names state what the job ensures as a verb phrase and reference the
 #   enforced V2 rule ID followed by a colon where a single rule is checked,
 #   for example "DEV-21: branch names are valid".
-# - Issue triage lives in the separate issue.yaml workflow (EG-DEV-31).
+# - Issue triage lives in the separate eg-issue-metadata.yaml workflow (EG-DEV-31).
 # - Pull request metadata gates (EG-DEV-30, EG-DEV-31) live in the separate
-#   eg-metadata.yml workflow (EG Metadata); label events trigger only that
+#   eg-pr-metadata.yml workflow (EG PR Metadata); label events trigger only that
 #   workflow, never this one (#163).
 # - Optional mechanical merge gate (EG-DEV-50 pattern): add one aggregate job
 #   and pin exactly its name in the branch protection ruleset. It runs on every
 #   event (the release automation waits for it on push commits);
 #   pull-request-only jobs report "skipped" on pushes, which the verification
 #   tolerates. The pull request metadata gates have their own aggregate in
-#   eg-metadata.yml. Uncomment and adapt the needs list to your jobs:
+#   eg-pr-metadata.yml. Uncomment and adapt the needs list to your jobs:
 #
 #   all-checks:
 #     name: "DEV-50: all checks are green before merge"

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-name: EG Metadata
+name: EG PR Metadata
 
 # Pull request metadata gates (EG-DEV-30, EG-DEV-31) in a dedicated workflow,
 # separate from the full EG pipeline in eg.yml.

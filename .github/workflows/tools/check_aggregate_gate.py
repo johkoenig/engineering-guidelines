@@ -3,14 +3,14 @@
 
 """Evaluate root workflow aggregate gates event-aware (EG-DEV-50, #185).
 
-The aggregate jobs of the root workflows (``eg.yml`` and ``eg-metadata.yml``)
+The aggregate jobs of the root workflows (``eg.yml`` and ``eg-pr-metadata.yml``)
 are the pinned required checks. Their evaluation fails closed: on
 ``pull_request`` events every needed job must report ``success``; an unexpectedly
 ``skipped`` required job must not leave the aggregate green. On ``push`` events
 (``eg.yml`` only) ``skipped`` is tolerated exclusively for the explicitly
 allowlisted pull-request-only job IDs — jobs guarded by
 ``if: github.event_name == 'pull_request'`` legitimately report ``skipped``
-there. ``eg-metadata.yml`` has no push trigger and no pull-request-only jobs,
+there. ``eg-pr-metadata.yml`` has no push trigger and no pull-request-only jobs,
 so only ``success`` passes there. Any other event name is a configuration
 error and fails closed.
 

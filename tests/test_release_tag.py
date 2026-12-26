@@ -1059,7 +1059,7 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
 
     def setUp(self) -> None:
         """Read the authoritative release workflow once per contract test."""
-        self.workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "release-tag.yml").read_text(encoding="utf-8")
+        self.workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "eg-release-tag.yml").read_text(encoding="utf-8")
 
     def test_workflow_triggers_are_automatic_push_and_recovery_dispatch(self) -> None:
         """Main pushes and explicit recovery are supported; pull requests are not."""

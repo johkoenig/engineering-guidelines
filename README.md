@@ -39,7 +39,7 @@ All rules with their titles and enforcement: [rules/index.md](rules/index.md).
    ([ADR-0004](docs/adr/0004-reference-implementation.md)). Consumers choose their own implementation and may use the root only as an informative reference;
    copying files does not prove conformance. The `template/` directory is deprecated and scheduled for removal in 3.0.0.
 3. Check your repository against the rules: pipeline rules are enforced by the EG pipeline, review rules by the reviewer. When adopting the dedicated
-   `EG Metadata` workflow, follow the [rollout and migration guide](docs/eg-metadata-rollout.md) (required labels, required checks, cutover order).
+   `EG PR Metadata` workflow, follow the [rollout and migration guide](docs/eg-metadata-rollout.md) (required labels, required checks, cutover order).
 4. After pulling a newer version, re-check the rules whose `last-change` marker is semver-newer than your pinned version — the index view
    [By last change](rules/index.md#by-last-change) lists them with their markers, newest first (ADR-0002).
 
