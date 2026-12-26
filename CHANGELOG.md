@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 - Dedicated `EG Metadata` workflow (`eg-metadata.yml`) gates pull request metadata with its own required aggregate check, so late label changes revalidate
   metadata without rerunning the full EG pipeline ([#163](https://github.com/johkoenig/engineering-guidelines/issues/163))
+- EG-LAW-11: `check_spdx_headers.py` now enforces an explicit format matrix with per-format comment-style and header-position validation; `.txt` is exempt as a
+  format without comment syntax ([#157](https://github.com/johkoenig/engineering-guidelines/issues/157))
 
 ### Changed
 
