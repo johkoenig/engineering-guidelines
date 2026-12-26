@@ -30,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Fixed
 
+- EG-COD-60: the good Python example now carries the enforced docstring type hints, Java/Javadoc examples were added, and a contract test guards the example
+  against the pydoclint gate ([#171](https://github.com/johkoenig/engineering-guidelines/issues/171))
 - Issue templates declared `description` instead of the GitHub-required `about` frontmatter key and failed to load; all six template copies now use `about`, and
   a new repository-contract test guards the field ([#158](https://github.com/johkoenig/engineering-guidelines/issues/158))
 - EG-DEV-31 rule and metadata gates prescribed conflicting label sets; rule, triage bot, and gates now share one criteria definition

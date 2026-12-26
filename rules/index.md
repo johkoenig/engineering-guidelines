@@ -127,6 +127,7 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 
 ## By last change
 
+- 2.0.1-dev.0 · [EG-COD-60 — Code is fully documented at every level](EG-COD-60.md)
 - 2.0.1-dev.0 · [EG-DEV-31 — Issues and pull requests carry metadata](EG-DEV-31.md)
 - 2.0.0 · [EG-COD-10 — Code is organized in clear layers](EG-COD-10.md)
 - 2.0.0 · [EG-COD-11 — Projects follow the standard layout of their framework or language](EG-COD-11.md)
@@ -140,7 +141,6 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - 2.0.0 · [EG-COD-50 — Tests are scoped to their own unit's responsibility](EG-COD-50.md)
 - 2.0.0 · [EG-COD-51 — Code coverage is at least 80 percent](EG-COD-51.md)
 - 2.0.0 · [EG-COD-52 — Every test asserts a defined expectation](EG-COD-52.md)
-- 2.0.0 · [EG-COD-60 — Code is fully documented at every level](EG-COD-60.md)
 - 2.0.0 · [EG-DEV-10 — Commit messages follow Conventional Commits](EG-DEV-10.md)
 - 2.0.0 · [EG-DEV-11 — Versions follow Semantic Versioning](EG-DEV-11.md)
 - 2.0.0 · [EG-DEV-20 — main is protected and changes go through pull requests](EG-DEV-20.md)
