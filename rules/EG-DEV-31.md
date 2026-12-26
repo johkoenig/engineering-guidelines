@@ -57,5 +57,5 @@ PR labels: (none) # missing label
 
 ## References
 
-- Related: EG-DEV-30 (Every pull request references an issue)
+- Related: EG-DEV-30 (Pull requests reference issues unless explicitly exempt)
 - Related: EG-DEV-51 (Issue and pull request templates are provided)

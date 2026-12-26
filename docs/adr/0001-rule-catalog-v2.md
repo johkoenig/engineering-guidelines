@@ -52,7 +52,7 @@ the rule files remain the single source of truth.
 
 ## Extending the Rule Catalog
 
-1. Open an issue that describes the problem the rule solves; every pull request references its issue.
+1. Open an issue that describes the problem the rule solves; every pull request references its issue unless an explicit exemption applies (EG-DEV-30).
 2. Create exactly one file `rules/EG-<SUBJECT>-<NN>.md` with the frontmatter fields defined in [ADR-0002](0002-rule-metadata-last-change.md) and a normative
    English body whose first sentence states the rationale; carry SPDX headers and one H1, and set `last-change` to the change date.
 3. Take the ID from the subject prefix; keep 01–09 empty and start new groups at 10, 20, 30, …; never renumber or reuse an ID.

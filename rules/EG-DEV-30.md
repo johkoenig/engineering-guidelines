@@ -1,8 +1,8 @@
 ---
 id: EG-DEV-30
-title: Every pull request references an issue
+title: Pull requests reference issues unless explicitly exempt
 enforcement: pipeline
-binding: SHOULD
+binding: MUST
 last-change: 2.0.1-dev.0
 ---
 
@@ -10,16 +10,16 @@ last-change: 2.0.1-dev.0
 
 <!-- SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors -->
 
-# Every pull request references an issue
+# Pull requests reference issues unless explicitly exempt
 
 ## Purpose
 
-Every change is bound to a discussed issue, which keeps it traceable.
+Changes are bound to a discussed issue by default, which keeps them traceable.
 
 ## Rule
 
-Every pull request references the issue or issues it resolves, for example `Closes #42`. Issue traceability is the default; exemptions come only from explicit
-metadata, never from body keywords:
+Pull requests reference the issue or issues they resolve, for example `Closes #42`, unless explicitly exempt. Issue traceability is the default; exemptions come
+only from explicit metadata, never from body keywords:
 
 - A pull request may resolve more than one issue.
 - Pull requests opened by `dependabot[bot]` are exempt: their bodies link dependencies, not issues.
