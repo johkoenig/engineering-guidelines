@@ -20,10 +20,10 @@ name: EG Metadata
 # - One concurrency group per pull request with cancel-in-progress: false, so
 #   a burst of label changes finishes without canceling a settled run.
 # - The aggregate job `DEV-50: metadata checks are green before merge` is the
-#   required check for this workflow (context `EG Metadata / DEV-50: metadata
-#   checks are green before merge`). Pin exactly its name in the branch
-#   protection ruleset; do not rename it without updating the ruleset in the
-#   same change.
+#   required check for this workflow. Pin exactly its job name in the branch
+#   protection ruleset — the ruleset context is the job name without the
+#   workflow prefix (the checks UI shows the workflow name as a display prefix
+#   only); do not rename it without updating the ruleset in the same change.
 # - Issue traceability is the default (EG-DEV-30): every pull request body
 #   references an issue. Exemptions come only from explicit metadata, never
 #   from body keywords: the actor dependabot[bot] or the labels `small-fix`,

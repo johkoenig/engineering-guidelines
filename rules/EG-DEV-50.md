@@ -28,8 +28,8 @@ Every pull request runs all pipeline rules; the gate secures main, and after the
 
 - **Pipeline**: `.github/workflows/eg.yml` runs the quality gates on every pull request; the dedicated `.github/workflows/eg-metadata.yml` (`EG Metadata`) runs
   the pull request metadata gates on every pull request, including label events
-- Each workflow pins exactly one aggregate job as its required check: `EG / DEV-50: all checks are green before merge` and
-  `EG Metadata / DEV-50: metadata checks are green before merge`
+- Each workflow pins exactly one aggregate job as its required check; the ruleset context is the job name without the workflow prefix:
+  `DEV-50: all checks are green before merge` and `DEV-50: metadata checks are green before merge`
 - Gates include: lint, format, SPDX headers, tool tests, coverage, metadata checks
 - Violations are blocking
 

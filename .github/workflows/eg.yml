@@ -26,8 +26,8 @@ name: EG
 #   job in this file is not green (pull-request-only jobs report "skipped" on
 #   pushes, which is tolerated), so the pin effectively covers this whole
 #   file. The pull request metadata gates have their own aggregate in
-#   eg-metadata.yml (`EG Metadata / DEV-50: metadata checks are green before
-#   merge`), which is pinned as a separate required check. The pin blocks only
+#   eg-metadata.yml (`DEV-50: metadata checks are green before merge`), which
+#   is pinned as a separate required check. The pin blocks only
 #   pull request merges; on pushes to main the gate is the signal for the
 #   release automation and otherwise informational.
 # - All other checks are informational; the required human review judges

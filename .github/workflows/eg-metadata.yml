@@ -20,8 +20,9 @@ name: EG Metadata
 # - One concurrency group per pull request with cancel-in-progress: false, so
 #   a burst of label changes finishes without canceling a settled run.
 # - Exactly one aggregate job named `DEV-50: metadata checks are green before
-#   merge` is pinned as the required check in the branch protection ruleset
-#   (context `EG Metadata / DEV-50: metadata checks are green before merge`).
+#   merge` is pinned as the required check in the branch protection ruleset;
+#   the ruleset context is the job name without the workflow prefix (the
+#   checks UI shows the workflow name as a display prefix only).
 #   It runs on every event (if: always(), so it also evaluates failed needs)
 #   and fails when any metadata job in this file is not green. Do not rename
 #   it without updating the ruleset in the same change.

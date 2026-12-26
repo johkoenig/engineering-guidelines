@@ -11,10 +11,12 @@ metadata-only run inside `eg.yml` would not preserve the previous full EG result
 
 ## Required checks
 
-Both aggregates are required checks in the branch protection ruleset; the context string must exactly match the job `name:` field:
+Both aggregates are required checks in the branch protection ruleset. The ruleset context string must exactly match the check run name, which is the job `name:`
+field without the workflow prefix — the pull request checks UI displays the workflow name as a grouping prefix (for example `EG Metadata / DEV-50: ...`), but
+that display form is not the context string:
 
-- `EG / DEV-50: all checks are green before merge` (existing, stays)
-- `EG Metadata / DEV-50: metadata checks are green before merge` (new)
+- `DEV-50: all checks are green before merge` (existing, stays)
+- `DEV-50: metadata checks are green before merge` (new)
 
 ## Required repository labels
 
@@ -33,7 +35,7 @@ Pause merges during the cutover:
 
 1. Open the pull request that splits the metadata jobs into `eg-metadata.yml`.
 2. Verify both workflow aggregates are green on its head.
-3. Add `EG Metadata / DEV-50: metadata checks are green before merge` to the ruleset while retaining the existing `EG` required check.
+3. Add `DEV-50: metadata checks are green before merge` to the ruleset while retaining the existing required check.
 4. Confirm both required checks are green on the exact head, then merge without an intervening merge.
 
 ## Consumer migration (two phases)
