@@ -5,9 +5,9 @@ name: EG
 
 # Quality gates for pull requests in this repository. KISS structure (owner
 # decision), three workflow files: this eg.yml gates pull requests,
-# eg-metadata.yml gates pull request metadata (EG-DEV-30, EG-DEV-31) in the
-# separate EG Metadata workflow, issue.yaml assists issue triage.
-# - Pull request metadata jobs live in eg-metadata.yml: label events
+# eg-pr-metadata.yml gates pull request metadata (EG-DEV-30, EG-DEV-31) in the
+# separate EG PR Metadata workflow, eg-issue-metadata.yaml assists issue triage.
+# - Pull request metadata jobs live in eg-pr-metadata.yml: label events
 #   (`labeled`/`unlabeled`) trigger only that workflow, never this one, so
 #   late label changes revalidate the metadata without rerunning the full EG
 #   pipeline (EG-DEV-31, #163).
@@ -28,7 +28,7 @@ name: EG
 #   report "success"; on pushes "skipped" is tolerated only for the explicitly
 #   allowlisted pull-request-only job IDs, so the pin effectively covers this
 #   whole file. The pull request metadata gates have their own aggregate in
-#   eg-metadata.yml (`DEV-50: metadata checks are green before merge`), which
+#   eg-pr-metadata.yml (`DEV-50: metadata checks are green before merge`), which
 #   is pinned as a separate required check. The pin blocks only
 #   pull request merges; on pushes to main the gate is the signal for the
 #   release automation and otherwise informational.
@@ -58,8 +58,8 @@ jobs:
   # passes only for the pull-request-only job IDs allowlisted in
   # PR_ONLY_JOB_IDS below (must match the jobs guarded by
   # `if: github.event_name == 'pull_request'`, enforced by a contract test).
-  # Pull request metadata (DEV-30, DEV-31) is gated in the separate EG Metadata
-  # workflow (eg-metadata.yml) with its own required aggregate.
+  # Pull request metadata (DEV-30, DEV-31) is gated in the separate EG PR Metadata
+  # workflow (eg-pr-metadata.yml) with its own required aggregate.
   eg:
     name: "DEV-50: all checks are green before merge"
     if: always()

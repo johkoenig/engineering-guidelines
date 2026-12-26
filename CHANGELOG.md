@@ -13,13 +13,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
-- Dedicated `EG Metadata` workflow (`eg-metadata.yml`) gates pull request metadata with its own required aggregate check, so late label changes revalidate
+- Dedicated `EG PR Metadata` workflow (`eg-pr-metadata.yml`) gates pull request metadata with its own required aggregate check, so late label changes revalidate
   metadata without rerunning the full EG pipeline ([#163](https://github.com/johkoenig/engineering-guidelines/issues/163))
 - EG-LAW-11: `check_spdx_headers.py` now enforces an explicit format matrix with per-format comment-style and header-position validation; `.txt` is exempt as a
   format without comment syntax ([#157](https://github.com/johkoenig/engineering-guidelines/issues/157))
 
 ### Changed
 
+- Standardized workflow names and filenames on the EG prefix: `EG PR Metadata` (`eg-pr-metadata.yml`), `EG Issue Metadata` (`eg-issue-metadata.yaml`),
+  `EG Release Tag` (`eg-release-tag.yml`, root only) ([#191](https://github.com/johkoenig/engineering-guidelines/issues/191))
 - Review wording is role-neutral (`The reviewer checks` everywhere), AI autonomy mandates are removed, EG-DEV-40 is retitled to
   `Commits disclose the responsible operator` and limited to commits ([#169](https://github.com/johkoenig/engineering-guidelines/issues/169))
 - EG-DOC-30: fence style stated explicitly — backtick fences with a language on the opening fence, a bare closing fence, one fence per example, literal fenced
@@ -34,7 +36,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   `pr-metadata` and `pr-issue-ref` ([#160](https://github.com/johkoenig/engineering-guidelines/issues/160))
 - Label criteria softened for issues and pull requests: every label except `needs-triage` counts
   ([#160](https://github.com/johkoenig/engineering-guidelines/issues/160), [#161](https://github.com/johkoenig/engineering-guidelines/issues/161))
-- Renamed `check_issue_metadata.py` to `check_item_metadata.py` (an item is an issue or a pull request) and the issue workflow to `Issue Triage` with
+- Renamed `check_issue_metadata.py` to `check_item_metadata.py` (an item is an issue or a pull request) and the issue workflow to `EG Issue Metadata` with
   `cancel-in-progress: true` and action-specific delays ([#161](https://github.com/johkoenig/engineering-guidelines/issues/161))
 - Issue triage rewrites its guidance comment to a completion notice when `needs-triage` is removed; new comments carry a marker, historical comments stay
   untouched ([#166](https://github.com/johkoenig/engineering-guidelines/issues/166))
