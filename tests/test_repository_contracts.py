@@ -252,6 +252,34 @@ class RepositoryContractTests(unittest.TestCase):
         leftovers = sorted((REPOSITORY_ROOT / ".github").rglob("test_*.py"))
         self.assertEqual([], leftovers)
 
+    def test_aggregate_gates_are_event_aware(self) -> None:
+        """Root aggregates evaluate needs event-aware; the push allowlist matches the actual pull-request-only jobs (EG-DEV-50, #185)."""
+        import yaml
+
+        workflows = REPOSITORY_ROOT / ".github" / "workflows"
+        full_ci = yaml.safe_load((workflows / "eg.yml").read_text(encoding="utf-8"))
+        jobs = full_ci["jobs"]
+        pull_request_only = {
+            job_id for job_id, job in jobs.items() if job.get("if") == "github.event_name == 'pull_request'"
+        }
+        aggregate = jobs["eg"]
+        self.assertEqual("DEV-50: all checks are green before merge", aggregate["name"])
+        self.assertEqual(set(jobs) - {"eg"}, set(aggregate["needs"]), "eg aggregate needs must cover every other job")
+        gate_step = next(step for step in aggregate["steps"] if step.get("run", "").endswith("check_aggregate_gate.py"))
+        allowlist = gate_step["env"]["PR_ONLY_JOB_IDS"]
+        self.assertEqual(pull_request_only, {job_id.strip() for job_id in allowlist.split(",") if job_id.strip()})
+        self.assertEqual("${{ github.event_name }}", gate_step["env"]["EVENT_NAME"])
+
+        metadata_ci = yaml.safe_load((workflows / "eg-metadata.yml").read_text(encoding="utf-8"))
+        triggers = metadata_ci.get("on", metadata_ci.get(True))
+        self.assertNotIn("push", triggers, "eg-metadata.yml must not gain a push trigger")
+        metadata_jobs = metadata_ci["jobs"]
+        metadata_aggregate = metadata_jobs["metadata"]
+        self.assertEqual("DEV-50: metadata checks are green before merge", metadata_aggregate["name"])
+        self.assertEqual(["pr-metadata", "pr-issue-ref"], metadata_aggregate["needs"])
+        metadata_step = next(step for step in metadata_aggregate["steps"] if step.get("run", "").endswith("check_aggregate_gate.py"))
+        self.assertFalse(metadata_step["env"]["PR_ONLY_JOB_IDS"].strip(), "metadata gate must not allowlist skips")
+
 
 if __name__ == "__main__":
     unittest.main()

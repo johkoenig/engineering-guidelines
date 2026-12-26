@@ -25,7 +25,10 @@ name: EG Metadata
 #   checks UI shows the workflow name as a display prefix only).
 #   It runs on every event (if: always(), so it also evaluates failed needs)
 #   and fails when any metadata job in this file is not green. Do not rename
-#   it without updating the ruleset in the same change.
+#   it without updating the ruleset in the same change. Evaluation is
+#   event-aware via tools/check_aggregate_gate.py: this workflow has no push
+#   trigger and no pull-request-only jobs, so only "success" passes and any
+#   "skipped" needed job fails the gate.
 # - Both metadata jobs keep least-privilege permissions (contents: read,
 #   pull-requests: read); the re-fetch on settled events needs the token.
 on:
@@ -42,7 +45,9 @@ permissions:
 jobs:
   # Single pinned gate (EG-DEV-50): the ruleset requires exactly this check
   # context on pull requests. Inner job renames only touch the needs: list
-  # below.
+  # below. tools/check_aggregate_gate.py evaluates the needs context
+  # event-aware; with no push trigger and no pull-request-only jobs the
+  # allowlist stays empty, so only "success" passes.
   metadata:
     name: "DEV-50: metadata checks are green before merge"
     if: always()
@@ -50,19 +55,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Verify all metadata gates green
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
-        run: |
-          python3 -c '
-          import json, os, sys
-          needs = json.loads(os.environ["NEEDS_JSON"])
-          failed = {k: v["result"] for k, v in needs.items() if v["result"] not in ("success", "skipped")}
-          if failed:
-              print("Not all metadata checks green before merge: " + ", ".join(f"{k}={v}" for k, v in failed.items()))
-              sys.exit(1)
-          print("All metadata checks green before merge")
-          '
+          EVENT_NAME: ${{ github.event_name }}
+          PR_ONLY_JOB_IDS: ""
+        run: python3 .github/workflows/tools/check_aggregate_gate.py
 
   pr-metadata:
     name: "DEV-31: PR labels are set"

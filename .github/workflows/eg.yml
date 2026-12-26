@@ -23,9 +23,11 @@ name: EG
 # - Exactly one aggregate job named `DEV-50: all checks are green before
 #   merge` (first job below) is pinned as the required check for this workflow
 #   in the branch protection ruleset. It runs on every event and fails when any
-#   job in this file is not green (pull-request-only jobs report "skipped" on
-#   pushes, which is tolerated), so the pin effectively covers this whole
-#   file. The pull request metadata gates have their own aggregate in
+#   job in this file is not green. Evaluation is event-aware via
+#   tools/check_aggregate_gate.py: on pull requests every needed job must
+#   report "success"; on pushes "skipped" is tolerated only for the explicitly
+#   allowlisted pull-request-only job IDs, so the pin effectively covers this
+#   whole file. The pull request metadata gates have their own aggregate in
 #   eg-metadata.yml (`DEV-50: metadata checks are green before merge`), which
 #   is pinned as a separate required check. The pin blocks only
 #   pull request merges; on pushes to main the gate is the signal for the
@@ -51,10 +53,13 @@ jobs:
   # updating the ruleset in the same change. Inner job renames only touch
   # the needs: list below. The gate runs on every event (if: always(), so it
   # also evaluates failed needs) and is the signal for the release automation
-  # on pushes; pull-request-only jobs report "skipped" there, which the
-  # verification tolerates. Pull request metadata (DEV-30, DEV-31) is gated
-  # in the separate EG Metadata workflow (eg-metadata.yml) with its own
-  # required aggregate.
+  # on pushes. tools/check_aggregate_gate.py evaluates the needs context
+  # event-aware: on pull requests only "success" passes; on pushes "skipped"
+  # passes only for the pull-request-only job IDs allowlisted in
+  # PR_ONLY_JOB_IDS below (must match the jobs guarded by
+  # `if: github.event_name == 'pull_request'`, enforced by a contract test).
+  # Pull request metadata (DEV-30, DEV-31) is gated in the separate EG Metadata
+  # workflow (eg-metadata.yml) with its own required aggregate.
   eg:
     name: "DEV-50: all checks are green before merge"
     if: always()
@@ -62,19 +67,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Verify all gates green
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
-        run: |
-          python3 -c '
-          import json, os, sys
-          needs = json.loads(os.environ["NEEDS_JSON"])
-          failed = {k: v["result"] for k, v in needs.items() if v["result"] not in ("success", "skipped")}
-          if failed:
-              print("Not all checks green before merge: " + ", ".join(f"{k}={v}" for k, v in failed.items()))
-              sys.exit(1)
-          print("All checks green before merge")
-          '
+          EVENT_NAME: ${{ github.event_name }}
+          PR_ONLY_JOB_IDS: branch-name,ai-attribution,commit-messages,rule-last-change
+        run: python3 .github/workflows/tools/check_aggregate_gate.py
 
   tool-tests:
     name: "DEV-50: tool contract tests pass"

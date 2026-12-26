@@ -61,6 +61,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   a new repository-contract test guards the field ([#158](https://github.com/johkoenig/engineering-guidelines/issues/158))
 - EG-DEV-31 rule and metadata gates prescribed conflicting label sets; rule, triage bot, and gates now share one criteria definition
   ([#161](https://github.com/johkoenig/engineering-guidelines/issues/161))
+- Root aggregates accepted `skipped` needed jobs on every event, so unexpectedly skipped required jobs could pass; `check_aggregate_gate.py` now requires
+  `success` on `pull_request`, allows `skipped` on `push` only for allowlisted jobs ([#185](https://github.com/johkoenig/engineering-guidelines/issues/185))
 
 ### Security
 
