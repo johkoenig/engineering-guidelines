@@ -3,7 +3,7 @@ id: EG-LAW-20
 title: AUTHORS.md names every contributor
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.1-dev.0
+last-change: 2.1.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
