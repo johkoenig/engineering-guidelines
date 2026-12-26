@@ -30,6 +30,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Fixed
 
+- `AGENTS.md` (root and template): replaced the human-only merge rule with the delegation paradigm — approving and merging may be delegated; the repository
+  owner remains responsible for the system-side approval ([#164](https://github.com/johkoenig/engineering-guidelines/issues/164))
 - Issue templates declared `description` instead of the GitHub-required `about` frontmatter key and failed to load; all six template copies now use `about`, and
   a new repository-contract test guards the field ([#158](https://github.com/johkoenig/engineering-guidelines/issues/158))
 - EG-DEV-31 rule and metadata gates prescribed conflicting label sets; rule, triage bot, and gates now share one criteria definition
