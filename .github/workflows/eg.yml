@@ -467,7 +467,7 @@ jobs:
         run: python3 .github/workflows/tools/generate_rule_index.py --check
 
   rule-last-change:
-    name: "rule changes bump their last-change version marker"
+    name: "DEV-11: rule changes bump their last-change version marker"
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5

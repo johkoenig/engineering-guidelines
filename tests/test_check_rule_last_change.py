@@ -72,11 +72,58 @@ class MarkerErrorTests(unittest.TestCase):
         self.assertEqual(chk.marker_errors([], "2.0.0-dev.0"), [])
 
 
+class RolloverErrorTests(unittest.TestCase):
+    """rollover_errors enforces the post-release dev-version rollover (EG-DEV-11)."""
+
+    def test_unchanged_stable_head_fails(self) -> None:
+        errors = chk.rollover_errors("2.1.0", "2.1.0")
+        self.assertTrue(any("stable" in error and "next dev version" in error for error in errors))
+
+    def test_newer_stable_head_fails(self) -> None:
+        errors = chk.rollover_errors("2.1.0", "2.1.1")
+        self.assertTrue(errors)
+
+    def test_older_stable_head_fails(self) -> None:
+        errors = chk.rollover_errors("2.1.0", "2.0.9")
+        self.assertTrue(errors)
+
+    def test_older_dev_head_fails(self) -> None:
+        errors = chk.rollover_errors("2.1.0", "2.1.0-dev.0")
+        self.assertTrue(errors)
+
+    def test_newer_dev_head_passes(self) -> None:
+        self.assertEqual(chk.rollover_errors("2.1.0", "2.1.1-dev.0"), [])
+
+    def test_newer_minor_dev_head_passes(self) -> None:
+        self.assertEqual(chk.rollover_errors("2.1.0", "2.2.0-dev.0"), [])
+
+    def test_unchanged_dev_base_passes(self) -> None:
+        self.assertEqual(chk.rollover_errors("2.1.0-dev.0", "2.1.0-dev.0"), [])
+
+    def test_newer_dev_base_passes(self) -> None:
+        self.assertEqual(chk.rollover_errors("2.1.0-dev.0", "2.1.0-dev.1"), [])
+
+    def test_dev_to_stable_release_head_passes(self) -> None:
+        self.assertEqual(chk.rollover_errors("2.1.0-dev.0", "2.1.0"), [])
+
+    def test_invalid_base_version_fails(self) -> None:
+        errors = chk.rollover_errors("not-a-version", "2.1.1-dev.0")
+        self.assertTrue(any("invalid version" in error for error in errors))
+
+    def test_invalid_head_version_fails(self) -> None:
+        errors = chk.rollover_errors("2.1.0", "2026-12-27")
+        self.assertTrue(any("invalid version" in error for error in errors))
+
+
 class MainTests(unittest.TestCase):
     """main wires diff, marker read, and validation together."""
 
     def run_main(
-        self, argv: list[str], changes: list[tuple[str, str | None]], current: str = "2.0.0-dev.0"
+        self,
+        argv: list[str],
+        changes: list[tuple[str, str | None]],
+        current: str = "2.0.0-dev.0",
+        base_version: str | None = None,
     ) -> tuple[int, str]:
         """Run main() with mocked git access and return (exit code, output).
 
@@ -84,17 +131,22 @@ class MainTests(unittest.TestCase):
             argv (list[str]): Command-line arguments after the script name.
             changes (list[tuple[str, str | None]]): (path, head_marker) pairs that the
                 mocked diff and marker reads produce.
-            current (str): Current version returned by the mocked version read.
+            current (str): Current version returned by the mocked version read at head.
+            base_version (str | None): Version returned at base; defaults to current,
+                which keeps a dev base for the pre-existing test cases.
 
         Returns:
             tuple[int, str]: (exit code, printed output) of main().
         """
+        base = base_version if base_version is not None else current
         buffer = io.StringIO()
         with (
             mock.patch.object(sys, "argv", ["check_rule_last_change.py", *argv]),
             mock.patch.object(chk, "changed_rule_files", return_value=[path for path, _ in changes]),
             mock.patch.object(chk, "last_change_at", side_effect=lambda rev, path: dict(changes).get(path)),
-            mock.patch.object(rule_metadata, "read_current_version", return_value=current),
+            mock.patch.object(
+                rule_metadata, "read_current_version", side_effect=lambda root, rev=None: base if rev == "base" else current
+            ),
             redirect_stdout(buffer),
         ):
             code = chk.main()
@@ -130,6 +182,32 @@ class MainTests(unittest.TestCase):
 
     def test_no_changed_rules_passes(self) -> None:
         code, out = self.run_main(["base", "head"], [])
+        self.assertEqual(code, 0)
+
+    def test_stable_base_unchanged_stable_head_fails(self) -> None:
+        code, out = self.run_main(["base", "head"], [], current="2.1.0", base_version="2.1.0")
+        self.assertEqual(code, 1)
+        self.assertIn("next dev version", out)
+
+    def test_stable_base_newer_stable_head_fails(self) -> None:
+        code, _ = self.run_main(["base", "head"], [], current="2.1.1", base_version="2.1.0")
+        self.assertEqual(code, 1)
+
+    def test_stable_base_older_dev_head_fails(self) -> None:
+        code, _ = self.run_main(["base", "head"], [], current="2.1.0-dev.0", base_version="2.1.0")
+        self.assertEqual(code, 1)
+
+    def test_stable_base_newer_dev_head_passes(self) -> None:
+        code, out = self.run_main(["base", "head"], [], current="2.1.1-dev.0", base_version="2.1.0")
+        self.assertEqual(code, 0)
+        self.assertIn("passed", out)
+
+    def test_dev_base_unchanged_dev_head_passes(self) -> None:
+        code, _ = self.run_main(["base", "head"], [], current="2.1.0-dev.0", base_version="2.1.0-dev.0")
+        self.assertEqual(code, 0)
+
+    def test_dev_base_stable_release_head_passes(self) -> None:
+        code, _ = self.run_main(["base", "head"], [], current="2.1.0", base_version="2.1.0-dev.0")
         self.assertEqual(code, 0)
 
 

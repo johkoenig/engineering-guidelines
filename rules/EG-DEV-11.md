@@ -3,7 +3,7 @@ id: EG-DEV-11
 title: Versions follow Semantic Versioning
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.0
+last-change: 2.1.1-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -53,6 +53,8 @@ v1.0           # missing patch version
 
 - **Pipeline**: Release tagging checked in CI
 - `.github/workflows/tools/stamp_release_markers.py` stamps release markers
+- `.github/workflows/tools/check_rule_last_change.py` enforces the post-release rollover in pull requests: when the base carries a stable version, the head must
+  carry a semver-newer prerelease version
 - Violations are blocking
 
 ## References

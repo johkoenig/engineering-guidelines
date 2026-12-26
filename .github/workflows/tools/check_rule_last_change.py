@@ -7,6 +7,12 @@ current version from .eg.yaml (the full dev version during
 development, the release version at release). The check compares base and head
 of a pull request and fails when a changed rule file carries any other marker.
 
+The same pull request path also enforces the post-release version rollover
+(EG-DEV-11): when the base carries a stable version, the head must carry a
+semver-newer prerelease version, so work continues directly with the next dev
+version instead of merging an unchanged or another stable version. A dev base
+keeps the established dev-to-dev and dev-to-stable release paths.
+
 Usage:
     python3 .github/workflows/tools/check_rule_last_change.py <base-sha> <head-sha>
 """
@@ -99,12 +105,48 @@ def marker_errors(changes: list[tuple[str, str | None]], current: str) -> list[s
     return errors
 
 
-def main() -> int:
-    """Check that every rule file changed between base and head carries the current marker.
+def rollover_errors(base_version: str, head_version: str) -> list[str]:
+    """Return errors when the head version does not roll the base version forward (EG-DEV-11).
+
+    When the pull request base carries a stable version, the head must carry a
+    semver-newer prerelease version: after a release, work continues directly
+    with the next dev version. An unchanged stable head, another stable head,
+    or a dev head that is not semver-newer fails. A dev base keeps the
+    established dev-to-dev and dev-to-stable release paths unchanged.
+
+    Args:
+        base_version (str): Current version from .eg.yaml at the pull request base.
+        head_version (str): Current version from .eg.yaml at the pull request head.
 
     Returns:
-        int: 0 when all changed rule files carry the current marker, 1 on marker
-            errors, 2 on usage or git errors.
+        list[str]: One error message per rollover violation, empty when the
+            rollover is valid or the base is a dev version.
+    """
+    try:
+        base_key = rule_metadata.version_key(base_version)
+        head_key = rule_metadata.version_key(head_version)
+        _, _, _, base_prerelease = rule_metadata.parse_marker(base_version)
+        _, _, _, head_prerelease = rule_metadata.parse_marker(head_version)
+    except ValueError as error:
+        return [f"invalid version for the rollover check: {error}"]
+    if base_prerelease is not None:
+        return []
+    if head_prerelease is None or head_key <= base_key:
+        return [
+            f".eg.yaml: base version {base_version!r} is stable, but head version {head_version!r} is not a "
+            f"semver-newer prerelease. After a release, work continues directly with the next dev version "
+            f"(EG-DEV-11): set guidelines_version to the next dev version (for example a patch dev bump)."
+        ]
+    return []
+
+
+def main() -> int:
+    """Check marker and version rollover between base and head of a pull request.
+
+    Returns:
+        int: 0 when all changed rule files carry the current marker and the
+            version rollover is valid, 1 on marker or rollover errors, 2 on
+            usage or git errors.
     """
     if len(sys.argv) != 3:
         print("Usage: check_rule_last_change.py <base-sha> <head-sha>")
@@ -112,11 +154,12 @@ def main() -> int:
     base, head = sys.argv[1], sys.argv[2]
     try:
         current = rule_metadata.read_current_version(REPO_ROOT, rev=head)
+        base_version = rule_metadata.read_current_version(REPO_ROOT, rev=base)
         changes = [(path, last_change_at(head, path)) for path in changed_rule_files(base, head)]
     except RuntimeError as git_error:
         print(f"ERROR: git failed: {git_error}")
         return 2
-    errors = marker_errors(changes, current)
+    errors = rollover_errors(base_version, current) + marker_errors(changes, current)
     for error in errors:
         print(f"ERROR: {error}")
     if errors:
