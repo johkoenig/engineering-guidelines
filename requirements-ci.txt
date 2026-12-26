@@ -16,3 +16,5 @@ jsonschema==4.26.0
 pyyaml==6.0.5
 types-jsonschema==4.26.0.20261224
 types-PyYAML==6.0.12.20261223
+markdown-it-py==4.3.0
+mdurl==0.1.2

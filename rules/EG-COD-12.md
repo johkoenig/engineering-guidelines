@@ -3,7 +3,7 @@ id: EG-COD-12
 title: Names are descriptive and consistent
 enforcement: review
 binding: SHOULD
-last-change: 2.0.0
+last-change: 2.0.1-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -29,23 +29,25 @@ Names are descriptive and used consistently across the whole software:
 
 ### ✅ Good
 
-````python
+```python
 # Descriptive and consistent
 velocity = calculate_velocity(distance, time)
 user_id = get_user_id(username)
-```text
+```
+
 ```java
 // Established domain abbreviation
 double v = calculateVelocity(double distance, double time);
-````
+```
 
 ### ❌ Bad
 
-````python
+```python
 # Unclear, inconsistent
 d = calculate(x, y)  # what is d? what are x and y?
 uid = get_uid(un)    # inconsistent with user_id elsewhere
-```text
+```
+
 ## Enforcement
 
 - **Review**: Human review checks naming quality and consistency
@@ -54,4 +56,3 @@ uid = get_uid(un)    # inconsistent with user_id elsewhere
 ## References
 
 - Related: EG-COD-60 (Code is fully documented at every level)
-````

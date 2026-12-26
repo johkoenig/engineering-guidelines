@@ -3,7 +3,7 @@ id: EG-SEC-11
 title: Only synthetic data is used
 enforcement: review
 binding: SHOULD
-last-change: 2.0.0
+last-change: 2.0.1-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -29,16 +29,17 @@ Only **synthetic data** is used:
 
 ### ✅ Good
 
-````python
+```python
 # Synthetic test data
 user = {"name": "Test User", "email": "test@example.com"}
-```text
+```
+
 ### ❌ Bad
 
 ```python
 # Real personal data
 user = {"name": "John Doe", "email": "john.doe@company.com"}
-````
+```
 
 ## Enforcement
 

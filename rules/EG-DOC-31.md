@@ -3,7 +3,7 @@ id: EG-DOC-31
 title: Tables are compact
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.0
+last-change: 2.0.1-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -26,12 +26,13 @@ Classic Markdown cannot handle tables properly, so dedicated formats and linters
 
 ### ✅ Good
 
-````markdown
+```markdown
 | Name | Value |
 |---|---|
 | foo | bar |
 | longer-name | even-longer-value |
-```text
+```
+
 ### ❌ Bad
 
 ```markdown
@@ -39,21 +40,21 @@ Classic Markdown cannot handle tables properly, so dedicated formats and linters
 |---|---|
 | foo | bar |
 | longer-name | even-longer-value |
-````
+```
 
 ## Enforcement
 
 - **Pipeline**: Pinned tooling runs in CI:
 
-````bash
+```bash
 mdformat --wrap 160 --number <files>
 python3 .github/workflows/tools/compact_tables.py <files>
 npx --yes markdownlint-cli2@0.25.0 --config .markdownlint.yaml "**/*.md"
-```text
+```
+
 - Violations are blocking
 
 ## References
 
 - Related: EG-DOC-30 (Markdown documents are formatted and uniform)
 - Tool: `.github/workflows/tools/compact_tables.py`
-````
