@@ -44,6 +44,6 @@ resolves, EG-DEV-30)
 <summary>Agent-only details (collapsed — optional)</summary>
 
 <!-- Prompts, plans, tool logs, and other agent-only information goes here.
-     Human reviewers can skip this section. -->
+     Reviewers can skip this section. -->
 
 </details>

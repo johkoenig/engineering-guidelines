@@ -20,4 +20,4 @@
 ## AI autonomy
 
 - AI agents may commit locally and, after explicit owner approval, push branches and open pull requests.
-- Merging is always a human decision; AI agents never merge pull requests.
+- The owner decides review, approval, merging, and the permitted agent autonomy for this repository.

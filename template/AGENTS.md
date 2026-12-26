@@ -11,8 +11,8 @@
 ## Non-negotiables
 
 - CI is the gate: every pull request and every push to `main` must be green before merging.
-- `main` is protected: no direct pushes; changes only via pull request with at least one human review; auto-merge and delete-on-merge are enabled.
+- `main` is protected: no direct pushes; changes only via pull request; auto-merge and delete-on-merge are enabled.
 - Never commit secrets, tokens, or personal data. Use synthetic data in tests, issues, and docs.
 - Never push placeholder content; half-done work stays on a local branch.
-- The project owner defines how far AI agents may act autonomously (for example pushing or opening pull requests); merging is always a human decision.
+- The project owner or PO decides review, approval, merging, and how far AI agents may act autonomously (for example pushing or opening pull requests).
 - Follow the Conventional Commits, branching, release, and documentation conventions from the guidelines repository.
