@@ -1234,6 +1234,32 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
         self.assertIn('args+=(--tag "$RELEASE_TAG")', self.workflow)
         self.assertIn('args+=(--release-id "$RELEASE_ID")', self.workflow)
 
+    def test_recovery_tag_input_description_matches_final_tag_validation(self) -> None:
+        """REQ-04: the recovery tag input wording and the final-tag validation enforce the same suffix-less contract (EG-DEV-11)."""
+        import yaml
+
+        document = yaml.safe_load(self.workflow)
+        triggers = document.get("on", document.get(True))
+        description = triggers["workflow_dispatch"]["inputs"]["tag"]["description"]
+        self.assertIsInstance(description, str)
+        self.assertIn("suffix-less", description)
+        self.assertIn("vX.Y.Z", description)
+        self.assertIn("final", description)
+        self.assertNotIn("optional", description)
+        suffix_form_examples = {
+            "pre-release": ("1.2.3-rc.1", "1.2.3a1"),
+            "development": ("1.2.3-dev.0", "1.2.3.dev0"),
+            "post-release": ("1.2.3.post1",),
+            "local": ("1.2.3+local",),
+            "build": ("1.2.3+build.5",),
+        }
+        for form, examples in suffix_form_examples.items():
+            with self.subTest(form=form):
+                self.assertIn(form, description)
+                for example in examples:
+                    self.assertTrue(release_tag.version_is_prerelease(example), example)
+        self.assertFalse(release_tag.version_is_prerelease("1.2.3"))
+
     def test_ci_runs_release_tool_tests(self) -> None:
         """The main CI workflow executes the release tool unit tests."""
         workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
