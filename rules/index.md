@@ -48,7 +48,7 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - [EG-DOC-31 — Tables are compact](EG-DOC-31.md)
 - [EG-DOC-32 — Links in documentation are valid](EG-DOC-32.md)
 - [EG-DOC-40 — Architecture decisions are recorded as ADRs](EG-DOC-40.md)
-- [EG-DOC-41 — Changelog entries are short and contain a link](EG-DOC-41.md)
+- [EG-DOC-41 — Changelog entries are one line and end with a link](EG-DOC-41.md)
 
 ### law (5)
 
@@ -95,7 +95,7 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - [EG-DOC-30 — Markdown documents are formatted and uniform](EG-DOC-30.md)
 - [EG-DOC-31 — Tables are compact](EG-DOC-31.md)
 - [EG-DOC-32 — Links in documentation are valid](EG-DOC-32.md)
-- [EG-DOC-41 — Changelog entries are short and contain a link](EG-DOC-41.md)
+- [EG-DOC-41 — Changelog entries are one line and end with a link](EG-DOC-41.md)
 - [EG-LAW-10 — Every repository carries a LICENSE file](EG-LAW-10.md)
 - [EG-LAW-11 — Commentable files carry SPDX headers](EG-LAW-11.md)
 - [EG-LAW-20 — AUTHORS.md names every contributor](EG-LAW-20.md)
@@ -126,6 +126,7 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 ## By last change
 
 - 2.1.1-dev.0 · [EG-DEV-11 — Versions follow Semantic Versioning](EG-DEV-11.md)
+- 2.1.1-dev.0 · [EG-DOC-41 — Changelog entries are one line and end with a link](EG-DOC-41.md)
 - 2.1.0 · [EG-COD-12 — Names are descriptive and consistent](EG-COD-12.md)
 - 2.1.0 · [EG-COD-13 — Existing code is reused whenever possible](EG-COD-13.md)
 - 2.1.0 · [EG-COD-20 — Strict typing is enforced](EG-COD-20.md)
@@ -150,7 +151,6 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - 2.1.0 · [EG-DOC-30 — Markdown documents are formatted and uniform](EG-DOC-30.md)
 - 2.1.0 · [EG-DOC-31 — Tables are compact](EG-DOC-31.md)
 - 2.1.0 · [EG-DOC-40 — Architecture decisions are recorded as ADRs](EG-DOC-40.md)
-- 2.1.0 · [EG-DOC-41 — Changelog entries are short and contain a link](EG-DOC-41.md)
 - 2.1.0 · [EG-LAW-11 — Commentable files carry SPDX headers](EG-LAW-11.md)
 - 2.1.0 · [EG-LAW-20 — AUTHORS.md names every contributor](EG-LAW-20.md)
 - 2.1.0 · [EG-LAW-22 — Third-party licenses are compatible with the repository license](EG-LAW-22.md)
