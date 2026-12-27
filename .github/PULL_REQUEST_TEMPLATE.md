@@ -29,8 +29,8 @@ resolves, EG-DEV-30)
      a high level, and how to verify the change. A reviewer who has not read
      the diff yet must be able to tell all three from this section alone.
      Do NOT restate the diff file by file, paste raw tool output, or pad with
-     filler. Further details (prompts, plans, tool logs) go into the collapsed
-     details block at the bottom. -->
+     filler. Keep prompts, plans, tool logs, private references, and other
+     auxiliary material out of the public pull request body. -->
 
 ## Verification evidence
 
@@ -52,14 +52,3 @@ resolves, EG-DEV-30)
 - [ ] Diagnostics use structured field selection and synthetic data (EG-SEC-11)
 - [ ] Commit messages follow Conventional Commits (EG-DEV-10) with AI attribution (EG-DEV-40)
 - [ ] PR description is written for readers: problem, high-level change, and verification are clear without reading the diff
-- [ ] Agent-only details (prompts, plans, tool logs) are collapsed in a `details` block below, not in the visible text
-
----
-
-<details>
-<summary>Agent-only details (collapsed — optional)</summary>
-
-<!-- Prompts, plans, tool logs, and other agent-only information goes here.
-     Reviewers can skip this section. -->
-
-</details>

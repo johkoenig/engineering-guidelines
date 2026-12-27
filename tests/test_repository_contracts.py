@@ -61,6 +61,16 @@ class RepositoryContractTests(unittest.TestCase):
                     f"missing required file: {relative}",
                 )
 
+    def test_pull_request_template_has_no_agent_only_details(self) -> None:
+        """PR templates keep agent-only and private material out of the public body (#202)."""
+        for prefix in (REPOSITORY_ROOT, REPOSITORY_ROOT / "template"):
+            template = (prefix / ".github" / "PULL_REQUEST_TEMPLATE.md").read_text(encoding="utf-8")
+            with self.subTest(prefix=prefix):
+                self.assertNotIn("<details", template)
+                self.assertNotIn("Agent-only details", template)
+                self.assertNotIn("collapsed in a `details` block", template)
+                self.assertIn("prompts, plans, tool logs, private references", template)
+
     def test_dependabot_is_weekly_and_grouped(self) -> None:
         """Dependabot runs at least weekly and groups updates per ecosystem (EG-SEC-31)."""
         config = (REPOSITORY_ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8")

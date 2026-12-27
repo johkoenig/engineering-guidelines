@@ -23,6 +23,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Removed
 
+- Remove the agent-only details block and checklist entry from the pull request template ([#202](https://github.com/johkoenig/engineering-guidelines/issues/202))
+
 ### Fixed
 
 - EG-DEV-11: enforce post-release version rollover and move to `2.1.1-dev.0` ([#198](https://github.com/johkoenig/engineering-guidelines/issues/198))
