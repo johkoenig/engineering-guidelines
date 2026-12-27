@@ -27,6 +27,9 @@ use its native version format:
 - The authoritative core is exactly **MAJOR.MINOR.PATCH**: three canonical numeric components without leading zeroes; epochs, extra release segments, and
   missing components are rejected in both syntax families
 - **Suffixes** mark non-final versions: SemVer pre-release identifiers and build metadata, PEP 440 pre-release, post-release, development, and local segments
+- **Terminology**: numeric prerelease identifiers are not build metadata — SemVer build metadata appears only after `+` (for example `2.0.0-dev.0+build.5`),
+  while the numeric components of a pre-release suffix (for example the `0` in `2.0.0-dev.0`) are prerelease identifiers
+- **PEP 440 development serial**: the trailing number of a development release segment (for example the `0` in `2.0.0.dev0`) is its development serial number
 - Only a suffix-less `X.Y.Z` version is a **final release** and eligible for a release tag; a tag may add the leading `v`, but no version suffix is allowed —
   `v1.2.3` is tag-eligible, while `v1.2.3-rc.1`, `v1.2.3.dev0`, and `v1.2.3+build.5` are not
 - Each release has **exactly one commit** that carries the final release version
@@ -48,9 +51,10 @@ generation, and rollover comparison are unchanged.
 1.0.0          # final release, tag-eligible as v1.0.0
 1.1.0          # new feature, backwards compatible (final)
 1.1.1          # bug fix (final)
-2.0.0-dev.0    # SemVer development version (non-final, never tagged)
+2.0.0-dev.0    # SemVer dev pre-release; 0 is a numeric prerelease identifier (non-final, never tagged)
 2.0.0-rc.1     # SemVer release candidate (non-final, never tagged)
-2.0.0.dev0     # PEP 440 development release (non-final, never tagged)
+2.0.0-dev.0+build.5  # SemVer build metadata after + (non-final, never tagged)
+2.0.0.dev0     # PEP 440 development release; 0 is the development serial (non-final, never tagged)
 2.0.0a1        # PEP 440 alpha release (non-final, never tagged)
 2.0.0.post1    # PEP 440 post release (non-final, never tagged)
 ```

@@ -71,6 +71,23 @@ class RepositoryContractTests(unittest.TestCase):
                 self.assertNotIn("collapsed in a `details` block", template)
                 self.assertIn("prompts, plans, tool logs, private references", template)
 
+    def test_eg_dev11_version_terminology_is_exact(self) -> None:
+        """EG-DEV-11 distinguishes numeric prerelease identifiers, `+` build metadata, and PEP 440 development serials (#204, VER-06).
+
+        The asserted phrases sit at the start of their bullets so the mdformat wrap (160) cannot split them across lines.
+        """
+        rule = (REPOSITORY_ROOT / "rules" / "EG-DEV-11.md").read_text(encoding="utf-8")
+        for phrase in (
+            "numeric prerelease identifiers",
+            "are not build metadata",
+            "build metadata appears only after",
+            "development serial",
+            "MAJOR.MINOR.PATCH",
+            "suffix-less",
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, rule)
+
     def test_dependabot_is_weekly_and_grouped(self) -> None:
         """Dependabot runs at least weekly and groups updates per ecosystem (EG-SEC-31)."""
         config = (REPOSITORY_ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8")
