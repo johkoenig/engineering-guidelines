@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Recovery release tag (vX.Y.Z, including an optional SemVer pre-release or build suffix)
+        description: Recovery release tag (suffix-less vX.Y.Z final release only; pre-release, development, post-release, local, and build suffixes are invalid)
         required: true
         type: string
       commit:
