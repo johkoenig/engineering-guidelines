@@ -63,9 +63,9 @@ jobs:
         with:
           persist-credentials: false
       # TODO Python: setup uv, ruff check, ruff format --check, mypy --strict
-      # (EG-COD-20), pytest with coverage floor 80 (blocking, EG-COD-51).
+      # (EG-COD-20), pytest with productive code coverage floor 80 (blocking, EG-COD-51).
       # TODO Java: mvnw verify with Checkstyle, SpotBugs, ArchUnit (EG-COD-10),
-      # coverage floor 80 (EG-COD-51).
+      # productive code coverage floor 80 (EG-COD-51).
       # TODO all: markdownlint-cli2 with .markdownlint.yaml, mdformat --check
       # (EG-DOC-30), Semgrep and CodeQL as blocking SAST gates (EG-SEC-20).
 

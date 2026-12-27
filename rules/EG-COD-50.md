@@ -3,7 +3,7 @@ id: EG-COD-50
 title: Tests are scoped to their own unit's responsibility
 enforcement: review
 binding: MUST
-last-change: 2.1.0
+last-change: 2.1.1-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -50,5 +50,5 @@ Function A tests → also test function B's edge cases (belongs to B's tests)
 ## References
 
 - Related: EG-COD-10 (Code is organized in clear layers)
-- Related: EG-COD-51 (Code coverage is at least 80 percent)
+- Related: EG-COD-51 (Productive code coverage is at least 80 percent)
 - Related: EG-COD-52 (Every test asserts a defined expectation)
