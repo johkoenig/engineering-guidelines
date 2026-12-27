@@ -423,7 +423,7 @@ jobs:
         run: python3 .github/workflows/tools/check_changelog.py
 
   coverage:
-    name: "COD-51: tool coverage meets floor"
+    name: "COD-51: productive code coverage meets floor"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -433,11 +433,11 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - name: Tool coverage floor 80 percent (COD-51)
+      - name: Productive code coverage floor 80 percent (COD-51)
         run: |
           pip install -r requirements-ci.txt
-          coverage run --source=. -m unittest discover -s tests -p 'test_*.py'
-          coverage report --include='.github/workflows/tools/*.py' --fail-under=80
+          coverage run --source='.github/workflows/tools' -m unittest discover -s tests -p 'test_*.py'
+          coverage report --fail-under=80
 
   action-pins:
     name: "SEC-21: actions are pinned to commit SHAs"

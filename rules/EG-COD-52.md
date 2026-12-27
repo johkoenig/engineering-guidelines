@@ -3,7 +3,7 @@ id: EG-COD-52
 title: Every test asserts a defined expectation
 enforcement: review
 binding: MUST
-last-change: 2.1.0
+last-change: 2.1.1-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -51,4 +51,4 @@ def test_calculate_total():
 ## References
 
 - Related: EG-COD-50 (Tests are scoped to their own unit's responsibility)
-- Related: EG-COD-51 (Code coverage is at least 80 percent)
+- Related: EG-COD-51 (Productive code coverage is at least 80 percent)
