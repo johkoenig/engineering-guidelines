@@ -123,10 +123,13 @@ jobs:
       - name: mdformat + compact tables, then fail on diff
         # SKILL.md frontmatter, .github templates, and the generated rule index
         # (rules/index.md is canonical by its generator, verified by rule-index) are
-        # not mdformat-managed
+        # not mdformat-managed. CHANGELOG.md is formatted separately without wrapping:
+        # EG-DOC-41 requires one physical line per entry, even when an invisible URL
+        # makes the raw source line longer than 160 characters.
         run: |
-          FILES=$(git ls-files '*.md' | grep -v -e '/.github/' -e '^.github/' -e 'SKILL.md' -e '^rules/index.md$')
+          FILES=$(git ls-files '*.md' | grep -v -e '/.github/' -e '^.github/' -e 'SKILL.md' -e '^rules/index.md$' -e '^CHANGELOG.md$')
           mdformat --wrap 160 --number $FILES
+          mdformat --wrap keep --end-of-line keep --number CHANGELOG.md
           python3 .github/workflows/tools/compact_tables.py $FILES
           git diff --exit-code
 
