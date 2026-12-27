@@ -310,46 +310,84 @@ class CommitIdPatternTests(unittest.TestCase):
                 self.assertIsNone(release_tag.COMMIT_PATTERN.fullmatch(commit_id))
 
 
-class SemanticVersionTests(unittest.TestCase):
-    """Verify SemVer validation and precedence used by rollover guards."""
+class VersionFormatTests(unittest.TestCase):
+    """Verify dual-scheme SemVer/PEP 440 handling (EG-DEV-11, VER-01 through VER-05)."""
 
     def test_development_marker_detection(self) -> None:
-        """Only the -dev.N prerelease family counts as a development version."""
+        """Both the SemVer '-dev.N' family and PEP 440 '.devN' releases count as development versions."""
         for version, expected in (
             ("1.4.0-dev.0", True),
             ("1.4.0-dev.12", True),
+            ("1.4.0-dev", True),
             ("1.4.0", False),
             ("1.4.0-rc.1", False),
             ("1.4.0-alpha", False),
-            ("1.4.0-dev", True),
+            ("1.4.0.dev0", True),
+            ("1.4.0.dev12", True),
+            ("1.4.0a1", False),
+            ("1.4.0.post1", False),
         ):
             with self.subTest(version=version):
                 self.assertEqual(expected, release_tag.version_is_development(version))
 
-    def test_valid_semver_variants(self) -> None:
-        """Stable, prerelease, and build-suffixed tags are accepted."""
-        for tag in (TAG, "v1.2.3-rc.1", "v1.2.3+build.5", "v0.0.0", "v1.2.3-rc.1+build.5"):
+    def test_valid_version_tag_variants(self) -> None:
+        """Well-formed SemVer and PEP 440 tags parse, including suffixed non-final forms."""
+        for tag in (
+            TAG,
+            "v1.2.3-rc.1",
+            "v1.2.3+build.5",
+            "v0.0.0",
+            "v1.2.3-rc.1+build.5",
+            "v2.0.0.dev0",
+            "v2.0.0a1",
+            "v2.0.0.post1",
+            "v2.0.0.dev0+local",
+        ):
             with self.subTest(tag=tag):
                 self.assertEqual(tag[1:], release_tag.parse_tag(tag))
 
     def test_invalid_tags_fail(self) -> None:
-        """Malformed and non-SemVer tag names are rejected."""
+        """Malformed tags and cores outside the strict three-component contract are rejected."""
         for tag in (
             "1.2.3",
             "v1.2",
+            "v1.0",
             "v01.2.3",
+            "v1.02.3",
+            "v1.2.04",
             "v1.2.3-01",
             "v1.2.3+",
             "v1.2.3-",
             "v1.2.3-alpha..1",
+            "v1!2.0.0",
+            "v1.2.3.4",
+            "v2024.01.15",
             f"v{'1' * release_tag.MAX_VERSION_CHARS}.0.0",
         ):
             with self.subTest(tag=tag):
                 with self.assertRaises(release_tag.ReleaseError):
                     release_tag.parse_tag(tag)
 
+    def test_strict_core_rejections_are_actionable(self) -> None:
+        """VER-01: cores outside the contract fail with an actionable message naming the core rule."""
+        for version in ("1.2", "1.2.3.4", "1!2.0.0", "01.2.3", "1.02.3", "1.2.04", "v1.0", "2024.01.15"):
+            with self.subTest(version=version):
+                with self.assertRaises(release_tag.ReleaseError) as caught:
+                    release_tag.parse_version_parts(version)
+                self.assertIn("MAJOR.MINOR.PATCH", str(caught.exception))
+
+    def test_core_components_retain_numeric_values(self) -> None:
+        """VER-01: valid cores keep their numeric MAJOR/MINOR/PATCH values in both syntax families."""
+        self.assertEqual((1, 2, 3, None), release_tag.parse_version_parts("1.2.3"))
+        self.assertEqual((0, 0, 0, None), release_tag.parse_version_parts("0.0.0"))
+        self.assertEqual((2, 0, 0, "-dev.0"), release_tag.parse_version_parts("2.0.0-dev.0"))
+        self.assertEqual((2, 0, 0, ".dev0"), release_tag.parse_version_parts("2.0.0.dev0"))
+        self.assertEqual((2, 0, 0, ".dev12"), release_tag.parse_version_parts("2.0.0.dev12"))
+        with self.assertRaises(release_tag.ReleaseError):
+            release_tag.parse_version_parts("01.2.3")
+
     def test_semver_precedence_sequence(self) -> None:
-        """Prerelease identifiers follow the SemVer precedence specification."""
+        """VER-02: prerelease identifiers follow the SemVer precedence specification."""
         versions = [
             "1.0.0-alpha",
             "1.0.0-alpha.1",
@@ -369,29 +407,74 @@ class SemanticVersionTests(unittest.TestCase):
         self.assertEqual(0, release_tag.compare_versions("1.2.3+one", "1.2.3+two"))
 
     def test_numeric_prerelease_identifiers_compare_numerically(self) -> None:
-        """Multi-digit numeric identifiers order numerically, not lexicographically."""
+        """VER-02: multi-digit numeric identifiers order numerically, not lexicographically."""
         self.assertEqual(-1, release_tag.compare_versions("2.1.0-dev.2", "2.1.0-dev.10"))
         self.assertEqual(1, release_tag.compare_versions("2.1.0-dev.10", "2.1.0-dev.2"))
         self.assertEqual(-1, release_tag.compare_versions("2.1.0-rc.2", "2.1.0-rc.10"))
 
     def test_mixed_prerelease_identifier_precedence(self) -> None:
-        """Numeric identifiers precede alphanumeric ones; shorter lists precede longer ones."""
+        """VER-02: numeric identifiers precede alphanumeric ones; shorter lists precede longer ones."""
         self.assertEqual(-1, release_tag.compare_versions("1.0.0-1", "1.0.0-alpha"))
         self.assertEqual(-1, release_tag.compare_versions("1.0.0-alpha", "1.0.0-alpha.1"))
         self.assertEqual(-1, release_tag.compare_versions("1.0.0-alpha.1", "1.0.0-alpha.beta"))
 
-    def test_parse_version_parts_contract(self) -> None:
-        """Component access keeps the documented shapes for releases and prereleases."""
-        self.assertEqual((1, 2, 3, None), release_tag.parse_version_parts("1.2.3"))
-        self.assertEqual((1, 2, 3, ("rc", "1")), release_tag.parse_version_parts("1.2.3-rc.1"))
-        self.assertEqual((1, 2, 3, ("dev", "10")), release_tag.parse_version_parts("1.2.3-dev.10+build.5"))
-        with self.assertRaises(release_tag.ReleaseError):
-            release_tag.parse_version_parts("01.2.3")
+    def test_semver_suffixes_keep_standard_meaning(self) -> None:
+        """VER-02: SemVer dev/alpha/rc/build forms parse as non-final; build metadata is ignored for precedence."""
+        for version in ("2.0.0-dev.0", "2.0.0-alpha.1", "2.0.0-rc.1", "2.0.0+build.5", "2.0.0-rc.1+build.5"):
+            with self.subTest(version=version):
+                self.assertTrue(release_tag.version_is_prerelease(version))
+        self.assertEqual(0, release_tag.compare_versions("2.0.0-rc.1+build.1", "2.0.0-rc.1+build.2"))
+        self.assertEqual(-1, release_tag.compare_versions("2.0.0-dev.2", "2.0.0-dev.10"))
+        self.assertEqual((2, 0, 0, "-dev.0"), release_tag.parse_version_parts("2.0.0-dev.0"))
+        self.assertEqual((2, 0, 0, "-dev.0+build.5"), release_tag.parse_version_parts("2.0.0-dev.0+build.5"))
 
-    def test_prerelease_detection(self) -> None:
-        """Only versions with prerelease identifiers set the release flag."""
-        self.assertTrue(release_tag.version_is_prerelease("1.2.3-rc.1"))
-        self.assertFalse(release_tag.version_is_prerelease("1.2.3+build.1"))
+    def test_pep440_suffixes_keep_standard_meaning(self) -> None:
+        """VER-03: canonical PEP 440 forms parse as non-final and follow PEP 440 precedence."""
+        for version in ("2.0.0.dev0", "2.0.0.dev12", "2.0.0a1", "2.0.0b2", "2.0.0rc1", "2.0.0.post1"):
+            with self.subTest(version=version):
+                self.assertTrue(release_tag.version_is_prerelease(version))
+        self.assertEqual(-1, release_tag.compare_versions("2.0.0.dev2", "2.0.0.dev10"))
+        self.assertEqual(1, release_tag.compare_versions("2.0.0.dev10", "2.0.0.dev2"))
+        self.assertEqual(-1, release_tag.compare_versions("2.0.0.dev0", "2.0.0a1"))
+        self.assertEqual(-1, release_tag.compare_versions("2.0.0a1", "2.0.0b2"))
+        self.assertEqual(-1, release_tag.compare_versions("2.0.0b2", "2.0.0rc1"))
+        self.assertEqual(-1, release_tag.compare_versions("2.0.0rc1", "2.0.0.post1"))
+        self.assertTrue(release_tag.version_is_development("2.0.0.dev0"))
+        self.assertEqual((2, 0, 0, ".dev12"), release_tag.parse_version_parts("2.0.0.dev12"))
+
+    def test_only_suffixless_versions_are_final(self) -> None:
+        """VER-04: only a suffix-less core is final; every suffixed form is non-final."""
+        self.assertFalse(release_tag.version_is_prerelease("1.2.3"))
+        for version in (
+            "1.2.3-dev.0",
+            "1.2.3.dev0",
+            "1.2.3-rc.1",
+            "1.2.3rc1",
+            "1.2.3.post1",
+            "1.2.3+build.5",
+            "1.2.3.dev0+local",
+        ):
+            with self.subTest(version=version):
+                self.assertTrue(release_tag.version_is_prerelease(version))
+
+    def test_cross_scheme_precedence_is_deterministic_and_fail_closed(self) -> None:
+        """VER-05: cores compare across schemes, final outranks, undecidable cross-scheme pairs fail closed."""
+        self.assertEqual(-1, release_tag.compare_versions("1.9.0.dev0", "1.10.0-dev.0"))
+        self.assertEqual(1, release_tag.compare_versions("1.10.0-dev.0", "1.9.0.dev0"))
+        self.assertEqual(1, release_tag.compare_versions("1.2.3", "1.2.3-dev.0"))
+        self.assertEqual(1, release_tag.compare_versions("1.2.3", "1.2.3.dev0"))
+        self.assertEqual(-1, release_tag.compare_versions("1.2.3-dev.0", "1.2.3"))
+        self.assertEqual(-1, release_tag.compare_versions("1.2.3.dev0", "1.2.3"))
+        self.assertEqual(0, release_tag.compare_versions("1.2.3", "1.2.3"))
+        for left, right in (
+            ("1.2.3-dev.0", "1.2.3.dev0"),
+            ("1.2.3-rc.1", "1.2.3rc1"),
+            ("1.2.3+build.5", "1.2.3.dev0+local"),
+        ):
+            with self.subTest(left=left, right=right):
+                with self.assertRaises(release_tag.ReleaseError) as caught:
+                    release_tag.compare_versions(left, right)
+                self.assertIn("Ambiguous", str(caught.exception))
 
 
 class MetadataTests(unittest.TestCase):
@@ -602,10 +685,10 @@ class TagAndReleaseTests(unittest.TestCase):
             self.assertEqual(COMMIT_256, release_tag.resolve_tag_commit(REPOSITORY, TAG))
 
     def test_tag_precedence_rejects_same_or_newer_versions(self) -> None:
-        """Other SemVer tags must be strictly older; unrelated tags are ignored."""
+        """Other version tags must be strictly older; unrelated tags are ignored."""
         with patch.object(release_tag, "api_json", return_value=[{"name": TAG}, {"name": "v1.2.2"}, {"name": "random"}]):
             release_tag.validate_tag_precedence(REPOSITORY, TAG, "1.2.3")
-        for name in ("v1.2.3+other", "v1.2.4", "v2.0.0"):
+        for name in ("v1.2.4", "v2.0.0"):
             with self.subTest(name=name):
                 with patch.object(release_tag, "api_json", return_value=[{"name": name}]):
                     with self.assertRaises(release_tag.ReleaseError):
@@ -613,6 +696,13 @@ class TagAndReleaseTests(unittest.TestCase):
         with patch.object(release_tag, "api_json", return_value=[{}]):
             with self.assertRaises(release_tag.ReleaseError):
                 release_tag.validate_tag_precedence(REPOSITORY, TAG, "1.2.3")
+
+    def test_tag_precedence_final_outranks_same_core_suffix(self) -> None:
+        """VER-05: a plain final release outranks a suffixed version tag with the same core."""
+        for name in ("v1.2.3+other", "v1.2.3.dev0"):
+            with self.subTest(name=name):
+                with patch.object(release_tag, "api_json", return_value=[{"name": name}]):
+                    release_tag.validate_tag_precedence(REPOSITORY, TAG, "1.2.3")
 
     def test_final_release_health_check(self) -> None:
         """Published identity, target, notes, and prerelease flag are all verified."""
@@ -963,12 +1053,50 @@ class AutomaticReleaseTests(unittest.TestCase):
         self.assertFalse(any(call[1].endswith("/git/refs") for call in fake.writes))
         self.assertIs(False, fake.release_state["draft"])
 
-    def test_prerelease_flag_is_propagated(self) -> None:
-        """Prerelease versions publish with the matching GitHub release flag."""
-        fake = FakeGitHub(None, None, current_tag="v1.2.3-rc.1")
-        code, _ = self.run_main(fake, automatic=True, tag=None)
-        self.assertEqual(0, code)
-        self.assertIs(True, fake.release_state["prerelease"])
+    def test_suffixed_automatic_version_fails_final_tagging_without_writes(self) -> None:
+        """VER-04: a non-final, non-dev version on main is rejected with an actionable error."""
+        for current_tag in ("v1.2.3-rc.1", "v1.2.3rc1", "v1.2.3+build.5", "v1.2.3.post1", "v1.2.3a1"):
+            with self.subTest(current_tag=current_tag):
+                fake = FakeGitHub(None, None, current_tag=current_tag, previous_tag="v1.2.2")
+                code, output = self.run_main(fake, automatic=True, tag=None)
+                self.assertEqual(1, code)
+                self.assertIn("not final", output)
+                self.assertEqual([], fake.writes)
+
+    def test_suffixed_explicit_tag_fails_final_tagging_without_writes(self) -> None:
+        """VER-04: an explicit suffixed release tag is rejected with an actionable error."""
+        for tag in ("v1.2.3-rc.1", "v1.2.3rc1", "v1.2.3.dev0", "v1.2.3.dev0+local", "v1.2.3+build.5"):
+            with self.subTest(tag=tag):
+                fake = FakeGitHub(None, None)
+                code, output = self.run_main(fake, tag=tag)
+                self.assertEqual(1, code)
+                self.assertIn("not final", output)
+                self.assertEqual([], fake.writes)
+
+    def test_pep440_development_version_skips_finalization_without_writes(self) -> None:
+        """VER-03: a PEP 440 '.devN' marker on main never finalizes a release automatically."""
+        fake = FakeGitHub(None, None, current_tag="v1.4.0.dev0", previous_tag="v1.3.0")
+        code, output = self.run_main(fake, automatic=True, tag=None)
+        self.assertEqual(0, code, output)
+        self.assertIn("Development version v1.4.0.dev0", output)
+        self.assertEqual([], fake.writes)
+
+    def test_final_version_after_pep440_development_finalizes(self) -> None:
+        """VER-05: stripping a PEP 440 dev suffix rolls over and publishes the final release."""
+        fake = FakeGitHub(None, None, current_tag="v1.4.0", previous_tag="v1.4.0.dev0")
+        code, output = self.run_main(fake, automatic=True, tag=None)
+        self.assertEqual(0, code, output)
+        self.assertEqual("v1.4.0", fake.release_state["tag_name"])
+        self.assertIs(False, fake.release_state["draft"])
+        self.assertIs(False, fake.release_state["prerelease"])
+
+    def test_cross_scheme_same_core_rollover_fails_closed_without_writes(self) -> None:
+        """VER-05: an undecidable cross-scheme rollover comparison fails closed with an actionable error."""
+        fake = FakeGitHub(None, None, current_tag="v1.2.3.dev0", previous_tag="v1.2.3-dev.0")
+        code, output = self.run_main(fake, automatic=True, tag=None)
+        self.assertEqual(1, code)
+        self.assertIn("Ambiguous", output)
+        self.assertEqual([], fake.writes)
 
     def test_final_health_failure_is_not_reported_as_success(self) -> None:
         """A corrupted post-publish response produces a failing health check."""

@@ -13,9 +13,10 @@ import re
 import subprocess
 import sys
 import time
-from typing import Any, cast
+from typing import Any, NamedTuple, cast
 from urllib.parse import quote
 
+import packaging.version
 import semver
 import yaml
 
@@ -25,6 +26,7 @@ JsonBody = dict[str, Any] | list[Any] | str | int | float | bool | None
 COMMIT_PATTERN = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
 REPOSITORY_PATTERN = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 UNTAGGED_TAG_PATTERN = re.compile(r"untagged-[0-9a-f]{20}")
+VERSION_CORE_PATTERN = re.compile(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(.*)")
 EG_CHECK_NAME = "DEV-50: all checks are green before merge"
 CI_TIMEOUT_SECONDS = 600
 CI_POLL_SECONDS = 10
@@ -38,128 +40,239 @@ class ReleaseError(Exception):
     """Report a fail-closed release validation or GitHub API error."""
 
 
-def _parse_semver(version: str) -> semver.Version:
-    """Parse a SemVer version string with the pinned semver library.
+class ParsedVersion(NamedTuple):
+    """Dual-scheme version parsed under the EG-DEV-11 contract.
+
+    Attributes:
+        scheme (str): 'semver', 'pep440', or 'final' for a suffix-less version.
+        major (int): MAJOR core component.
+        minor (int): MINOR core component.
+        patch (int): PATCH core component.
+        suffix (str): Everything after the core; empty for a final release.
+        semver_key (semver.Version | None): SemVer precedence key when scheme is 'semver'.
+        pep440_key (packaging.version.Version | None): PEP 440 precedence key when scheme is 'pep440'.
+    """
+
+    scheme: str
+    major: int
+    minor: int
+    patch: int
+    suffix: str
+    semver_key: semver.Version | None
+    pep440_key: packaging.version.Version | None
+
+
+def _parse_version(version: str) -> ParsedVersion:
+    """Parse a version string under the dual-scheme EG-DEV-11 contract.
+
+    The authoritative core is exactly MAJOR.MINOR.PATCH as three canonical
+    numeric components (no leading zeroes, no epochs, no extra release
+    segments). A suffix-less core is a final release. A suffix starting with
+    '-' or '+' is validated as SemVer with the pinned semver library; any
+    other suffix is validated as PEP 440 with the pinned packaging library and
+    must keep the exact three-component core. Forms valid in both families
+    (for example '1.2.3-dev0' or '1.2.3+build.5') are classified as SemVer by
+    this deterministic suffix-shape rule.
 
     Args:
-        version (str): SemVer version string without any 'v' prefix.
+        version (str): Version string without any 'v' prefix.
 
     Returns:
-        semver.Version: The parsed version.
+        ParsedVersion: The parsed version with its scheme and precedence keys.
 
     Raises:
-        ReleaseError: When the version exceeds the size limit or is not valid SemVer.
+        ReleaseError: When the version exceeds the size limit, lacks the strict
+            three-component core, or is invalid in its detected syntax family.
     """
     if len(version) > MAX_VERSION_CHARS:
         raise ReleaseError("Version exceeds the release input size limit")
+    match = VERSION_CORE_PATTERN.fullmatch(version)
+    if match is None:
+        raise ReleaseError(
+            f"Invalid version {version!r}: expected exactly MAJOR.MINOR.PATCH with canonical numeric components"
+            " (no leading zeroes, no epoch, no extra release segments)"
+        )
+    major, minor, patch = int(match.group(1)), int(match.group(2)), int(match.group(3))
+    suffix = match.group(4)
+    if not suffix:
+        return ParsedVersion("final", major, minor, patch, "", None, None)
+    if suffix[0].isdigit():
+        raise ReleaseError(
+            f"Invalid version {version!r}: expected exactly MAJOR.MINOR.PATCH with canonical numeric components;"
+            " a suffix must start with a separator or letter, not a digit (leading zeroes and extra release"
+            " segments are not allowed)"
+        )
+    if suffix.startswith(("-", "+")):
+        try:
+            semver_key = semver.Version.parse(version)
+        except ValueError as error:
+            raise ReleaseError(f"Invalid SemVer version {version!r}") from error
+        if (semver_key.major, semver_key.minor, semver_key.patch) != (major, minor, patch):
+            raise ReleaseError(f"Invalid SemVer version {version!r}: core components disagree with the strict core")
+        return ParsedVersion("semver", major, minor, patch, suffix, semver_key, None)
     try:
-        return semver.Version.parse(version)
-    except ValueError as error:
-        raise ReleaseError("Invalid SemVer version") from error
+        pep440_key = packaging.version.Version(version)
+    except packaging.version.InvalidVersion as error:
+        raise ReleaseError(f"Invalid PEP 440 version {version!r}") from error
+    if pep440_key.epoch != 0 or pep440_key.release != (major, minor, patch):
+        raise ReleaseError(
+            f"Invalid PEP 440 version {version!r}: expected exactly MAJOR.MINOR.PATCH without epoch or extra release segments"
+        )
+    return ParsedVersion("pep440", major, minor, patch, suffix, None, pep440_key)
 
 
 def _tag_version_or_none(tag: str) -> str | None:
-    """Return the version of a v-prefixed SemVer tag, or None for unrelated tags.
+    """Return the version of a v-prefixed version tag, or None for unrelated tags.
 
     Args:
         tag (str): Candidate tag name.
 
     Returns:
         str | None: The version without the leading 'v', or None when the tag is
-            not a v-prefixed full SemVer version.
+            not a v-prefixed well-formed SemVer or PEP 440 version.
     """
     if not tag.startswith("v"):
         return None
     try:
-        semver.Version.parse(tag[1:])
-    except ValueError:
+        _parse_version(tag[1:])
+    except ReleaseError:
         return None
     return tag[1:]
 
 
 def parse_tag(tag: str) -> str:
-    """Return the SemVer version from a valid v-prefixed release tag.
+    """Return the version from a well-formed v-prefixed version tag.
+
+    Both SemVer and PEP 440 forms are accepted, including suffixed
+    non-final versions; final-release tag eligibility (suffix-less core only)
+    is enforced separately by the release flow (EG-DEV-11).
 
     Args:
         tag (str): Candidate release tag such as 'v1.2.3'.
 
     Returns:
-        str: The SemVer version without the leading 'v'.
+        str: The version without the leading 'v'.
 
     Raises:
-        ReleaseError: When the tag exceeds the size limit or is not a full SemVer version.
+        ReleaseError: When the tag exceeds the size limit or is not a well-formed
+            SemVer or PEP 440 version prefixed with v.
     """
     if len(tag) > MAX_VERSION_CHARS:
         raise ReleaseError("Tag exceeds the release input size limit")
     version = _tag_version_or_none(tag)
     if version is None:
-        raise ReleaseError("Tag must be a full SemVer version prefixed with v")
+        raise ReleaseError("Tag must be a well-formed SemVer or PEP 440 version prefixed with v")
     return version
 
 
-def parse_version_parts(version: str) -> tuple[int, int, int, tuple[str, ...] | None]:
-    """Parse a validated SemVer version into precedence-relevant components.
+def parse_version_parts(version: str) -> tuple[int, int, int, str | None]:
+    """Parse a validated version into its core components and suffix.
 
     Invalid versions are rejected with ReleaseError.
 
     Args:
-        version (str): SemVer version string without any 'v' prefix.
+        version (str): Version string without any 'v' prefix, in either syntax family.
 
     Returns:
-        tuple[int, int, int, tuple[str, ...] | None]: Major, minor, and patch numbers plus the prerelease identifiers, or None when the version is stable.
+        tuple[int, int, int, str | None]: Major, minor, and patch numbers plus the
+            raw suffix (for example '-rc.1' or '.dev0'), or None for a final release.
     """
-    parsed = _parse_semver(version)
-    prerelease = parsed.prerelease
-    return (
-        parsed.major,
-        parsed.minor,
-        parsed.patch,
-        tuple(prerelease.split(".")) if prerelease is not None else None,
-    )
+    parsed = _parse_version(version)
+    return (parsed.major, parsed.minor, parsed.patch, parsed.suffix if parsed.suffix else None)
 
 
 def compare_versions(left: str, right: str) -> int:
-    """Compare two SemVer versions by SemVer precedence, ignoring build metadata.
+    """Compare two versions under the EG-DEV-11 precedence contract.
+
+    The numeric MAJOR.MINOR.PATCH core compares across both syntax families.
+    For the same core, a plain final release outranks every suffixed version.
+    Two non-final versions of the same family follow that family's standard
+    precedence (SemVer ignores build metadata there). Two non-final versions
+    of different families with the same core are not ordered by the contract
+    and fail closed with an actionable ambiguity error.
 
     Invalid versions are rejected with ReleaseError.
 
     Args:
-        left (str): First SemVer version to compare.
-        right (str): Second SemVer version to compare.
+        left (str): First version to compare.
+        right (str): Second version to compare.
 
     Returns:
         int: -1 when left precedes right, 0 when they are equal, 1 when left follows right.
+
+    Raises:
+        ReleaseError: When either version is invalid or the comparison is an
+            undecidable cross-scheme ambiguity.
     """
-    return _parse_semver(left).compare(_parse_semver(right))
+    left_parsed = _parse_version(left)
+    right_parsed = _parse_version(right)
+    left_core = (left_parsed.major, left_parsed.minor, left_parsed.patch)
+    right_core = (right_parsed.major, right_parsed.minor, right_parsed.patch)
+    if left_core != right_core:
+        return -1 if left_core < right_core else 1
+    if not left_parsed.suffix and not right_parsed.suffix:
+        return 0
+    if not left_parsed.suffix:
+        return 1
+    if not right_parsed.suffix:
+        return -1
+    if left_parsed.scheme == right_parsed.scheme:
+        if left_parsed.scheme == "semver":
+            assert left_parsed.semver_key is not None and right_parsed.semver_key is not None
+            return left_parsed.semver_key.compare(right_parsed.semver_key)
+        assert left_parsed.pep440_key is not None and right_parsed.pep440_key is not None
+        if left_parsed.pep440_key < right_parsed.pep440_key:
+            return -1
+        if left_parsed.pep440_key > right_parsed.pep440_key:
+            return 1
+        return 0
+    raise ReleaseError(
+        f"Ambiguous version comparison: {left!r} ({left_parsed.scheme}) and {right!r} ({right_parsed.scheme}) share the"
+        f" numeric core {left_core[0]}.{left_core[1]}.{left_core[2]} and are both non-final, but use different suffix"
+        " syntaxes; use one syntax family per core or compare against a final release (EG-DEV-11)"
+    )
 
 
 def version_is_prerelease(version: str) -> bool:
-    """Return whether a SemVer version carries prerelease identifiers.
+    """Return whether a version is non-final under EG-DEV-11.
+
+    Every suffix (SemVer pre-release or build metadata, PEP 440 pre/post/dev
+    or local segments) makes a version non-final; only a suffix-less
+    MAJOR.MINOR.PATCH core is a final release. The result maps to the GitHub
+    release prerelease flag.
 
     Args:
-        version (str): SemVer version to inspect.
+        version (str): Version to inspect.
 
     Returns:
-        bool: True when the version has a prerelease component.
+        bool: True when the version carries any suffix.
     """
-    return parse_version_parts(version)[3] is not None
+    return bool(_parse_version(version).suffix)
 
 
 def version_is_development(version: str) -> bool:
-    """Return whether a SemVer version carries the `-dev.N` development marker.
+    """Return whether a version carries a development marker in its syntax family.
 
     Development versions mark the working state on main between releases
     (EG-DEV-11) and are never finalized into a release by the automatic push
-    trigger. Other prerelease identifiers (alpha, beta, rc) remain releasable.
+    trigger: the SemVer '-dev.N' prerelease family and PEP 440 '.devN'
+    development releases both count.
 
     Args:
-        version (str): SemVer version to inspect.
+        version (str): Version to inspect.
 
     Returns:
-        bool: True when the first prerelease identifier is 'dev'.
+        bool: True when the version is a development version in its family.
     """
-    prerelease = parse_version_parts(version)[3]
-    return prerelease is not None and prerelease[0] == "dev"
+    parsed = _parse_version(version)
+    if parsed.scheme == "semver":
+        assert parsed.semver_key is not None
+        prerelease = parsed.semver_key.prerelease
+        return prerelease is not None and prerelease.split(".")[0] == "dev"
+    if parsed.scheme == "pep440":
+        assert parsed.pep440_key is not None
+        return parsed.pep440_key.dev is not None
+    return False
 
 
 def sanitize_endpoint(endpoint: str) -> str:
@@ -386,7 +499,7 @@ def validate_metadata(tag: str, version: str, guidelines_version: str, changelog
 
     Args:
         tag (str): Requested release tag.
-        version (str): SemVer version derived from the tag.
+        version (str): Version derived from the tag.
         guidelines_version (str): Normalized version from .eg.yaml.
         changelog (str): Content of CHANGELOG.md at the release commit.
 
@@ -412,7 +525,7 @@ def extract_release_notes(changelog: str, version: str) -> str:
 
     Args:
         changelog (str): Content of CHANGELOG.md at the release commit.
-        version (str): SemVer version whose notes are extracted.
+        version (str): Version whose notes are extracted.
 
     Returns:
         str: The release notes text with a single trailing newline.
@@ -489,15 +602,16 @@ def get_release(repository: str, tag: str) -> dict[str, Any] | None:
 
 
 def validate_tag_precedence(repository: str, tag: str, version: str) -> None:
-    """Require the candidate version to be newer than every other SemVer tag.
+    """Require the candidate version to be newer than every other version tag.
 
     Args:
         repository (str): Owner/name repository slug.
         tag (str): Candidate release tag, skipped during the comparison.
-        version (str): SemVer version that must outrank every other SemVer tag.
+        version (str): Version that must outrank every other version tag.
 
     Raises:
-        ReleaseError: When the tag list is malformed or another SemVer tag is the same or newer.
+        ReleaseError: When the tag list is malformed, another version tag is the
+            same or newer, or a comparison is an undecidable cross-scheme ambiguity.
     """
     for item in get_paginated(f"repos/{repository}/tags"):
         if not isinstance(item, dict) or not isinstance(item.get("name"), str):
@@ -760,6 +874,12 @@ def run_automatic_release(
         if version_is_development(version):
             print(f"Development version {tag} on main; skipping release finalization.")
             return None
+
+    if version_is_prerelease(version):
+        raise ReleaseError(
+            f"Release tag {tag!r} is not final: only a suffix-less MAJOR.MINOR.PATCH version is tag-eligible"
+            " (EG-DEV-11); remove the suffix for a final release or keep developing with a dev marker"
+        )
 
     changelog = read_repository_file(repository, "CHANGELOG.md", commit)
     validate_metadata(tag, version, guidelines_version, changelog)

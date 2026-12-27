@@ -20,7 +20,7 @@ deviation; only accepted deviations belong in this file.
 
 | Field | Required | Description |
 |---|---|---|
-| `guidelines_version` | yes | Pinned guideline version; the sole authoritative version source, normalized without a leading `v` |
+| `guidelines_version` | yes | Pinned guideline version; the sole authoritative version source, normalized without a leading `v`; a SemVer-only EG-internal marker (consumer project versions follow [EG-DEV-11](../rules/EG-DEV-11.md) in SemVer or PEP 440) |
 | `guidelines_repository` | yes | HTTPS URL of the guideline catalog |
 | `schema_version` | yes | Version of the `.eg.yaml` format itself; currently `1`; CI binds the file to `eg.schema.json` through it |
 | `schema` | no | Convention field pointing to the JSON Schema location; not required by YAML or JSON Schema |

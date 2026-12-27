@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Changed
 
 - EG-DOC-41: require one-line entries, a 140-code-point limit, and final ticket links ([#200](https://github.com/johkoenig/engineering-guidelines/issues/200))
+- EG-DEV-11: allow SemVer and PEP 440 consumer versions with a strict suffix-less final-release contract ([#204](https://github.com/johkoenig/engineering-guidelines/issues/204))
 
 ### Deprecated
 

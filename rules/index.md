@@ -29,7 +29,7 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 ### dev (10)
 
 - [EG-DEV-10 — Commit messages follow Conventional Commits](EG-DEV-10.md)
-- [EG-DEV-11 — Versions follow Semantic Versioning](EG-DEV-11.md)
+- [EG-DEV-11 — Versions follow SemVer or PEP 440 with a strict final-release contract](EG-DEV-11.md)
 - [EG-DEV-20 — Protected branches require pull requests and reject history rewrites](EG-DEV-20.md)
 - [EG-DEV-21 — Branches are prefixed, lowercase, and deleted on merge](EG-DEV-21.md)
 - [EG-DEV-23 — Pull request branches run on the latest main](EG-DEV-23.md)
@@ -83,7 +83,7 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - [EG-COD-51 — Code coverage is at least 80 percent](EG-COD-51.md)
 - [EG-COD-60 — Code is fully documented at every level](EG-COD-60.md)
 - [EG-DEV-10 — Commit messages follow Conventional Commits](EG-DEV-10.md)
-- [EG-DEV-11 — Versions follow Semantic Versioning](EG-DEV-11.md)
+- [EG-DEV-11 — Versions follow SemVer or PEP 440 with a strict final-release contract](EG-DEV-11.md)
 - [EG-DEV-20 — Protected branches require pull requests and reject history rewrites](EG-DEV-20.md)
 - [EG-DEV-21 — Branches are prefixed, lowercase, and deleted on merge](EG-DEV-21.md)
 - [EG-DEV-23 — Pull request branches run on the latest main](EG-DEV-23.md)
@@ -125,7 +125,7 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 
 ## By last change
 
-- 2.1.1-dev.0 · [EG-DEV-11 — Versions follow Semantic Versioning](EG-DEV-11.md)
+- 2.1.1-dev.0 · [EG-DEV-11 — Versions follow SemVer or PEP 440 with a strict final-release contract](EG-DEV-11.md)
 - 2.1.1-dev.0 · [EG-DOC-41 — Changelog entries are one line and end with a link](EG-DOC-41.md)
 - 2.1.0 · [EG-COD-12 — Names are descriptive and consistent](EG-COD-12.md)
 - 2.1.0 · [EG-COD-13 — Existing code is reused whenever possible](EG-COD-13.md)

@@ -34,7 +34,8 @@ All rules with their titles and enforcement: [rules/index.md](rules/index.md).
 
 1. Pin the version you apply and record intentional rule deviations in [`.eg.yaml`](.eg.yaml) — its structure is defined by
    [ADR-0003](docs/adr/0003-eg-yaml-deviations.md), [docs/eg-conf-structure.md](docs/eg-conf-structure.md), and the JSON Schema
-   [eg.schema.json](eg.schema.json); CI validates it with the `eg-config` gate.
+   [eg.schema.json](eg.schema.json); CI validates it with the `eg-config` gate. The pin is an EG-internal SemVer marker; your own project versions follow
+   [EG-DEV-11](rules/EG-DEV-11.md) in SemVer or PEP 440.
 2. Choose how to apply the EG gates. The existing root workflows and tools are the single self-applying reference implementation
    ([ADR-0004](docs/adr/0004-reference-implementation.md)). Consumers choose their own implementation and may use the root only as an informative reference;
    copying files does not prove conformance. The `template/` directory is deprecated and scheduled for removal in 3.0.0.
