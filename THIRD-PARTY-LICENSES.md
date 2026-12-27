@@ -30,6 +30,7 @@ Python packages the CI toolchain installs, pinned in [requirements-ci.txt](requi
 | [jsonschema](https://pypi.org/project/jsonschema/) | CI JSON Schema validation of .eg.yaml (ADR-0003) | MIT | PyPI package jsonschema 4.26.0 |
 | [pyyaml](https://pypi.org/project/pyyaml/) | CI YAML parsing of .eg.yaml (ADR-0003) | MIT | PyPI package pyyaml 6.0.4 |
 | [semver](https://pypi.org/project/semver/) | SemVer validation and precedence of the root rule-metadata and release-tag tools | BSD-3-Clause | PyPI package semver 3.2.2 |
+| [packaging](https://pypi.org/project/packaging/) | PEP 440 validation and precedence of the root release-tag tool (EG-DEV-11 dual-scheme versions) | Apache-2.0 OR BSD-2-Clause | PyPI package packaging 26.4 |
 | [types-jsonschema](https://pypi.org/project/types-jsonschema/) | Type stubs for jsonschema (EG-COD-20) | Apache-2.0 | PyPI package types-jsonschema 4.26.0.20261224 |
 | [types-PyYAML](https://pypi.org/project/types-PyYAML/) | Type stubs for pyyaml (EG-COD-20) | Apache-2.0 | PyPI package types-PyYAML 6.0.12.20261223 |
 | [markdown-it-py](https://pypi.org/project/markdown-it-py/) | CommonMark parser for the rule example fence contract test | MIT | PyPI package markdown-it-py 4.3.0 |

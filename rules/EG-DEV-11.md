@@ -1,6 +1,6 @@
 ---
 id: EG-DEV-11
-title: Versions follow Semantic Versioning
+title: Versions follow SemVer or PEP 440 with a strict final-release contract
 enforcement: pipeline
 binding: MUST
 last-change: 2.1.1-dev.0
@@ -10,7 +10,7 @@ last-change: 2.1.1-dev.0
 
 <!-- SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors -->
 
-# Versions follow Semantic Versioning
+# Versions follow SemVer or PEP 440 with a strict final-release contract
 
 ## Purpose
 
@@ -18,40 +18,58 @@ Deterministic versions; exactly one tagged release commit makes releases unambig
 
 ## Rule
 
-Version numbers follow [Semantic Versioning 2.0.0](https://semver.org/):
+Consumer project versions follow either [Semantic Versioning 2.0.0](https://semver.org/) or [PEP 440](https://peps.python.org/pep-0440/), so each ecosystem can
+use its native version format:
 
 - **MAJOR** version for incompatible API changes
 - **MINOR** version for backwards-compatible functionality
 - **PATCH** version for backwards-compatible bug fixes
-- **Pre-release suffixes** (dev, alpha, rc) for development, never tagged
-- Each release has **exactly one commit** that carries the release version without suffix
+- The authoritative core is exactly **MAJOR.MINOR.PATCH**: three canonical numeric components without leading zeroes; epochs, extra release segments, and
+  missing components are rejected in both syntax families
+- **Suffixes** mark non-final versions: SemVer pre-release identifiers and build metadata, PEP 440 pre-release, post-release, development, and local segments
+- Only a suffix-less `X.Y.Z` version is a **final release** and eligible for a release tag; a tag may add the leading `v`, but no version suffix is allowed —
+  `v1.2.3` is tag-eligible, while `v1.2.3-rc.1`, `v1.2.3.dev0`, and `v1.2.3+build.5` are not
+- Each release has **exactly one commit** that carries the final release version
 - That commit is **tagged** — release tags are the only tags
+- Precedence first compares the numeric core across both syntax families; for the same core, a plain final release outranks every suffixed version; suffix
+  precedence within one family follows that family's standard; cross-family suffix comparisons that the core and final state do not decide fail closed with an
+  actionable ambiguity error
 - When the release commit is prepared, every rule whose `last-change` marker is a pre-release is stamped with the release version
 - After a release, work continues directly with the next dev version
+
+EG-internal version markers — the `.eg.yaml` `guidelines_version` pin and rule `last-change` markers — remain SemVer-only; their parsing, stamping, index
+generation, and rollover comparison are unchanged.
 
 ## Examples
 
 ### ✅ Good
 
 ```text
-1.0.0          # first stable release
-1.1.0          # new feature, backwards compatible
-1.1.1          # bug fix
-2.0.0-dev.0    # development version (never tagged)
-2.0.0-rc.1     # release candidate (never tagged)
+1.0.0          # final release, tag-eligible as v1.0.0
+1.1.0          # new feature, backwards compatible (final)
+1.1.1          # bug fix (final)
+2.0.0-dev.0    # SemVer development version (non-final, never tagged)
+2.0.0-rc.1     # SemVer release candidate (non-final, never tagged)
+2.0.0.dev0     # PEP 440 development release (non-final, never tagged)
+2.0.0a1        # PEP 440 alpha release (non-final, never tagged)
+2.0.0.post1    # PEP 440 post release (non-final, never tagged)
 ```
 
 ### ❌ Bad
 
 ```text
-v1.0           # missing patch version
-1.0.0-beta     # beta tagged (only release tags allowed)
-2024.01.15     # date-based versioning
+v1.0           # missing patch component; versions carry no v prefix
+1.2            # missing patch component
+1.2.3.4        # extra release segment; exactly three components allowed
+1!2.0.0        # epoch; only a three-component core is allowed
+01.2.3         # leading zero; components are canonical numbers
+2024.01.15     # date-based versioning; leading zeroes
 ```
 
 ## Enforcement
 
 - **Pipeline**: Release tagging checked in CI
+- `.github/workflows/tools/release_tag.py` validates both syntax families and the strict suffix-less final-release contract
 - `.github/workflows/tools/stamp_release_markers.py` stamps release markers
 - `.github/workflows/tools/check_rule_last_change.py` enforces the post-release rollover in pull requests: when the base carries a stable version, the head must
   carry a semver-newer prerelease version
@@ -59,7 +77,7 @@ v1.0           # missing patch version
 
 ## References
 
-- External: [Semantic Versioning](https://semver.org/)
+- External: [Semantic Versioning](https://semver.org/), [PEP 440](https://peps.python.org/pep-0440/)
 - Related: EG-DEV-10 (Commit messages follow Conventional Commits)
-- Tool: `.github/workflows/tools/stamp_release_markers.py`
+- Tool: `.github/workflows/tools/release_tag.py`, `.github/workflows/tools/stamp_release_markers.py`
 - ADR: [ADR-0002](../docs/adr/0002-rule-metadata-last-change.md)
