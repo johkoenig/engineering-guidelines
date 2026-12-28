@@ -7,6 +7,7 @@
 - Status: accepted
 - Deciders: Johannes König (project owner)
 - Date: 2026-12-24
+- Clarification: 2026-12-28 (see below)
 - Technical Story: [#143](https://github.com/johkoenig/engineering-guidelines/issues/143)
 
 ## Context and Problem Statement
@@ -58,8 +59,13 @@ keep CI or review blocked. Valid deviations apply only to the matching rule and 
 validation. Only the owner approves deviations. Safety and platform boundaries remain non-deviable. Missing implementations such as CI gates, compact tables, or
 SPDX headers are not deviations and remain implementation tasks.
 
-`.eg.yaml` is the sole authoritative version source. `guidelines_version` is normalized without a leading `v` and is used directly by rule metadata and release
-tooling. The v1 compatibility file is removed during the v2 migration; no generated copy is required.
+`.eg.yaml` is the sole authoritative version source for the **EG pin**. `guidelines_version` is normalized without a leading `v` and is used directly by rule
+metadata and release tooling. The v1 compatibility file is removed during the v2 migration; no generated copy is required.
+
+> **Clarification (2026-12-28):** `guidelines_version` is authoritative for the EG pin and EG-internal markers only. It is **not** a universal consumer
+> project-version source. Consumer project versions for EG-DOC-41 changelog validation are declared explicitly via the `project_version_source` mapping (`file`
+> \+ `selector`) in `.eg.yaml`, pointing to the project's native version manifest (e.g. `pyproject.toml`, `pom.xml`, `appinfo/info.xml`). See
+> [EG-DOC-41](../../rules/EG-DOC-41.md) and [docs/eg-conf-structure.md](../eg-conf-structure.md) for details.
 
 Enforcement: `.github/workflows/tools/eg_config.py` implements loading, schema validation, and the semantic checks; `.github/workflows/tools/check_eg_config.py`
 runs them in CI as the `eg-config` job of the EG workflow.

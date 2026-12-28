@@ -20,11 +20,12 @@ A standardized changelog raises readability; the changelog is user-facing, so on
 
 The changelog is mandatory and follows [Keep a Changelog](https://keepachangelog.com/):
 
-- The top section must agree with the current version from `.eg.yaml` `guidelines_version`:
-  - **Dev state** (prerelease current version, e.g. `2.2.0-dev.0`): the top section must be `## [Unreleased]` with all six categories (Added, Changed,
-    Deprecated, Removed, Fixed, Security). No `Unreleased` section may appear below the top.
-  - **Release state** (suffix-less final current version, e.g. `2.2.0`): the top section must be `## [X.Y.Z] - YYYY-MM-DD` matching the current version exactly,
-    with a valid calendar date. No `Unreleased` section may appear anywhere.
+- The top section must agree with the current **project version**, resolved from the explicit `project_version_source` mapping in `.eg.yaml` (`file` +
+  `selector`). The EG pin `guidelines_version` is authoritative for EG-internal markers only and is never used implicitly as a consumer project version.
+  - **Dev state** (SemVer prerelease or PEP 440 non-final project version, e.g. `2.2.0-dev.0` or `2.2.0.dev0`): the top section must be `## [Unreleased]` with
+    all six categories (Added, Changed, Deprecated, Removed, Fixed, Security). No `Unreleased` section may appear below the top.
+  - **Release state** (suffix-less final `X.Y.Z` project version, e.g. `2.2.0`): the top section must be `## [X.Y.Z] - YYYY-MM-DD` matching the project version
+    exactly, with a valid calendar date. No `Unreleased` section may appear anywhere.
   - Every other combination fails closed with an actionable error.
 - Entries occupy **exactly one physical Markdown source line** in Unreleased and every release section, including the oldest release
 - Entries are **short** — at most 140 visible-source Unicode code points
@@ -34,6 +35,37 @@ The changelog is mandatory and follows [Keep a Changelog](https://keepachangelog
 - A release adds a new version heading rather than an entry
 - Entry checks apply to Unreleased and every release section; no history is grandfathered
 - Release sections are newest first
+
+## Project-version source declaration
+
+Every repository that runs the EG-DOC-41 gate declares its project-version source in `.eg.yaml`:
+
+```yaml
+project_version_source:
+  file: <repository-relative path>
+  selector: <format-native selector>
+```
+
+The selector uses a documented, format-native syntax that identifies one static version value unambiguously. The checker resolves only the declared source. It
+never scans arbitrary manifests, infers a source from the changelog heading, or falls back to `guidelines_version`. Missing files, unknown selectors,
+unsupported formats, unresolved placeholders, ambiguous values, and malformed versions fail closed with actionable errors.
+
+`setup.py`, `composer.json`, and `package.json` are not implicit fallbacks. Computed versions and dynamic selectors are not supported.
+
+### Typical file paths and selectors
+
+| Ecosystem | Typical file path or name | Example selector | Static example |
+|---|---|---|---|
+| EG golden master | `.eg.yaml` | `guidelines_version` | `guidelines_version: 2.2.0-dev.0` |
+| Python PEP 621 | `pyproject.toml` | `project.version` | `[project]` with `version = "1.2.3"` |
+| Python Poetry | `pyproject.toml` | `tool.poetry.version` | `[tool.poetry]` with `version = "1.2.3"` |
+| Python setuptools | `setup.cfg` | `metadata.version` | `[metadata]` with `version = 1.2.3` |
+| Python package marker | `src/my_package/__init__.py` | `__version__` | `__version__ = "1.2.3"` |
+| Java Maven | `pom.xml` | `/project/version` | `<version>1.2.3</version>` |
+| Java Gradle Groovy | `build.gradle` | `version` | `version = '1.2.3'` |
+| Java Gradle Kotlin | `build.gradle.kts` | `version` | `version = "1.2.3"` |
+| Java Gradle properties | `gradle.properties` | `version` | `version=1.2.3` |
+| Nextcloud app | `appinfo/info.xml` | `/info/version` | `<info>` with `<version>1.2.3</version>` |
 
 ## Visible-source measurement
 
@@ -112,8 +144,9 @@ Invisible URL targets, raw Markdown source length, and UTF-8 bytes do not determ
 
 ## Enforcement
 
-- **Pipeline**: `.github/workflows/tools/check_changelog.py` reads the current version from `.eg.yaml`, validates the top-section state matrix, and checks
-  structure, one-line layout, visible-source length, and the final ticket or pull request link in every section
+- **Pipeline**: `.github/workflows/tools/check_changelog.py` reads the `project_version_source` from `.eg.yaml`, resolves the project version from the declared
+  file and selector, validates the top-section state matrix, and checks structure, one-line layout, visible-source length, and the final ticket or pull request
+  link in every section
 - **Formatting**: `CHANGELOG.md` is formatted with `mdformat --wrap keep`; other Markdown files retain their configured wrapping
 - Violations are blocking
 
@@ -121,3 +154,4 @@ Invisible URL targets, raw Markdown source length, and UTF-8 bytes do not determ
 
 - External: [Keep a Changelog](https://keepachangelog.com/)
 - Tool: `.github/workflows/tools/check_changelog.py`
+- Configuration: [ADR-0003](../docs/adr/0003-eg-yaml-deviations.md), [docs/eg-conf-structure.md](../docs/eg-conf-structure.md)

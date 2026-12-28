@@ -30,6 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Fixed
 
+- EG-DOC-41: resolve project version from explicit project_version_source instead of implicit EG pin ([#214](https://github.com/johkoenig/engineering-guidelines/issues/214))
 - EG-DEV-11: enforce post-release version rollover and move to `2.1.1-dev.0` ([#198](https://github.com/johkoenig/engineering-guidelines/issues/198))
 
 ### Security
