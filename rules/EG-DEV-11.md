@@ -3,7 +3,7 @@ id: EG-DEV-11
 title: Versions follow SemVer or PEP 440 with a strict final-release contract
 enforcement: pipeline
 binding: MUST
-last-change: 2.1.1-dev.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

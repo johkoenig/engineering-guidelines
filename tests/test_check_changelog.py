@@ -9,6 +9,9 @@ from pathlib import Path
 import support  # noqa: F401  # puts .github/workflows/tools on sys.path for tool imports
 import check_changelog
 
+DEV_VERSION = "2.2.0-dev.0"
+FINAL_VERSION = "2.2.0"
+
 VALID = """# Changelog
 
 ## [Unreleased]
@@ -41,6 +44,24 @@ VALID = """# Changelog
 [1.0.0]: https://example.com/releases/tag/v1.0.0
 """
 
+RELEASE_TOP = """# Changelog
+
+## [2.2.0] - 2026-12-28
+
+### Added
+
+- Something ([#1](https://example.com/issues/1))
+
+## [1.1.0] - 2026-12-21
+
+### Added
+
+- Something ([#1](https://example.com/issues/1))
+
+[2.2.0]: https://example.com/releases/tag/v2.2.0
+[1.1.0]: https://example.com/releases/tag/v1.1.0
+"""
+
 ISSUE_URL = "https://example.com/issues/5"
 
 
@@ -61,32 +82,42 @@ class ChangelogTests(unittest.TestCase):
     """Exercise the Keep-a-Changelog structure and entry contracts."""
 
     def test_valid_changelog_passes(self) -> None:
-        """A well-formed changelog is accepted."""
-        self.assertEqual([], check_changelog.changelog_errors(VALID))
+        """A well-formed dev changelog is accepted."""
+        self.assertEqual([], check_changelog.changelog_errors(VALID, DEV_VERSION))
 
     def test_missing_unreleased_fails(self) -> None:
-        """A changelog without an Unreleased heading is reported."""
+        """A dev changelog without an Unreleased heading at the top is reported."""
         content = VALID.replace("## [Unreleased]", "## [1.2.0] - 2026-12-22", 1)
-        errors = check_changelog.changelog_errors(content)
+        errors = check_changelog.changelog_errors(content, DEV_VERSION)
         self.assertTrue(any("Unreleased" in error for error in errors))
 
     def test_missing_category_fails(self) -> None:
         """An Unreleased section without all six categories is reported."""
         content = VALID.replace("### Security\n", "", 1)
-        errors = check_changelog.changelog_errors(content)
+        errors = check_changelog.changelog_errors(content, DEV_VERSION)
         self.assertTrue(any("Security" in error for error in errors))
 
     def test_versions_not_newest_first_fails(self) -> None:
         """Release sections out of order are reported."""
         content = VALID.replace("## [1.1.0] - 2026-12-21", "## [0.9.0] - 2026-12-21", 1)
-        errors = check_changelog.changelog_errors(content)
+        errors = check_changelog.changelog_errors(content, DEV_VERSION)
         self.assertTrue(any("newest first" in error for error in errors))
 
     def test_repository_changelog_passes(self) -> None:
         """The repository's own changelog satisfies the complete entry contract."""
-        changelog_path = Path(__file__).resolve().parents[1] / check_changelog.CHANGELOG
+        repo_root = Path(__file__).resolve().parents[1]
+        changelog_path = repo_root / check_changelog.CHANGELOG
+        config_path = repo_root / check_changelog.CONFIG_FILE
         with open(changelog_path, encoding="utf-8") as changelog_file:
-            self.assertEqual([], check_changelog.changelog_errors(changelog_file.read()))
+            content = changelog_file.read()
+        with open(config_path, encoding="utf-8") as config_file:
+            config_text = config_file.read()
+        import re
+
+        match = re.search(r"^guidelines_version:\s*['\"]?([^'\"\s]+)['\"]?\s*$", config_text, re.MULTILINE)
+        assert match is not None, "guidelines_version not found in .eg.yaml"
+        current_version = match.group(1)
+        self.assertEqual([], check_changelog.changelog_errors(content, current_version))
 
     def with_section(self, section: str) -> str:
         """Insert a release section into the valid synthetic changelog.
@@ -102,7 +133,7 @@ class ChangelogTests(unittest.TestCase):
     def test_compliant_entry_in_release_passes(self) -> None:
         """A one-line entry with a final ticket link passes in a release."""
         section = f"## [1.3.0] - 2026-12-22\n\n### Added\n\n- Feature ([#5]({ISSUE_URL}))\n"
-        self.assertEqual([], check_changelog.changelog_errors(self.with_section(section)))
+        self.assertEqual([], check_changelog.changelog_errors(self.with_section(section), DEV_VERSION))
 
     def test_continuation_line_fails(self) -> None:
         """An indented continuation line is a physical-line violation."""
@@ -110,7 +141,7 @@ class ChangelogTests(unittest.TestCase):
             "## [1.3.0] - 2026-12-22\n\n### Added\n\n- A feature that wraps\n"
             f"  onto another source line ([#5]({ISSUE_URL}))\n"
         )
-        errors = check_changelog.changelog_errors(self.with_section(section))
+        errors = check_changelog.changelog_errors(self.with_section(section), DEV_VERSION)
         self.assertTrue(any("one physical" in error for error in errors))
 
     def test_unindented_lazy_continuation_fails(self) -> None:
@@ -126,7 +157,7 @@ class ChangelogTests(unittest.TestCase):
             "## [1.3.0] - 2026-12-22\n\n### Added\n\n- A feature that wraps\n\n"
             f"  onto another source line ([#5]({ISSUE_URL}))\n"
         )
-        errors = check_changelog.changelog_errors(self.with_section(section))
+        errors = check_changelog.changelog_errors(self.with_section(section), DEV_VERSION)
         self.assertTrue(any("one physical" in error for error in errors))
 
     def test_continuation_after_multiple_blank_lines_fails(self) -> None:
@@ -135,7 +166,7 @@ class ChangelogTests(unittest.TestCase):
             "## [1.3.0] - 2026-12-22\n\n### Added\n\n- A feature that wraps\n\n\n"
             f"  onto another source line ([#5]({ISSUE_URL}))\n"
         )
-        errors = check_changelog.changelog_errors(self.with_section(section))
+        errors = check_changelog.changelog_errors(self.with_section(section), DEV_VERSION)
         self.assertTrue(any("one physical" in error for error in errors))
 
     def test_old_release_continuation_line_fails(self) -> None:
@@ -145,13 +176,13 @@ class ChangelogTests(unittest.TestCase):
             "- Initial release\n  continued ([#2](https://example.com/issues/2))",
             1,
         )
-        errors = check_changelog.changelog_errors(content)
+        errors = check_changelog.changelog_errors(content, DEV_VERSION)
         self.assertTrue(any("one physical" in error for error in errors))
 
     def test_old_release_without_final_link_fails(self) -> None:
         """Old releases no longer receive a link exemption."""
         content = VALID.replace("- Initial release ([#2](https://example.com/issues/2))", "- Initial release", 1)
-        errors = check_changelog.changelog_errors(content)
+        errors = check_changelog.changelog_errors(content, DEV_VERSION)
         self.assertTrue(any("final Markdown ticket or pull request link" in error for error in errors))
 
     def test_unreleased_entry_without_ticket_fails(self) -> None:
@@ -264,6 +295,106 @@ class ChangelogTests(unittest.TestCase):
         self.assertGreater(len(entry), 160)
         self.assertLessEqual(check_changelog.visible_source_length(entry), 140)
         self.assertEqual([], errors_for_entry(entry))
+
+
+class TopSectionStateMatrixTests(unittest.TestCase):
+    """Exercise the dev/release top-section contract from EG-DOC-41."""
+
+    def test_dev_state_unreleased_at_top_passes(self) -> None:
+        """Dev version with Unreleased at top and all six categories passes."""
+        self.assertEqual([], check_changelog.changelog_errors(VALID, DEV_VERSION))
+
+    def test_dev_state_missing_unreleased_fails(self) -> None:
+        """Dev version with a dated release at top instead of Unreleased fails."""
+        content = VALID.replace("## [Unreleased]", "## [2.2.0] - 2026-12-28", 1)
+        errors = check_changelog.changelog_errors(content, DEV_VERSION)
+        self.assertTrue(any("dev state" in error and "Unreleased" in error for error in errors))
+
+    def test_dev_state_unreleased_below_top_fails(self) -> None:
+        """Dev version with Unreleased below a release section fails."""
+        content = VALID.replace("## [Unreleased]\n", "", 1)
+        content = content.replace("## [1.0.0] - 2026-12-19", "## [Unreleased]\n\n### Added\n\n## [1.0.0] - 2026-12-19", 1)
+        errors = check_changelog.changelog_errors(content, DEV_VERSION)
+        self.assertTrue(any("only at the top" in error for error in errors))
+
+    def test_dev_state_missing_category_fails(self) -> None:
+        """Dev version with Unreleased at top but a missing category fails."""
+        content = VALID.replace("### Security\n", "", 1)
+        errors = check_changelog.changelog_errors(content, DEV_VERSION)
+        self.assertTrue(any("Security" in error for error in errors))
+
+    def test_release_state_matching_dated_top_passes(self) -> None:
+        """Final version with matching dated top section and no Unreleased passes."""
+        self.assertEqual([], check_changelog.changelog_errors(RELEASE_TOP, FINAL_VERSION))
+
+    def test_release_state_unreleased_at_top_fails(self) -> None:
+        """Final version with Unreleased at top fails."""
+        errors = check_changelog.changelog_errors(VALID, FINAL_VERSION)
+        self.assertTrue(any("not allowed in release state" in error for error in errors))
+
+    def test_release_state_unreleased_below_top_fails(self) -> None:
+        """Final version with Unreleased below the top release section fails."""
+        content = RELEASE_TOP.replace(
+            "## [1.1.0] - 2026-12-21",
+            "## [Unreleased]\n\n### Added\n\n## [1.1.0] - 2026-12-21",
+            1,
+        )
+        errors = check_changelog.changelog_errors(content, FINAL_VERSION)
+        self.assertTrue(any("not allowed in release state" in error for error in errors))
+
+    def test_release_state_version_mismatch_fails(self) -> None:
+        """Final version with a top section of a different version fails."""
+        content = RELEASE_TOP.replace("## [2.2.0] - 2026-12-28", "## [2.1.0] - 2026-12-28", 1)
+        errors = check_changelog.changelog_errors(content, FINAL_VERSION)
+        self.assertTrue(any("does not match" in error for error in errors))
+
+    def test_release_state_undated_top_fails(self) -> None:
+        """Final version with an undated top release section fails."""
+        content = RELEASE_TOP.replace("## [2.2.0] - 2026-12-28", "## [2.2.0]", 1)
+        errors = check_changelog.changelog_errors(content, FINAL_VERSION)
+        self.assertTrue(any("without a date" in error for error in errors))
+
+    def test_release_state_invalid_date_fails(self) -> None:
+        """Final version with an invalid calendar date in the top section fails."""
+        content = RELEASE_TOP.replace("## [2.2.0] - 2026-12-28", "## [2.2.0] - 2026-02-30", 1)
+        errors = check_changelog.changelog_errors(content, FINAL_VERSION)
+        self.assertTrue(any("invalid calendar date" in error for error in errors))
+
+    def test_release_state_wrong_top_heading_fails(self) -> None:
+        """Final version with a non-version top heading fails."""
+        content = RELEASE_TOP.replace("## [2.2.0] - 2026-12-28", "## [Not a version]", 1)
+        errors = check_changelog.changelog_errors(content, FINAL_VERSION)
+        self.assertTrue(any("release state" in error for error in errors))
+
+    def test_invalid_current_version_fails(self) -> None:
+        """An invalid current version string fails closed."""
+        errors = check_changelog.changelog_errors(VALID, "not-a-version")
+        self.assertTrue(any("invalid current version" in error for error in errors))
+
+    def test_no_headings_fails(self) -> None:
+        """A changelog without any section headings fails."""
+        errors = check_changelog.changelog_errors("# Changelog\n\nNo sections here.\n", DEV_VERSION)
+        self.assertTrue(any("no section headings" in error for error in errors))
+
+    def test_entry_checks_apply_in_release_state(self) -> None:
+        """Entry checks still apply to the newest release section in release state."""
+        content = RELEASE_TOP.replace(
+            "- Something ([#1](https://example.com/issues/1))",
+            "- Something without link",
+            1,
+        )
+        errors = check_changelog.changelog_errors(content, FINAL_VERSION)
+        self.assertTrue(any("final Markdown ticket or pull request link" in error for error in errors))
+
+    def test_entry_checks_apply_in_dev_state_release_sections(self) -> None:
+        """Entry checks still apply to historical release sections in dev state."""
+        content = VALID.replace(
+            "- Initial release ([#2](https://example.com/issues/2))",
+            "- Initial release without link",
+            1,
+        )
+        errors = check_changelog.changelog_errors(content, DEV_VERSION)
+        self.assertTrue(any("final Markdown ticket or pull request link" in error for error in errors))
 
 
 if __name__ == "__main__":

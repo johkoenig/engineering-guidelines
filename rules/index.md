@@ -125,11 +125,11 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 
 ## By last change
 
-- 2.1.1-dev.0 · [EG-COD-50 — Tests are scoped to their own unit's responsibility](EG-COD-50.md)
-- 2.1.1-dev.0 · [EG-COD-51 — Productive code coverage is at least 80 percent](EG-COD-51.md)
-- 2.1.1-dev.0 · [EG-COD-52 — Every test asserts a defined expectation](EG-COD-52.md)
-- 2.1.1-dev.0 · [EG-DEV-11 — Versions follow SemVer or PEP 440 with a strict final-release contract](EG-DEV-11.md)
-- 2.1.1-dev.0 · [EG-DOC-41 — Changelog entries are one line and end with a link](EG-DOC-41.md)
+- 2.2.0-dev.0 · [EG-COD-50 — Tests are scoped to their own unit's responsibility](EG-COD-50.md)
+- 2.2.0-dev.0 · [EG-COD-51 — Productive code coverage is at least 80 percent](EG-COD-51.md)
+- 2.2.0-dev.0 · [EG-COD-52 — Every test asserts a defined expectation](EG-COD-52.md)
+- 2.2.0-dev.0 · [EG-DEV-11 — Versions follow SemVer or PEP 440 with a strict final-release contract](EG-DEV-11.md)
+- 2.2.0-dev.0 · [EG-DOC-41 — Changelog entries are one line and end with a link](EG-DOC-41.md)
 - 2.1.0 · [EG-COD-12 — Names are descriptive and consistent](EG-COD-12.md)
 - 2.1.0 · [EG-COD-13 — Existing code is reused whenever possible](EG-COD-13.md)
 - 2.1.0 · [EG-COD-20 — Strict typing is enforced](EG-COD-20.md)

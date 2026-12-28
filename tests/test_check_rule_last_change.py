@@ -92,7 +92,7 @@ class RolloverErrorTests(unittest.TestCase):
         self.assertTrue(errors)
 
     def test_newer_dev_head_passes(self) -> None:
-        self.assertEqual(chk.rollover_errors("2.1.0", "2.1.1-dev.0"), [])
+        self.assertEqual(chk.rollover_errors("2.1.0", "2.2.0-dev.0"), [])
 
     def test_newer_minor_dev_head_passes(self) -> None:
         self.assertEqual(chk.rollover_errors("2.1.0", "2.2.0-dev.0"), [])
@@ -107,7 +107,7 @@ class RolloverErrorTests(unittest.TestCase):
         self.assertEqual(chk.rollover_errors("2.1.0-dev.0", "2.1.0"), [])
 
     def test_invalid_base_version_fails(self) -> None:
-        errors = chk.rollover_errors("not-a-version", "2.1.1-dev.0")
+        errors = chk.rollover_errors("not-a-version", "2.2.0-dev.0")
         self.assertTrue(any("invalid version" in error for error in errors))
 
     def test_invalid_head_version_fails(self) -> None:
@@ -198,7 +198,7 @@ class MainTests(unittest.TestCase):
         self.assertEqual(code, 1)
 
     def test_stable_base_newer_dev_head_passes(self) -> None:
-        code, out = self.run_main(["base", "head"], [], current="2.1.1-dev.0", base_version="2.1.0")
+        code, out = self.run_main(["base", "head"], [], current="2.2.0-dev.0", base_version="2.1.0")
         self.assertEqual(code, 0)
         self.assertIn("passed", out)
 

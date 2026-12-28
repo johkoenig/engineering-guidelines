@@ -3,7 +3,7 @@ id: EG-COD-51
 title: Productive code coverage is at least 80 percent
 enforcement: pipeline
 binding: MUST
-last-change: 2.1.1-dev.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

@@ -57,10 +57,10 @@ class ProductiveCoverageScopeTests(unittest.TestCase):
         self.assertIn("80 percent", content)
 
     def test_rule_last_change_marker_updated(self) -> None:
-        """CV-06: EG-COD-51 last-change marker is bumped to 2.1.1-dev.0."""
+        """CV-06: EG-COD-51 last-change marker is bumped to 2.2.0-dev.0."""
         rule_file = REPOSITORY_ROOT / "rules" / "EG-COD-51.md"
         content = rule_file.read_text(encoding="utf-8")
-        self.assertIn("last-change: 2.1.1-dev.0", content)
+        self.assertIn("last-change: 2.2.0-dev.0", content)
 
     def test_rule_references_updated(self) -> None:
         """CV-06: EG-COD-50 and EG-COD-52 reference the new EG-COD-51 title."""
