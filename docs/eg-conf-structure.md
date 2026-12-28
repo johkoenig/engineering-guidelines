@@ -20,13 +20,25 @@ deviation; only accepted deviations belong in this file.
 
 | Field | Required | Description |
 |---|---|---|
-| `guidelines_version` | yes | Pinned guideline version; the sole authoritative version source, normalized without a leading `v`; a SemVer-only EG-internal marker (consumer project versions follow [EG-DEV-11](../rules/EG-DEV-11.md) in SemVer or PEP 440) |
+| `guidelines_version` | yes | Pinned guideline version; authoritative for EG-internal markers only, normalized without a leading `v`; a SemVer-only EG-internal marker (consumer project versions follow [EG-DEV-11](../rules/EG-DEV-11.md) in SemVer or PEP 440 and are declared via `project_version_source`) |
 | `guidelines_repository` | yes | HTTPS URL of the guideline catalog |
 | `schema_version` | yes | Version of the `.eg.yaml` format itself; currently `1`; CI binds the file to `eg.schema.json` through it |
 | `schema` | no | Convention field pointing to the JSON Schema location; not required by YAML or JSON Schema |
+| `project_version_source` | no | Explicit project-version source for EG-DOC-41 changelog validation; a mapping with exactly `file` and `selector`. Optional for repositories that do not run this check; EG-DOC-41 enforcement requires it and fails closed when absent |
 | `deviations` | yes | List of deviations; an empty list is valid |
 
 No other top-level fields are allowed (`additionalProperties: false`).
+
+### `project_version_source` fields
+
+| Field | Required | Description |
+|---|---|---|
+| `file` | yes | Repository-relative path of the file that declares the project version (e.g. `.eg.yaml`, `pyproject.toml`, `pom.xml`, `appinfo/info.xml`) |
+| `selector` | yes | Format-native selector that identifies one static version value unambiguously (e.g. `guidelines_version`, `project.version`, `tool.poetry.version`, `metadata.version`, `__version__`, `/project/version`, `/info/version`, `version`) |
+
+The checker resolves only the declared source. It never scans arbitrary manifests, infers a source from the changelog heading, or falls back to
+`guidelines_version`. `guidelines_version` is the EG pin and is authoritative for EG-internal markers only; it is not a universal consumer project-version
+source.
 
 ## Deviation fields
 
@@ -73,6 +85,9 @@ the deprecated `template/` directory for informative reference until its removal
 guidelines_version: 2.0.0-dev.0
 guidelines_repository: https://github.com/johkoenig/engineering-guidelines
 schema_version: 1
+project_version_source:
+  file: pyproject.toml
+  selector: project.version
 deviations:
   - rule: EG-DEV-20
     status: temporary

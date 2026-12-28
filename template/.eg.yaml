@@ -7,6 +7,13 @@
 guidelines_version: 0.0.0-dev.0
 guidelines_repository: https://github.com/example-owner/engineering-guidelines
 schema_version: 1
+# Explicit project-version source for EG-DOC-41 changelog validation.
+# Adjust file and selector to your project's version manifest.
+# Examples: pyproject.toml / project.version, pom.xml / /project/version,
+# appinfo/info.xml / /info/version
+project_version_source:
+  file: .eg.yaml
+  selector: guidelines_version
 deviations: []
 # Example deviations (synthetic; replace or remove):
 # deviations:

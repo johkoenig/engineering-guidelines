@@ -4,15 +4,20 @@
 """Changelog structure and entry check (EG-DOC-41, Keep a Changelog).
 
 Verifies that CHANGELOG.md follows Keep a Changelog and the EG-DOC-41
-top-section contract. The current version is read from `.eg.yaml`
-`guidelines_version` and determines the required state:
+top-section contract. The current project version is resolved from the
+explicitly declared `project_version_source` mapping in `.eg.yaml`
+(`file` + `selector`). The EG pin `guidelines_version` is authoritative for
+EG-internal markers only and is never used implicitly as a consumer project
+version.
 
-- Dev state (prerelease current version, e.g. `2.2.0-dev.0`): the top section
-  must be `## [Unreleased]` with all six categories (Added, Changed,
-  Deprecated, Removed, Fixed, Security). No `Unreleased` section may appear
-  below the top.
-- Release state (suffix-less final current version, e.g. `2.2.0`): the top
-  section must be `## [X.Y.Z] - YYYY-MM-DD` matching the current version
+The required state is determined by the resolved project version:
+
+- Dev state (prerelease or PEP 440 non-final version, e.g. `2.2.0-dev.0` or
+  `2.2.0.dev0`): the top section must be `## [Unreleased]` with all six
+  categories (Added, Changed, Deprecated, Removed, Fixed, Security). No
+  `Unreleased` section may appear below the top.
+- Release state (suffix-less final `X.Y.Z` version, e.g. `2.2.0`): the top
+  section must be `## [X.Y.Z] - YYYY-MM-DD` matching the project version
   exactly, with a valid calendar date. No `Unreleased` section may appear
   anywhere.
 - Every other combination fails closed with an actionable error.
@@ -26,10 +31,14 @@ Usage:
     python3 .github/workflows/tools/check_changelog.py
 """
 
+import configparser
 import re
 import sys
+import tomllib
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import date
+from pathlib import Path
 
 CHANGELOG = "CHANGELOG.md"
 CONFIG_FILE = ".eg.yaml"
@@ -38,8 +47,15 @@ VERSION_HEADING = re.compile(r"^## \[(\d+)\.(\d+)\.(\d+)\]", re.MULTILINE)
 SECTION_HEADING = re.compile(r"^## \[([^\]]+)\]")
 FULL_HEADING = re.compile(r"^## \[([^\]]+)\](?:\s+-\s+(\d{4}-\d{2}-\d{2}))?\s*$", re.MULTILINE)
 RELEASE_NAME = re.compile(r"^\d+\.\d+\.\d+(?:[-+].*)?$")
-VERSION_STRING = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-(.+))?$")
-GUIDELINES_VERSION = re.compile(r"^guidelines_version:\s*['\"]?([^'\"\s]+)['\"]?\s*$", re.MULTILINE)
+VERSION_STRING = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:[-+.]([0-9A-Za-z][0-9A-Za-z.-]*))?$")
+PROJECT_VERSION_SOURCE = re.compile(
+    r"project_version_source:\s*\n\s+file:\s*['\"]?([^'\"\n]+)['\"]?\s*\n\s+selector:\s*['\"]?([^'\"\n]+)['\"]?",
+    re.MULTILINE,
+)
+YAML_KEY = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s*:\s*['\"]?([^'\"\n]+)['\"]?\s*$", re.MULTILINE)
+PY_VERSION = re.compile(r"^__version__\s*=\s*['\"]([^'\"]+)['\"]", re.MULTILINE)
+GRADLE_VERSION = re.compile(r"^version\s*=\s*['\"]([^'\"]+)['\"]", re.MULTILINE)
+PROPERTIES_VERSION = re.compile(r"^version\s*=\s*([^\s#]+)", re.MULTILINE)
 BACKTICK_RUN = re.compile(r"`+")
 TICKET_OR_PR_DESTINATION = re.compile(r"(?:^|/)(?:issues|tickets|pull|pulls)/\d+(?=[/?#\s]|$)")
 MAX_VISIBLE_CODE_POINTS = 140
@@ -436,42 +452,284 @@ def entry_errors(content: str) -> list[str]:
     return errors
 
 
-def _read_current_version() -> str:
-    """Read the current guidelines version from .eg.yaml.
+def _resolve_yaml_key(text: str, key: str) -> str:
+    """Resolve a simple YAML key value.
+
+    Args:
+        text (str): YAML file content.
+        key (str): Top-level key name.
 
     Returns:
-        str: The normalized guidelines_version string.
+        str: The resolved value.
 
     Raises:
-        RuntimeError: When .eg.yaml cannot be read or lacks guidelines_version.
+        RuntimeError: When the key is missing, ambiguous, or has a non-scalar value.
+    """
+    pattern = re.compile(rf"^{re.escape(key)}:\s*['\"]?([^'\"\n]+)['\"]?\s*$", re.MULTILINE)
+    matches = [m.group(1) for m in pattern.finditer(text)]
+    if not matches:
+        raise RuntimeError(f"selector {key!r} not found in YAML file")
+    if len(matches) > 1:
+        raise RuntimeError(f"selector {key!r} is ambiguous in YAML file: {len(matches)} matches")
+    value: str = matches[0].strip()
+    if not value or value.startswith(("$", "{", "[")):
+        raise RuntimeError(f"selector {key!r} does not resolve to a static value")
+    return value
+
+
+def _resolve_toml_path(text: str, path: str) -> str:
+    """Resolve a dotted TOML path.
+
+    Args:
+        text (str): TOML file content.
+        path (str): Dotted path such as 'project.version' or 'tool.poetry.version'.
+
+    Returns:
+        str: The resolved version string.
+
+    Raises:
+        RuntimeError: When the path is missing, the TOML is invalid, or the value is not a string.
     """
     try:
-        with open(CONFIG_FILE, encoding="utf-8") as config_file:
-            config_text = config_file.read()
-    except OSError as read_error:
-        raise RuntimeError(f"cannot read {CONFIG_FILE}: {read_error}") from read_error
-    match = GUIDELINES_VERSION.search(config_text)
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as error:
+        raise RuntimeError(f"invalid TOML: {error}") from error
+    current: object = data
+    for part in path.split("."):
+        if not isinstance(current, dict) or part not in current:
+            raise RuntimeError(f"selector {path!r} not found in TOML file")
+        current = current[part]
+    if not isinstance(current, str):
+        raise RuntimeError(f"selector {path!r} does not resolve to a string value")
+    if not current or current.startswith(("$", "{", "[")):
+        raise RuntimeError(f"selector {path!r} does not resolve to a static value")
+    return current
+
+
+def _resolve_cfg_key(text: str, selector: str) -> str:
+    """Resolve a configparser section.key selector.
+
+    Args:
+        text (str): CFG file content.
+        selector (str): Section.key such as 'metadata.version'.
+
+    Returns:
+        str: The resolved value.
+
+    Raises:
+        RuntimeError: When the selector is malformed, the section or key is missing.
+    """
+    if "." not in selector:
+        raise RuntimeError(f"CFG selector {selector!r} must be of the form 'section.key'")
+    section, key = selector.split(".", 1)
+    parser = configparser.ConfigParser()
+    try:
+        parser.read_string(text)
+    except configparser.Error as error:
+        raise RuntimeError(f"invalid CFG: {error}") from error
+    if not parser.has_section(section):
+        raise RuntimeError(f"selector {selector!r}: section {section!r} not found")
+    if not parser.has_option(section, key):
+        raise RuntimeError(f"selector {selector!r}: key {key!r} not found in section {section!r}")
+    value = parser.get(section, key).strip()
+    if not value or value.startswith(("$", "{", "[")):
+        raise RuntimeError(f"selector {selector!r} does not resolve to a static value")
+    return value
+
+
+def _resolve_python_version(text: str, selector: str) -> str:
+    """Resolve a Python __version__ assignment.
+
+    Args:
+        text (str): Python source content.
+        selector (str): Variable name, expected to be '__version__'.
+
+    Returns:
+        str: The resolved version string.
+
+    Raises:
+        RuntimeError: When the selector is not '__version__' or the assignment is missing.
+    """
+    if selector != "__version__":
+        raise RuntimeError(f"Python selector {selector!r} is not supported; expected '__version__'")
+    match = PY_VERSION.search(text)
     if match is None:
-        raise RuntimeError(f"{CONFIG_FILE} must contain a guidelines_version field")
-    return match.group(1)
+        raise RuntimeError(f"selector '__version__' not found in Python file")
+    return match.group(1).strip()
+
+
+def _strip_namespace(tag: str) -> str:
+    """Strip an XML namespace from an element tag.
+
+    Args:
+        tag (str): Element tag possibly containing a namespace like '{ns}tag'.
+
+    Returns:
+        str: The local tag name without the namespace.
+    """
+    if tag.startswith("{"):
+        return tag.split("}", 1)[1]
+    return tag
+
+
+def _resolve_xml_path(text: str, selector: str) -> str:
+    """Resolve an XML element path.
+
+    Args:
+        text (str): XML file content.
+        selector (str): Element path such as '/project/version' or '/info/version'.
+
+    Returns:
+        str: The resolved text content of the element.
+
+    Raises:
+        RuntimeError: When the XML is invalid, the path is malformed, or the element is missing.
+    """
+    if not selector.startswith("/"):
+        raise RuntimeError(f"XML selector {selector!r} must start with '/'")
+    parts = [p for p in selector.split("/") if p]
+    if not parts:
+        raise RuntimeError(f"XML selector {selector!r} is empty")
+    try:
+        root = ET.fromstring(text)
+    except ET.ParseError as error:
+        raise RuntimeError(f"invalid XML: {error}") from error
+    # Walk from the root, stripping namespaces for comparison.
+    if _strip_namespace(root.tag) != parts[0]:
+        raise RuntimeError(f"selector {selector!r}: root element is {_strip_namespace(root.tag)!r}, expected {parts[0]!r}")
+    current = root
+    for part in parts[1:]:
+        found = None
+        for child in current:
+            if _strip_namespace(child.tag) == part:
+                found = child
+                break
+        if found is None:
+            raise RuntimeError(f"selector {selector!r}: element {part!r} not found")
+        current = found
+    value = (current.text or "").strip()
+    if not value:
+        raise RuntimeError(f"selector {selector!r} resolves to an empty value")
+    return value
+
+
+def _resolve_gradle_version(text: str, selector: str) -> str:
+    """Resolve a static Gradle version assignment.
+
+    Args:
+        text (str): Gradle script content (Groovy or Kotlin DSL).
+        selector (str): Expected to be 'version'.
+
+    Returns:
+        str: The resolved version string.
+
+    Raises:
+        RuntimeError: When the selector is not 'version' or no static assignment exists.
+    """
+    if selector != "version":
+        raise RuntimeError(f"Gradle selector {selector!r} is not supported; expected 'version'")
+    match = GRADLE_VERSION.search(text)
+    if match is None:
+        raise RuntimeError(f"selector 'version' not found as a static assignment in Gradle file")
+    return match.group(1).strip()
+
+
+def _resolve_properties_version(text: str, selector: str) -> str:
+    """Resolve a Java properties version key.
+
+    Args:
+        text (str): Properties file content.
+        selector (str): Expected to be 'version'.
+
+    Returns:
+        str: The resolved version string.
+
+    Raises:
+        RuntimeError: When the selector is not 'version' or the key is missing.
+    """
+    if selector != "version":
+        raise RuntimeError(f"Properties selector {selector!r} is not supported; expected 'version'")
+    match = PROPERTIES_VERSION.search(text)
+    if match is None:
+        raise RuntimeError(f"selector 'version' not found in properties file")
+    return match.group(1).strip()
+
+
+def _resolve_project_version(root: Path) -> str:
+    """Resolve the project version from the declared source in .eg.yaml.
+
+    Reads the `project_version_source` mapping (`file` + `selector`) from
+    `.eg.yaml`, then resolves the version from the declared file using the
+    declared selector. Supported formats: YAML keys, TOML dotted paths, CFG
+    section.key, Python `__version__`, XML element paths, Gradle static
+    assignments, and Java properties keys.
+
+    Fails closed on missing `project_version_source`, missing files, unknown
+    selectors, unsupported formats, unresolved placeholders, ambiguous values,
+    and malformed versions. Never falls back to `guidelines_version`.
+
+    Args:
+        root (Path): Repository root directory.
+
+    Returns:
+        str: The resolved project version string.
+
+    Raises:
+        RuntimeError: When the source declaration is missing or unresolvable.
+    """
+    config_path = root / CONFIG_FILE
+    if not config_path.is_file():
+        raise RuntimeError(f"cannot read {CONFIG_FILE}: file not found")
+    config_text = config_path.read_text(encoding="utf-8")
+    source_match = PROJECT_VERSION_SOURCE.search(config_text)
+    if source_match is None:
+        raise RuntimeError(
+            f"{CONFIG_FILE} must contain a 'project_version_source' mapping with 'file' and 'selector' (EG-DOC-41)"
+        )
+    source_file, selector = source_match.group(1).strip(), source_match.group(2).strip()
+    version_path = root / source_file
+    if not version_path.is_file():
+        raise RuntimeError(f"declared version source file {source_file!r} not found")
+    file_text = version_path.read_text(encoding="utf-8")
+    suffix = version_path.suffix.lower()
+    name = version_path.name.lower()
+
+    if suffix in {".yaml", ".yml"} or name == ".eg.yaml":
+        return _resolve_yaml_key(file_text, selector)
+    if suffix == ".toml":
+        return _resolve_toml_path(file_text, selector)
+    if suffix == ".cfg":
+        return _resolve_cfg_key(file_text, selector)
+    if suffix == ".py":
+        return _resolve_python_version(file_text, selector)
+    if suffix == ".xml":
+        return _resolve_xml_path(file_text, selector)
+    if name in {"build.gradle", "build.gradle.kts"}:
+        return _resolve_gradle_version(file_text, selector)
+    if name == "gradle.properties":
+        return _resolve_properties_version(file_text, selector)
+    raise RuntimeError(f"unsupported version source format for file {source_file!r} (EG-DOC-41)")
 
 
 def _parse_version(version: str) -> tuple[int, int, int, str | None]:
     """Parse a version string into (major, minor, patch, prerelease or None).
 
+    Accepts both SemVer (`X.Y.Z-prerelease`) and PEP 440 (`X.Y.Z.devN`)
+    non-final forms. A suffix-less `X.Y.Z` is a final release.
+
     Args:
-        version (str): Version of the form X.Y.Z with an optional -prerelease suffix.
+        version (str): Version string.
 
     Returns:
         tuple[int, int, int, str | None]: (major, minor, patch, prerelease), where
-            prerelease is None for a plain release version.
+            prerelease is None for a plain final release version.
 
     Raises:
         ValueError: When the version is not a valid X.Y.Z with optional suffix.
     """
     match = VERSION_STRING.match(version)
     if match is None:
-        raise ValueError(f"invalid version {version!r} (expected X.Y.Z with optional -prerelease)")
+        raise ValueError(f"invalid version {version!r} (expected X.Y.Z with optional non-final suffix)")
     return int(match.group(1)), int(match.group(2)), int(match.group(3)), match.group(4)
 
 
@@ -498,14 +756,15 @@ def _is_valid_calendar_date(date_str: str) -> bool:
 def changelog_errors(content: str, current_version: str) -> list[str]:
     """Return Keep-a-Changelog structure and entry errors for a changelog document.
 
-    The top section must agree with the current version state: dev versions
-    require `## [Unreleased]` at the top with all six categories; final release
-    versions require a matching dated `## [X.Y.Z] - YYYY-MM-DD` top section and
-    no `Unreleased` section anywhere. Every other combination fails closed.
+    The top section must agree with the resolved project version state: dev
+    versions (SemVer prerelease or PEP 440 non-final) require `## [Unreleased]`
+    at the top with all six categories; final release versions require a
+    matching dated `## [X.Y.Z] - YYYY-MM-DD` top section and no `Unreleased`
+    section anywhere. Every other combination fails closed.
 
     Args:
         content (str): Changelog content to validate.
-        current_version (str): Current version from .eg.yaml guidelines_version.
+        current_version (str): Resolved project version.
 
     Returns:
         list[str]: Structure errors plus entry errors from every release section.
@@ -514,7 +773,7 @@ def changelog_errors(content: str, current_version: str) -> list[str]:
     try:
         major, minor, patch, prerelease = _parse_version(current_version)
     except ValueError as parse_error:
-        return [f"invalid current version {current_version!r}: {parse_error} (EG-DOC-41)"]
+        return [f"invalid project version {current_version!r}: {parse_error} (EG-DOC-41)"]
     is_dev = prerelease is not None
 
     headings = [(m.group(1), m.group(2), m.start()) for m in FULL_HEADING.finditer(content)]
@@ -525,7 +784,7 @@ def changelog_errors(content: str, current_version: str) -> list[str]:
     if is_dev:
         if top_name.lower() != "unreleased":
             errors.append(
-                f"dev state (current version {current_version}) requires '## [Unreleased]' as the top section, "
+                f"dev state (project version {current_version}) requires '## [Unreleased]' as the top section, "
                 f"found '## [{top_name}]' (EG-DOC-41)"
             )
         else:
@@ -544,7 +803,7 @@ def changelog_errors(content: str, current_version: str) -> list[str]:
         version_match = re.match(r"^(\d+)\.(\d+)\.(\d+)$", top_name)
         if version_match is None:
             errors.append(
-                f"release state (current version {current_version}) requires top section "
+                f"release state (project version {current_version}) requires top section "
                 f"'## [{expected_version}] - YYYY-MM-DD', found '## [{top_name}]' (EG-DOC-41)"
             )
         else:
@@ -552,7 +811,7 @@ def changelog_errors(content: str, current_version: str) -> list[str]:
             if (h_major, h_minor, h_patch) != (major, minor, patch):
                 errors.append(
                     f"top release section version {h_major}.{h_minor}.{h_patch} does not match "
-                    f"current version {expected_version} (EG-DOC-41)"
+                    f"project version {expected_version} (EG-DOC-41)"
                 )
             if top_date is None:
                 errors.append(
@@ -564,7 +823,7 @@ def changelog_errors(content: str, current_version: str) -> list[str]:
         for name, _, _ in headings:
             if name.lower() == "unreleased":
                 errors.append(
-                    f"Unreleased section is not allowed in release state (current version {current_version}) (EG-DOC-41)"
+                    f"Unreleased section is not allowed in release state (project version {current_version}) (EG-DOC-41)"
                 )
 
     versions = [(int(m.group(1)), int(m.group(2)), int(m.group(3))) for m in VERSION_HEADING.finditer(content)]
@@ -580,14 +839,15 @@ def main() -> int:
     Returns:
         int: 0 when the changelog is valid, 1 on findings, 2 when a file cannot be read.
     """
+    root = Path(__file__).resolve().parents[3]  # .github/workflows/tools/<file>.py -> repository root
     try:
-        with open(CHANGELOG, encoding="utf-8") as changelog_file:
+        with open(root / CHANGELOG, encoding="utf-8") as changelog_file:
             content = changelog_file.read()
     except OSError as read_error:
         print(f"ERROR: cannot read {CHANGELOG}: {read_error}")
         return 2
     try:
-        current_version = _read_current_version()
+        current_version = _resolve_project_version(root)
     except RuntimeError as config_error:
         print(f"ERROR: {config_error}")
         return 2

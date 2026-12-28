@@ -3,6 +3,7 @@
 
 """Tests for the changelog structure and EG-DOC-41 entry checks."""
 
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -11,6 +12,7 @@ import check_changelog
 
 DEV_VERSION = "2.2.0-dev.0"
 FINAL_VERSION = "2.2.0"
+PEP440_DEV_VERSION = "2.2.0.dev0"
 
 VALID = """# Changelog
 
@@ -78,6 +80,55 @@ def errors_for_entry(entry: str, heading: str = "## [Unreleased]") -> list[str]:
     return check_changelog.entry_errors(f"{heading}\n\n### Added\n\n{entry}\n")
 
 
+def make_eg_repo(tmp: Path, config_extra: str = "") -> Path:
+    """Create a minimal EG repository root with .eg.yaml.
+
+    Args:
+        tmp (Path): Temporary directory to populate.
+        config_extra (str): Additional YAML lines for .eg.yaml.
+
+    Returns:
+        Path: The populated temporary repository root.
+    """
+    config = (
+        "guidelines_version: 2.1.0\n"
+        "guidelines_repository: https://example.com/eg\n"
+        "schema_version: 1\n"
+        f"{config_extra}"
+        "deviations: []\n"
+    )
+    (tmp / ".eg.yaml").write_text(config, encoding="utf-8")
+    return tmp
+
+
+def make_source_repo(tmp: Path, source_file: str, source_content: str, selector: str) -> Path:
+    """Create a repository root with a declared project_version_source.
+
+    Args:
+        tmp (Path): Temporary directory to populate.
+        source_file (str): Relative path of the version source file.
+        source_content (str): Content of the version source file.
+        selector (str): Selector for the version value.
+
+    Returns:
+        Path: The populated temporary repository root.
+    """
+    config = (
+        "guidelines_version: 2.1.0\n"
+        "guidelines_repository: https://example.com/eg\n"
+        "schema_version: 1\n"
+        "project_version_source:\n"
+        f"  file: {source_file}\n"
+        f"  selector: {selector}\n"
+        "deviations: []\n"
+    )
+    (tmp / ".eg.yaml").write_text(config, encoding="utf-8")
+    source_path = tmp / source_file
+    source_path.parent.mkdir(parents=True, exist_ok=True)
+    source_path.write_text(source_content, encoding="utf-8")
+    return tmp
+
+
 class ChangelogTests(unittest.TestCase):
     """Exercise the Keep-a-Changelog structure and entry contracts."""
 
@@ -107,16 +158,9 @@ class ChangelogTests(unittest.TestCase):
         """The repository's own changelog satisfies the complete entry contract."""
         repo_root = Path(__file__).resolve().parents[1]
         changelog_path = repo_root / check_changelog.CHANGELOG
-        config_path = repo_root / check_changelog.CONFIG_FILE
         with open(changelog_path, encoding="utf-8") as changelog_file:
             content = changelog_file.read()
-        with open(config_path, encoding="utf-8") as config_file:
-            config_text = config_file.read()
-        import re
-
-        match = re.search(r"^guidelines_version:\s*['\"]?([^'\"\s]+)['\"]?\s*$", config_text, re.MULTILINE)
-        assert match is not None, "guidelines_version not found in .eg.yaml"
-        current_version = match.group(1)
+        current_version = check_changelog._resolve_project_version(repo_root)
         self.assertEqual([], check_changelog.changelog_errors(content, current_version))
 
     def with_section(self, section: str) -> str:
@@ -304,6 +348,10 @@ class TopSectionStateMatrixTests(unittest.TestCase):
         """Dev version with Unreleased at top and all six categories passes."""
         self.assertEqual([], check_changelog.changelog_errors(VALID, DEV_VERSION))
 
+    def test_pep440_dev_state_unreleased_at_top_passes(self) -> None:
+        """PEP 440 non-final version (2.2.0.dev0) also requires Unreleased at top."""
+        self.assertEqual([], check_changelog.changelog_errors(VALID, PEP440_DEV_VERSION))
+
     def test_dev_state_missing_unreleased_fails(self) -> None:
         """Dev version with a dated release at top instead of Unreleased fails."""
         content = VALID.replace("## [Unreleased]", "## [2.2.0] - 2026-12-28", 1)
@@ -369,7 +417,7 @@ class TopSectionStateMatrixTests(unittest.TestCase):
     def test_invalid_current_version_fails(self) -> None:
         """An invalid current version string fails closed."""
         errors = check_changelog.changelog_errors(VALID, "not-a-version")
-        self.assertTrue(any("invalid current version" in error for error in errors))
+        self.assertTrue(any("invalid project version" in error for error in errors))
 
     def test_no_headings_fails(self) -> None:
         """A changelog without any section headings fails."""
@@ -395,6 +443,241 @@ class TopSectionStateMatrixTests(unittest.TestCase):
         )
         errors = check_changelog.changelog_errors(content, DEV_VERSION)
         self.assertTrue(any("final Markdown ticket or pull request link" in error for error in errors))
+
+
+class ProjectVersionSourceTests(unittest.TestCase):
+    """Exercise project_version_source resolution from EG-DOC-41."""
+
+    def resolve(self, tmp: Path) -> str:
+        """Resolve the project version from a temporary repository root.
+
+        Args:
+            tmp (Path): Temporary repository root.
+
+        Returns:
+            str: The resolved project version.
+        """
+        return check_changelog._resolve_project_version(tmp)
+
+    def test_eg_self_source_passes(self) -> None:
+        """EG golden master resolves guidelines_version from .eg.yaml."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            config = (
+                "guidelines_version: 2.2.0-dev.0\n"
+                "guidelines_repository: https://example.com/eg\n"
+                "schema_version: 1\n"
+                "project_version_source:\n"
+                "  file: .eg.yaml\n"
+                "  selector: guidelines_version\n"
+                "deviations: []\n"
+            )
+            (tmp / ".eg.yaml").write_text(config, encoding="utf-8")
+            self.assertEqual("2.2.0-dev.0", self.resolve(tmp))
+
+    def test_pyproject_pep621_passes(self) -> None:
+        """Python PEP 621 pyproject.toml project.version resolves correctly."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            toml = '[project]\nname = "myapp"\nversion = "0.10.1"\n'
+            make_source_repo(tmp, "pyproject.toml", toml, "project.version")
+            self.assertEqual("0.10.1", self.resolve(tmp))
+
+    def test_pyproject_poetry_passes(self) -> None:
+        """Python Poetry pyproject.toml tool.poetry.version resolves correctly."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            toml = '[tool.poetry]\nname = "myapp"\nversion = "0.10.1"\n'
+            make_source_repo(tmp, "pyproject.toml", toml, "tool.poetry.version")
+            self.assertEqual("0.10.1", self.resolve(tmp))
+
+    def test_setup_cfg_passes(self) -> None:
+        """Python setuptools setup.cfg metadata.version resolves correctly."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            cfg = "[metadata]\nname = myapp\nversion = 0.10.1\n"
+            make_source_repo(tmp, "setup.cfg", cfg, "metadata.version")
+            self.assertEqual("0.10.1", self.resolve(tmp))
+
+    def test_python_init_version_passes(self) -> None:
+        """Python package __version__ marker resolves correctly."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            py = '__version__ = "0.10.1"\n'
+            make_source_repo(tmp, "src/my_package/__init__.py", py, "__version__")
+            self.assertEqual("0.10.1", self.resolve(tmp))
+
+    def test_maven_pom_passes(self) -> None:
+        """Java Maven pom.xml /project/version resolves correctly."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            pom = (
+                '<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<project xmlns="http://maven.apache.org/POM/4.0.0">\n'
+                "  <modelVersion>4.0.0</modelVersion>\n"
+                "  <groupId>com.example</groupId>\n"
+                "  <artifactId>myapp</artifactId>\n"
+                "  <version>1.4.0</version>\n"
+                "</project>\n"
+            )
+            make_source_repo(tmp, "pom.xml", pom, "/project/version")
+            self.assertEqual("1.4.0", self.resolve(tmp))
+
+    def test_gradle_groovy_passes(self) -> None:
+        """Java Gradle Groovy build.gradle version assignment resolves correctly."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            gradle = "plugins {\n    id 'java'\n}\n\nversion = '1.4.0'\n"
+            make_source_repo(tmp, "build.gradle", gradle, "version")
+            self.assertEqual("1.4.0", self.resolve(tmp))
+
+    def test_gradle_kotlin_passes(self) -> None:
+        """Java Gradle Kotlin build.gradle.kts version assignment resolves correctly."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            gradle = 'plugins {\n    java\n}\n\nversion = "1.4.0"\n'
+            make_source_repo(tmp, "build.gradle.kts", gradle, "version")
+            self.assertEqual("1.4.0", self.resolve(tmp))
+
+    def test_gradle_properties_passes(self) -> None:
+        """Java Gradle properties gradle.properties version key resolves correctly."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            props = "version=1.4.0\n"
+            make_source_repo(tmp, "gradle.properties", props, "version")
+            self.assertEqual("1.4.0", self.resolve(tmp))
+
+    def test_nextcloud_info_xml_passes(self) -> None:
+        """Nextcloud app appinfo/info.xml /info/version resolves correctly."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            xml = (
+                '<?xml version="1.0"?>\n'
+                "<info>\n"
+                "    <id>myapp</id>\n"
+                "    <name>My App</name>\n"
+                "    <version>0.1.0-dev</version>\n"
+                "</info>\n"
+            )
+            make_source_repo(tmp, "appinfo/info.xml", xml, "/info/version")
+            self.assertEqual("0.1.0-dev", self.resolve(tmp))
+
+    def test_missing_project_version_source_fails(self) -> None:
+        """Missing project_version_source in .eg.yaml fails closed."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            make_eg_repo(tmp)
+            with self.assertRaises(RuntimeError) as ctx:
+                self.resolve(tmp)
+            self.assertIn("project_version_source", str(ctx.exception))
+
+    def test_missing_source_file_fails(self) -> None:
+        """Declared source file that does not exist fails closed."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            config = (
+                "guidelines_version: 2.1.0\n"
+                "guidelines_repository: https://example.com/eg\n"
+                "schema_version: 1\n"
+                "project_version_source:\n"
+                "  file: pyproject.toml\n"
+                "  selector: project.version\n"
+                "deviations: []\n"
+            )
+            (tmp / ".eg.yaml").write_text(config, encoding="utf-8")
+            with self.assertRaises(RuntimeError) as ctx:
+                self.resolve(tmp)
+            self.assertIn("not found", str(ctx.exception))
+
+    def test_unknown_toml_selector_fails(self) -> None:
+        """Unknown TOML selector path fails closed."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            toml = '[project]\nname = "myapp"\nversion = "0.10.1"\n'
+            make_source_repo(tmp, "pyproject.toml", toml, "project.unknown")
+            with self.assertRaises(RuntimeError) as ctx:
+                self.resolve(tmp)
+            self.assertIn("not found", str(ctx.exception))
+
+    def test_unsupported_format_fails(self) -> None:
+        """Unsupported file format fails closed."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            make_source_repo(tmp, "package.json", '{"version": "1.0.0"}', "version")
+            with self.assertRaises(RuntimeError) as ctx:
+                self.resolve(tmp)
+            self.assertIn("unsupported", str(ctx.exception))
+
+    def test_unresolved_placeholder_fails(self) -> None:
+        """Unresolved placeholder value fails closed."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            toml = '[project]\nname = "myapp"\nversion = "${PROJECT_VERSION}"\n'
+            make_source_repo(tmp, "pyproject.toml", toml, "project.version")
+            with self.assertRaises(RuntimeError) as ctx:
+                self.resolve(tmp)
+            self.assertIn("static value", str(ctx.exception))
+
+    def test_ambiguous_yaml_key_fails(self) -> None:
+        """Ambiguous YAML key (multiple matches) fails closed."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            yaml_content = "version: 1.0.0\nversion: 2.0.0\n"
+            make_source_repo(tmp, "config.yaml", yaml_content, "version")
+            with self.assertRaises(RuntimeError) as ctx:
+                self.resolve(tmp)
+            self.assertIn("ambiguous", str(ctx.exception))
+
+    def test_malformed_version_fails(self) -> None:
+        """Malformed resolved version fails in changelog_errors."""
+        errors = check_changelog.changelog_errors(VALID, "not-a-version")
+        self.assertTrue(any("invalid project version" in error for error in errors))
+
+    def test_python_wrong_selector_fails(self) -> None:
+        """Python file with non-__version__ selector fails closed."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            py = 'VERSION = "1.0.0"\n'
+            make_source_repo(tmp, "src/my_package/__init__.py", py, "VERSION")
+            with self.assertRaises(RuntimeError) as ctx:
+                self.resolve(tmp)
+            self.assertIn("not supported", str(ctx.exception))
+
+    def test_xml_wrong_root_fails(self) -> None:
+        """XML selector with wrong root element fails closed."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            xml = "<wrong><version>1.0.0</version></wrong>\n"
+            make_source_repo(tmp, "appinfo/info.xml", xml, "/info/version")
+            with self.assertRaises(RuntimeError) as ctx:
+                self.resolve(tmp)
+            self.assertIn("root element", str(ctx.exception))
+
+    def test_cfg_missing_section_fails(self) -> None:
+        """CFG selector with missing section fails closed."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            cfg = "[other]\nname = myapp\n"
+            make_source_repo(tmp, "setup.cfg", cfg, "metadata.version")
+            with self.assertRaises(RuntimeError) as ctx:
+                self.resolve(tmp)
+            self.assertIn("section", str(ctx.exception))
+
+    def test_no_fallback_to_guidelines_version(self) -> None:
+        """Checker never falls back to guidelines_version when source is unresolvable."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            tmp = Path(tmp_dir)
+            # .eg.yaml has guidelines_version but no project_version_source
+            config = (
+                "guidelines_version: 2.1.0\n"
+                "guidelines_repository: https://example.com/eg\n"
+                "schema_version: 1\n"
+                "deviations: []\n"
+            )
+            (tmp / ".eg.yaml").write_text(config, encoding="utf-8")
+            with self.assertRaises(RuntimeError) as ctx:
+                self.resolve(tmp)
+            self.assertIn("project_version_source", str(ctx.exception))
 
 
 if __name__ == "__main__":
