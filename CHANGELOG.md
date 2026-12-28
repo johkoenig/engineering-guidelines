@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
+- EG-DOC-41: require top Unreleased in dev, forbid it in final releases, roll to 2.2.0-dev.0 ([#212](https://github.com/johkoenig/engineering-guidelines/issues/212))
 - EG-DOC-41: require one-line entries, a 140-code-point limit, and final ticket links ([#200](https://github.com/johkoenig/engineering-guidelines/issues/200))
 - EG-DEV-11: allow SemVer and PEP 440 consumer versions with a strict suffix-less final-release contract ([#204](https://github.com/johkoenig/engineering-guidelines/issues/204))
 - EG-COD-51: limit coverage measurement to productive code with an explicit scope boundary ([#208](https://github.com/johkoenig/engineering-guidelines/issues/208))

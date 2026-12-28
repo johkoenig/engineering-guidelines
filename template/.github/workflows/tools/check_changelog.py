@@ -3,9 +3,21 @@
 
 """Changelog structure and entry check (EG-DOC-41, Keep a Changelog).
 
-Verifies that CHANGELOG.md follows Keep a Changelog: an Unreleased section
-with the six categories (Added, Changed, Deprecated, Removed, Fixed, Security)
-and release sections newest first under version-tag headings. Every entry in
+Verifies that CHANGELOG.md follows Keep a Changelog and the EG-DOC-41
+top-section contract. The current version is read from `.eg.yaml`
+`guidelines_version` and determines the required state:
+
+- Dev state (prerelease current version, e.g. `2.2.0-dev.0`): the top section
+  must be `## [Unreleased]` with all six categories (Added, Changed,
+  Deprecated, Removed, Fixed, Security). No `Unreleased` section may appear
+  below the top.
+- Release state (suffix-less final current version, e.g. `2.2.0`): the top
+  section must be `## [X.Y.Z] - YYYY-MM-DD` matching the current version
+  exactly, with a valid calendar date. No `Unreleased` section may appear
+  anywhere.
+- Every other combination fails closed with an actionable error.
+
+Release sections are newest first under version-tag headings. Every entry in
 Unreleased and every release section must occupy one physical Markdown source
 line, contain at most 140 visible-source Unicode code points, and end with a
 Markdown link to its ticket or pull request. No release history is exempt.
@@ -14,15 +26,20 @@ Usage:
     python3 .github/workflows/tools/check_changelog.py
 """
 
-from dataclasses import dataclass
 import re
 import sys
+from dataclasses import dataclass
+from datetime import date
 
 CHANGELOG = "CHANGELOG.md"
+CONFIG_FILE = ".eg.yaml"
 CATEGORIES = ("Added", "Changed", "Deprecated", "Removed", "Fixed", "Security")
 VERSION_HEADING = re.compile(r"^## \[(\d+)\.(\d+)\.(\d+)\]", re.MULTILINE)
 SECTION_HEADING = re.compile(r"^## \[([^\]]+)\]")
+FULL_HEADING = re.compile(r"^## \[([^\]]+)\](?:\s+-\s+(\d{4}-\d{2}-\d{2}))?\s*$", re.MULTILINE)
 RELEASE_NAME = re.compile(r"^\d+\.\d+\.\d+(?:[-+].*)?$")
+VERSION_STRING = re.compile(r"^(\d+)\.(\d+)\.(\d+)(?:-(.+))?$")
+GUIDELINES_VERSION = re.compile(r"^guidelines_version:\s*['\"]?([^'\"\s]+)['\"]?\s*$", re.MULTILINE)
 BACKTICK_RUN = re.compile(r"`+")
 TICKET_OR_PR_DESTINATION = re.compile(r"(?:^|/)(?:issues|tickets|pull|pulls)/\d+(?=[/?#\s]|$)")
 MAX_VISIBLE_CODE_POINTS = 140
@@ -419,30 +436,139 @@ def entry_errors(content: str) -> list[str]:
     return errors
 
 
-def changelog_errors(content: str) -> list[str]:
+def _read_current_version() -> str:
+    """Read the current guidelines version from .eg.yaml.
+
+    Returns:
+        str: The normalized guidelines_version string.
+
+    Raises:
+        RuntimeError: When .eg.yaml cannot be read or lacks guidelines_version.
+    """
+    try:
+        with open(CONFIG_FILE, encoding="utf-8") as config_file:
+            config_text = config_file.read()
+    except OSError as read_error:
+        raise RuntimeError(f"cannot read {CONFIG_FILE}: {read_error}") from read_error
+    match = GUIDELINES_VERSION.search(config_text)
+    if match is None:
+        raise RuntimeError(f"{CONFIG_FILE} must contain a guidelines_version field")
+    return match.group(1)
+
+
+def _parse_version(version: str) -> tuple[int, int, int, str | None]:
+    """Parse a version string into (major, minor, patch, prerelease or None).
+
+    Args:
+        version (str): Version of the form X.Y.Z with an optional -prerelease suffix.
+
+    Returns:
+        tuple[int, int, int, str | None]: (major, minor, patch, prerelease), where
+            prerelease is None for a plain release version.
+
+    Raises:
+        ValueError: When the version is not a valid X.Y.Z with optional suffix.
+    """
+    match = VERSION_STRING.match(version)
+    if match is None:
+        raise ValueError(f"invalid version {version!r} (expected X.Y.Z with optional -prerelease)")
+    return int(match.group(1)), int(match.group(2)), int(match.group(3)), match.group(4)
+
+
+def _is_valid_calendar_date(date_str: str) -> bool:
+    """Check whether a string is a valid YYYY-MM-DD calendar date.
+
+    Args:
+        date_str (str): Date string in YYYY-MM-DD format.
+
+    Returns:
+        bool: True when the date exists in the Gregorian calendar.
+    """
+    try:
+        parts = date_str.split("-")
+        if len(parts) != 3:
+            return False
+        year, month, day = int(parts[0]), int(parts[1]), int(parts[2])
+        date(year, month, day)
+        return True
+    except (ValueError, IndexError):
+        return False
+
+
+def changelog_errors(content: str, current_version: str) -> list[str]:
     """Return Keep-a-Changelog structure and entry errors for a changelog document.
+
+    The top section must agree with the current version state: dev versions
+    require `## [Unreleased]` at the top with all six categories; final release
+    versions require a matching dated `## [X.Y.Z] - YYYY-MM-DD` top section and
+    no `Unreleased` section anywhere. Every other combination fails closed.
 
     Args:
         content (str): Changelog content to validate.
+        current_version (str): Current version from .eg.yaml guidelines_version.
 
     Returns:
         list[str]: Structure errors plus entry errors from every release section.
     """
     errors = []
-    unreleased = re.search(r"^## \[?Unreleased\]?", content, re.MULTILINE)
-    if not unreleased:
-        errors.append("missing '## [Unreleased]' heading (EG-DOC-41)")
+    try:
+        major, minor, patch, prerelease = _parse_version(current_version)
+    except ValueError as parse_error:
+        return [f"invalid current version {current_version!r}: {parse_error} (EG-DOC-41)"]
+    is_dev = prerelease is not None
+
+    headings = [(m.group(1), m.group(2), m.start()) for m in FULL_HEADING.finditer(content)]
+    if not headings:
+        return ["no section headings found (EG-DOC-41)"]
+    top_name, top_date, top_pos = headings[0]
+
+    if is_dev:
+        if top_name.lower() != "unreleased":
+            errors.append(
+                f"dev state (current version {current_version}) requires '## [Unreleased]' as the top section, "
+                f"found '## [{top_name}]' (EG-DOC-41)"
+            )
+        else:
+            next_pos = headings[1][2] if len(headings) > 1 else len(content)
+            section = content[top_pos:next_pos]
+            for category in CATEGORIES:
+                if not re.search(rf"^### {category}\s*$", section, re.MULTILINE):
+                    errors.append(f"Unreleased section misses category '### {category}' (EG-DOC-41)")
+        for name, _, _ in headings[1:]:
+            if name.lower() == "unreleased":
+                errors.append(
+                    f"Unreleased section must appear only at the top, found additional '## [{name}]' (EG-DOC-41)"
+                )
     else:
-        first_release = VERSION_HEADING.search(content)
-        section_end = first_release.start() if first_release else len(content)
-        section = content[unreleased.end() : section_end]
-        for category in CATEGORIES:
-            if not re.search(rf"^### {category}\s*$", section, re.MULTILINE):
-                errors.append(f"Unreleased section misses category '### {category}' (EG-DOC-41)")
-    versions = [(int(major), int(minor), int(patch)) for major, minor, patch in VERSION_HEADING.findall(content)]
-    if not versions:
-        errors.append("no release version headings found (EG-DOC-41)")
-    elif versions != sorted(versions, reverse=True):
+        expected_version = f"{major}.{minor}.{patch}"
+        version_match = re.match(r"^(\d+)\.(\d+)\.(\d+)$", top_name)
+        if version_match is None:
+            errors.append(
+                f"release state (current version {current_version}) requires top section "
+                f"'## [{expected_version}] - YYYY-MM-DD', found '## [{top_name}]' (EG-DOC-41)"
+            )
+        else:
+            h_major, h_minor, h_patch = (int(g) for g in version_match.groups())
+            if (h_major, h_minor, h_patch) != (major, minor, patch):
+                errors.append(
+                    f"top release section version {h_major}.{h_minor}.{h_patch} does not match "
+                    f"current version {expected_version} (EG-DOC-41)"
+                )
+            if top_date is None:
+                errors.append(
+                    f"release state requires a dated top section '## [{expected_version}] - YYYY-MM-DD', "
+                    f"found '## [{top_name}]' without a date (EG-DOC-41)"
+                )
+            elif not _is_valid_calendar_date(top_date):
+                errors.append(f"top release section has invalid calendar date '{top_date}' (EG-DOC-41)")
+        for name, _, _ in headings:
+            if name.lower() == "unreleased":
+                errors.append(
+                    f"Unreleased section is not allowed in release state (current version {current_version}) (EG-DOC-41)"
+                )
+
+    versions = [(int(m.group(1)), int(m.group(2)), int(m.group(3))) for m in VERSION_HEADING.finditer(content)]
+    if versions and versions != sorted(versions, reverse=True):
         errors.append("release sections are not newest first (EG-DOC-41)")
     errors.extend(entry_errors(content))
     return errors
@@ -452,7 +578,7 @@ def main() -> int:
     """Check CHANGELOG.md against the Keep a Changelog structure and EG-DOC-41.
 
     Returns:
-        int: 0 when the changelog is valid, 1 on findings, 2 when the file cannot be read.
+        int: 0 when the changelog is valid, 1 on findings, 2 when a file cannot be read.
     """
     try:
         with open(CHANGELOG, encoding="utf-8") as changelog_file:
@@ -460,7 +586,12 @@ def main() -> int:
     except OSError as read_error:
         print(f"ERROR: cannot read {CHANGELOG}: {read_error}")
         return 2
-    errors = changelog_errors(content)
+    try:
+        current_version = _read_current_version()
+    except RuntimeError as config_error:
+        print(f"ERROR: {config_error}")
+        return 2
+    errors = changelog_errors(content, current_version)
     for error in errors:
         print(f"ERROR: {error}")
     if errors:
