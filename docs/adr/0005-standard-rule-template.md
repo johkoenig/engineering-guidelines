@@ -47,8 +47,8 @@ last-change: X.Y.Z
 
 ## Purpose          ← informative
 ## Rule             ← normative
-## Definitions      ← normativee, optional
-## Enforcement      ← normativee (pipeline + review)
+## Definitions      ← normative, optional
+## Enforcement      ← normative (pipeline + review)
 ## Examples         ← informative, optional
 ## References       ← informative
 ```
