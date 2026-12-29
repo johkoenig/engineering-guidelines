@@ -6,7 +6,7 @@
 # install via pip install -r requirements-ci.txt in the workflow that runs the gates.
 mypy==2.5.0
 ruff==0.17.8
-pydoclint==0.12.0
+pydoclint==0.12.1
 jsonschema==4.26.0
 pyyaml==6.0.5
 types-jsonschema==4.26.0.20261224
