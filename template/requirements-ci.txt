@@ -10,4 +10,4 @@ pydoclint==0.12.1
 jsonschema==4.26.0
 pyyaml==6.0.5
 types-jsonschema==4.26.0.20261224
-types-PyYAML==6.0.12.20261223
+types-PyYAML==6.0.12.20261226
