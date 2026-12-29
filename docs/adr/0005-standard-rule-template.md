@@ -12,8 +12,8 @@
 ## Context and Problem Statement
 
 The 43 existing rule files in `rules/` have inconsistent section structures. Some have extra sections (EG-COD-51: Definitions, EG-DOC-41: two additional
-sections), some lack Examples, and the normative/informative classification is not explicitly defined. A standard template with a fixed section order and
-clear classification is needed so that tooling can rely on structure and consumers can distinguish binding rules from explanatory context.
+sections), some lack Examples, and the normative/informative classification is not explicitly defined. A standard template with a fixed section order and clear
+classification is needed so that tooling can rely on structure and consumers can distinguish binding rules from explanatory context.
 
 ## Decision Drivers
 
@@ -56,7 +56,7 @@ last-change: X.Y.Z
 ### Section classification
 
 | Section | Classification | Required | Purpose |
-| --- | --- | --- | --- |
+|---|---|---|---|
 | Title (H1) | normativ | yes | Rule name, matches frontmatter `title` |
 | Purpose | informativ | yes | Rationale and context |
 | Rule | normativ | yes | The binding rule statement |
