@@ -16,6 +16,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Added
 
 - Define standard rule file template with fixed section order and normative/informative classification via ADR-0005 ([#216](https://github.com/johkoenig/engineering-guidelines/issues/216))
+
 ### Changed
 
 - EG-DOC-41: require top Unreleased in dev, forbid it in final releases, roll to 2.2.0-dev.0 ([#212](https://github.com/johkoenig/engineering-guidelines/issues/212))
