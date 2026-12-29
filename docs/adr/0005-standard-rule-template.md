@@ -45,25 +45,25 @@ last-change: X.Y.Z
 
 # Title
 
-## Purpose          ← informativ
-## Rule             ← normativ
-## Definitions      ← normativ, optional
-## Enforcement      ← normativ (pipeline + review)
-## Examples         ← informativ, optional
-## References       ← informativ
+## Purpose          ← informative
+## Rule             ← normative
+## Definitions      ← normativee, optional
+## Enforcement      ← normativee (pipeline + review)
+## Examples         ← informative, optional
+## References       ← informative
 ```
 
 ### Section classification
 
 | Section | Classification | Required | Purpose |
 |---|---|---|---|
-| Title (H1) | normativ | yes | Rule name, matches frontmatter `title` |
-| Purpose | informativ | yes | Rationale and context |
-| Rule | normativ | yes | The binding rule statement |
-| Definitions | normativ | optional | Term definitions needed by the rule |
-| Enforcement | normativ | yes | How the rule is enforced (pipeline and/or review) |
-| Examples | informativ | optional | Good/bad examples illustrating the rule |
-| References | informativ | yes | Related rules and further reading |
+| Title (H1) | normative | yes | Rule name, matches frontmatter `title` |
+| Purpose | informative | yes | Rationale and context |
+| Rule | normative | yes | The binding rule statement |
+| Definitions | normative | optional | Term definitions needed by the rule |
+| Enforcement | normative | yes | How the rule is enforced (pipeline and/or review) |
+| Examples | informative | optional | Good/bad examples illustrating the rule |
+| References | informative | yes | Related rules and further reading |
 
 ### Key decisions
 
