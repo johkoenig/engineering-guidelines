@@ -14,7 +14,7 @@ last-change: 2.2.0-dev.0
 
 ## Purpose
 
-Deterministic versions; exactly one tagged release commit makes releases unambiguously identifiable.
+Well-formed version strings; exactly one tagged release commit makes releases unambiguously identifiable.
 
 ## Rule
 
@@ -34,22 +34,20 @@ use its native version format:
   `v1.2.3` is tag-eligible, while `v1.2.3-rc.1`, `v1.2.3.dev0`, and `v1.2.3+build.5` are not
 - Each release has **exactly one commit** that carries the final release version
 - That commit is **tagged** — release tags are the only tags
-- Precedence first compares the numeric core across both syntax families; for the same core, a plain final release outranks every suffixed version; suffix
-  precedence within one family follows that family's standard; cross-family suffix comparisons that the core and final state do not decide fail closed with an
-  actionable ambiguity error
 - When the release commit is prepared, every rule whose `last-change` marker is a pre-release is stamped with the release version
-- After a release, work continues directly with the next dev version
 
-EG-internal version markers — the `.eg.yaml` `guidelines_version` pin and rule `last-change` markers — remain SemVer-only; their parsing, stamping, index
-generation, and rollover comparison are unchanged.
+This rule validates version format only. Historical correctness of version numbers — never reducing a version, unique and strictly ascending releases, and the
+pull-request rollover and base/head comparison — is governed by EG-DEV-12.
+
+EG-internal version markers — the `.eg.yaml` `guidelines_version` pin and rule `last-change` markers — remain SemVer-only; their parsing, stamping, and index
+generation are unchanged.
 
 ## Enforcement
 
 - **Pipeline**: Release tagging checked in CI
 - `.github/workflows/tools/release_tag.py` validates both syntax families and the strict suffix-less final-release contract
 - `.github/workflows/tools/stamp_release_markers.py` stamps release markers
-- `.github/workflows/tools/check_rule_last_change.py` enforces the post-release rollover in pull requests: when the base carries a stable version, the head must
-  carry a semver-newer prerelease version
+- `.github/workflows/tools/check_rule_last_change.py` verifies that changed rule files carry the current last-change version marker (ADR-0002)
 - Violations are blocking
 
 ## Examples
@@ -83,5 +81,6 @@ v1.0           # missing patch component; versions carry no v prefix
 
 - External: [Semantic Versioning](https://semver.org/), [PEP 440](https://peps.python.org/pep-0440/)
 - Related: EG-DEV-10 (Commit messages follow Conventional Commits)
-- Tool: `.github/workflows/tools/release_tag.py`, `.github/workflows/tools/stamp_release_markers.py`
+- Related: EG-DEV-12 (Versions never decrease and releases are unique in history)
+- Tool: `.github/workflows/tools/release_tag.py`, `.github/workflows/tools/stamp_release_markers.py`, `.github/workflows/tools/check_rule_last_change.py`
 - ADR: [ADR-0002](../docs/adr/0002-rule-metadata-last-change.md)

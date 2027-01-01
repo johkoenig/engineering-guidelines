@@ -22,10 +22,11 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - [EG-COD-52 — Every test asserts a defined expectation](EG-COD-52.md)
 - [EG-COD-60 — Code is fully documented at every level](EG-COD-60.md)
 
-### dev (11)
+### dev (12)
 
 - [EG-DEV-10 — Commit messages follow Conventional Commits](EG-DEV-10.md)
 - [EG-DEV-11 — Versions follow SemVer or PEP 440 with a strict final-release contract](EG-DEV-11.md)
+- [EG-DEV-12 — Versions never decrease and releases are unique in history](EG-DEV-12.md)
 - [EG-DEV-20 — Protected branches preserve history and require pull requests](EG-DEV-20.md)
 - [EG-DEV-21 — Branches are prefixed and lowercase](EG-DEV-21.md)
 - [EG-DEV-22 — Delete-on-merge is enabled for pull requests](EG-DEV-22.md)
@@ -73,7 +74,7 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - [EG-DEV-20 — Protected branches preserve history and require pull requests](EG-DEV-20.md)
 - [EG-DEV-22 — Delete-on-merge is enabled for pull requests](EG-DEV-22.md)
 
-### pipeline (37)
+### pipeline (38)
 
 - [EG-COD-10 — Code is organized in clear layers](EG-COD-10.md)
 - [EG-COD-11 — Projects follow the standard layout of their framework or language](EG-COD-11.md)
@@ -86,6 +87,7 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - [EG-COD-60 — Code is fully documented at every level](EG-COD-60.md)
 - [EG-DEV-10 — Commit messages follow Conventional Commits](EG-DEV-10.md)
 - [EG-DEV-11 — Versions follow SemVer or PEP 440 with a strict final-release contract](EG-DEV-11.md)
+- [EG-DEV-12 — Versions never decrease and releases are unique in history](EG-DEV-12.md)
 - [EG-DEV-21 — Branches are prefixed and lowercase](EG-DEV-21.md)
 - [EG-DEV-23 — Pull request branches run on the latest main](EG-DEV-23.md)
 - [EG-DEV-30 — Pull requests reference issues unless explicitly exempt](EG-DEV-30.md)
@@ -131,6 +133,7 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - 2.2.0-dev.0 · [EG-COD-60 — Code is fully documented at every level](EG-COD-60.md)
 - 2.2.0-dev.0 · [EG-DEV-10 — Commit messages follow Conventional Commits](EG-DEV-10.md)
 - 2.2.0-dev.0 · [EG-DEV-11 — Versions follow SemVer or PEP 440 with a strict final-release contract](EG-DEV-11.md)
+- 2.2.0-dev.0 · [EG-DEV-12 — Versions never decrease and releases are unique in history](EG-DEV-12.md)
 - 2.2.0-dev.0 · [EG-DEV-20 — Protected branches preserve history and require pull requests](EG-DEV-20.md)
 - 2.2.0-dev.0 · [EG-DEV-21 — Branches are prefixed and lowercase](EG-DEV-21.md)
 - 2.2.0-dev.0 · [EG-DEV-22 — Delete-on-merge is enabled for pull requests](EG-DEV-22.md)
