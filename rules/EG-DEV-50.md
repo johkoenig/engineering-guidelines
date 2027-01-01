@@ -3,7 +3,7 @@ id: EG-DEV-50
 title: Every pull request runs the pipeline gates
 enforcement: pipeline
 binding: MUST
-last-change: 3.0.0-dev.0
+last-change: 3.0.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

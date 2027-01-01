@@ -11,7 +11,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.0.0] - 2027-01-01
 
 ### Added
 
@@ -35,8 +35,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - EG-DEV-11: allow SemVer and PEP 440 consumer versions with a strict suffix-less final-release contract ([#204](https://github.com/johkoenig/engineering-guidelines/issues/204))
 - EG-COD-51: limit coverage measurement to productive code with an explicit scope boundary ([#208](https://github.com/johkoenig/engineering-guidelines/issues/208))
 
-### Deprecated
-
 ### Removed
 
 - Remove repo-config audit pipeline (`eg-repo-config.yml`, `check_repo_config.py`); type `repo-config` stays for one-time checks ([#229](https://github.com/johkoenig/engineering-guidelines/issues/229))
@@ -48,8 +46,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 - EG-DOC-41: resolve project version from explicit project_version_source instead of implicit EG pin ([#214](https://github.com/johkoenig/engineering-guidelines/issues/214))
 - EG-DEV-11: enforce post-release version rollover and move to `2.1.1-dev.0` ([#198](https://github.com/johkoenig/engineering-guidelines/issues/198))
-
-### Security
 
 ## [2.1.0] - 2026-12-26
 
@@ -90,8 +86,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Unify EG-DEV-31 label criteria across rule, triage bot, and gates ([#161](https://github.com/johkoenig/engineering-guidelines/issues/161))
 - Require successful needed jobs on pull requests and allowlisted skips on push ([#185](https://github.com/johkoenig/engineering-guidelines/issues/185))
 
-### Security
-
 ## [2.0.0] - 2026-12-25
 
 ### Added
@@ -104,15 +98,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Curate V2.2 rules: remove eight and refine fourteen, leaving 46 rules ([#115](https://github.com/johkoenig/engineering-guidelines/issues/115))
 - Complete V2 redesign with five subjects and EG-DEV-11 version flow ([#115](https://github.com/johkoenig/engineering-guidelines/issues/115))
 
-### Deprecated
-
 ### Removed
 
 - Make `.eg.yaml` `guidelines_version` the sole version source ([#143](https://github.com/johkoenig/engineering-guidelines/issues/143))
-
-### Fixed
-
-### Security
 
 ## [1.3.0] - 2026-12-21
 
@@ -176,4 +164,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 [1.3.0]: https://github.com/johkoenig/engineering-guidelines/releases/tag/v1.3.0
 [2.0.0]: https://github.com/johkoenig/engineering-guidelines/releases/tag/v2.0.0
 [2.1.0]: https://github.com/johkoenig/engineering-guidelines/releases/tag/v2.1.0
-[unreleased]: https://github.com/johkoenig/engineering-guidelines/compare/v2.1.0...HEAD
+[3.0.0]: https://github.com/johkoenig/engineering-guidelines/releases/tag/v3.0.0
