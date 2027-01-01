@@ -22,12 +22,13 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - [EG-COD-52 — Every test asserts a defined expectation](EG-COD-52.md)
 - [EG-COD-60 — Code is fully documented at every level](EG-COD-60.md)
 
-### dev (10)
+### dev (11)
 
 - [EG-DEV-10 — Commit messages follow Conventional Commits](EG-DEV-10.md)
 - [EG-DEV-11 — Versions follow SemVer or PEP 440 with a strict final-release contract](EG-DEV-11.md)
-- [EG-DEV-20 — Protected branches require pull requests and reject history rewrites](EG-DEV-20.md)
-- [EG-DEV-21 — Branches are prefixed, lowercase, and deleted on merge](EG-DEV-21.md)
+- [EG-DEV-20 — Protected branches preserve history and require pull requests](EG-DEV-20.md)
+- [EG-DEV-21 — Branches are prefixed and lowercase](EG-DEV-21.md)
+- [EG-DEV-22 — Delete-on-merge is enabled for pull requests](EG-DEV-22.md)
 - [EG-DEV-23 — Pull request branches run on the latest main](EG-DEV-23.md)
 - [EG-DEV-30 — Pull requests reference issues unless explicitly exempt](EG-DEV-30.md)
 - [EG-DEV-31 — Issues and pull requests carry metadata](EG-DEV-31.md)
@@ -67,7 +68,12 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 
 ## By enforcement
 
-### pipeline (38)
+### repo-config (2)
+
+- [EG-DEV-20 — Protected branches preserve history and require pull requests](EG-DEV-20.md)
+- [EG-DEV-22 — Delete-on-merge is enabled for pull requests](EG-DEV-22.md)
+
+### pipeline (37)
 
 - [EG-COD-10 — Code is organized in clear layers](EG-COD-10.md)
 - [EG-COD-11 — Projects follow the standard layout of their framework or language](EG-COD-11.md)
@@ -80,8 +86,7 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - [EG-COD-60 — Code is fully documented at every level](EG-COD-60.md)
 - [EG-DEV-10 — Commit messages follow Conventional Commits](EG-DEV-10.md)
 - [EG-DEV-11 — Versions follow SemVer or PEP 440 with a strict final-release contract](EG-DEV-11.md)
-- [EG-DEV-20 — Protected branches require pull requests and reject history rewrites](EG-DEV-20.md)
-- [EG-DEV-21 — Branches are prefixed, lowercase, and deleted on merge](EG-DEV-21.md)
+- [EG-DEV-21 — Branches are prefixed and lowercase](EG-DEV-21.md)
 - [EG-DEV-23 — Pull request branches run on the latest main](EG-DEV-23.md)
 - [EG-DEV-30 — Pull requests reference issues unless explicitly exempt](EG-DEV-30.md)
 - [EG-DEV-31 — Issues and pull requests carry metadata](EG-DEV-31.md)
@@ -118,6 +123,11 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - 2.2.0-dev.0 · [EG-COD-51 — Productive code coverage is at least 80 percent](EG-COD-51.md)
 - 2.2.0-dev.0 · [EG-COD-52 — Every test asserts a defined expectation](EG-COD-52.md)
 - 2.2.0-dev.0 · [EG-DEV-11 — Versions follow SemVer or PEP 440 with a strict final-release contract](EG-DEV-11.md)
+- 2.2.0-dev.0 · [EG-DEV-20 — Protected branches preserve history and require pull requests](EG-DEV-20.md)
+- 2.2.0-dev.0 · [EG-DEV-21 — Branches are prefixed and lowercase](EG-DEV-21.md)
+- 2.2.0-dev.0 · [EG-DEV-22 — Delete-on-merge is enabled for pull requests](EG-DEV-22.md)
+- 2.2.0-dev.0 · [EG-DEV-31 — Issues and pull requests carry metadata](EG-DEV-31.md)
+- 2.2.0-dev.0 · [EG-DEV-50 — Every pull request runs the pipeline gates](EG-DEV-50.md)
 - 2.2.0-dev.0 · [EG-DOC-11 — Developer documentation defaults to English](EG-DOC-11.md)
 - 2.2.0-dev.0 · [EG-DOC-20 — Each audience has its authoritative document](EG-DOC-20.md)
 - 2.2.0-dev.0 · [EG-DOC-41 — Changelog entries are one line and end with a link](EG-DOC-41.md)
@@ -127,13 +137,9 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - 2.1.0 · [EG-COD-40 — Exceptions are never swallowed](EG-COD-40.md)
 - 2.1.0 · [EG-COD-60 — Code is fully documented at every level](EG-COD-60.md)
 - 2.1.0 · [EG-DEV-10 — Commit messages follow Conventional Commits](EG-DEV-10.md)
-- 2.1.0 · [EG-DEV-20 — Protected branches require pull requests and reject history rewrites](EG-DEV-20.md)
-- 2.1.0 · [EG-DEV-21 — Branches are prefixed, lowercase, and deleted on merge](EG-DEV-21.md)
 - 2.1.0 · [EG-DEV-23 — Pull request branches run on the latest main](EG-DEV-23.md)
 - 2.1.0 · [EG-DEV-30 — Pull requests reference issues unless explicitly exempt](EG-DEV-30.md)
-- 2.1.0 · [EG-DEV-31 — Issues and pull requests carry metadata](EG-DEV-31.md)
 - 2.1.0 · [EG-DEV-40 — Commits disclose the responsible operator](EG-DEV-40.md)
-- 2.1.0 · [EG-DEV-50 — Every pull request runs the pipeline gates](EG-DEV-50.md)
 - 2.1.0 · [EG-DEV-51 — Issue and pull request templates are provided](EG-DEV-51.md)
 - 2.1.0 · [EG-DOC-10 — Documentation has exactly one authoritative location](EG-DOC-10.md)
 - 2.1.0 · [EG-DOC-30 — Markdown documents are formatted and uniform](EG-DOC-30.md)

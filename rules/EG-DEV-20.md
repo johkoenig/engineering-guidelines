@@ -1,16 +1,16 @@
 ---
 id: EG-DEV-20
-title: Protected branches require pull requests and reject history rewrites
-enforcement: pipeline
+title: Protected branches preserve history and require pull requests
+enforcement: repo-config
 binding: MUST
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
 
 <!-- SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors -->
 
-# Protected branches require pull requests and reject history rewrites
+# Protected branches preserve history and require pull requests
 
 ## Purpose
 
@@ -26,7 +26,8 @@ main is the gate; nothing unchecked reaches main. This ensures main is never bro
 
 ## Enforcement
 
-- **Pipeline**: Branch-protection rulesets on the protected branches enforce the prohibitions
+- **Repo-config**: Branch-protection rulesets on the protected branches enforce the prohibitions; audited via GitHub API outside the CI pipeline
+  (`.github/workflows/eg-repo-config.yml`)
 - Violations are blocking
 
 ## References

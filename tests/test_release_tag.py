@@ -1213,8 +1213,8 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
         self.assertEqual(1, self.workflow.count("GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}"))
 
     def test_ci_check_name_matches_aggregate_job(self) -> None:
-        """The waited check name matches the aggregate job defined in eg.yml."""
-        ci_workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
+        """The waited check name matches the aggregate job defined in eg-pipeline.yml."""
+        ci_workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "eg-pipeline.yml").read_text(encoding="utf-8")
         self.assertIn(f'name: "{release_tag.EG_CHECK_NAME}"', ci_workflow)
         self.assertLess(self.workflow.index("GH_TOKEN: ${{ github.token }}"), self.workflow.index("GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}"))
         self.assertIn("python3 .github/workflows/tools/release_tag.py wait-ci", self.workflow)
@@ -1262,7 +1262,7 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
 
     def test_ci_runs_release_tool_tests(self) -> None:
         """The main CI workflow executes the release tool unit tests."""
-        workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
+        workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "eg-pipeline.yml").read_text(encoding="utf-8")
         self.assertIn("python3 -m unittest discover -s tests -p 'test_*.py'", workflow)
 
 

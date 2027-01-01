@@ -88,6 +88,10 @@ class ParseRuleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             gen.parse_rule(path, "2.0.0-dev.0")
 
+    def test_repo_config_enforcement_is_accepted(self) -> None:
+        path = write_rule(self.dir, "EG-DEV-22", "T", enforcement="repo-config")
+        self.assertEqual("repo-config", gen.parse_rule(path, "2.0.0-dev.0")[3])
+
     def test_invalid_binding(self) -> None:
         path = write_rule(self.dir, "EG-COD-10", "T", binding="SHALL")
         with self.assertRaises(ValueError):
@@ -147,6 +151,13 @@ class RenderTests(unittest.TestCase):
         self.assertIn("### review (1)", out)
         self.assertIn("## By last change", out)
         self.assertIn("[EG-COD-10 — Doc](EG-COD-10.md)", out)
+
+    def test_enforcement_view_orders_by_value(self) -> None:
+        """Enforcement groups are listed by value: repo-config, pipeline, review."""
+        rules = self.rules() + [("EG-DEV-20", "Branches", "dev", "repo-config", "MUST", "2.0.0-dev.0")]
+        view = gen.render(rules).split("## By enforcement")[1].split("## By last change")[0]
+        self.assertLess(view.index("### repo-config"), view.index("### pipeline"))
+        self.assertLess(view.index("### pipeline"), view.index("### review"))
 
     def test_last_change_ordering_newest_first(self) -> None:
         out = gen.render(self.rules())

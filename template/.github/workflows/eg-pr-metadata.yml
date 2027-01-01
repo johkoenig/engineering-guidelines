@@ -3,19 +3,19 @@
 name: EG PR Metadata
 
 # Pull request metadata gates (EG-DEV-30, EG-DEV-31) in a dedicated workflow,
-# separate from the full EG pipeline in eg.yml. Never merge before this run
+# separate from the full EG pipeline in eg-pipeline.yml. Never merge before this run
 # is green.
 #
 # - A separate workflow is required because GitHub evaluates only the latest
 #   check suite per workflow when satisfying required checks; a metadata-only
-#   run inside eg.yml would not preserve the previous full EG result.
+#   run inside eg-pipeline.yml would not preserve the previous full EG result.
 # - Event matrix: `opened` and `unlabeled` settle for 30 seconds and re-fetch
 #   the current pull request through the API (item_event.py), so metadata set
 #   right after the event wins over the event snapshot. `labeled`,
 #   `synchronize`, and `reopened` validate the event snapshot without
 #   sleeping. `edited` does not trigger this workflow; later body edits
 #   require `synchronize` or a manual rerun.
-# - `labeled` and `unlabeled` occur only in this workflow, never in eg.yml:
+# - `labeled` and `unlabeled` occur only in this workflow, never in eg-pipeline.yml:
 #   label events must not start the full EG pipeline or any full quality job.
 # - One concurrency group per pull request with cancel-in-progress: false, so
 #   a burst of label changes finishes without canceling a settled run.

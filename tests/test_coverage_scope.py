@@ -18,7 +18,7 @@ class ProductiveCoverageScopeTests(unittest.TestCase):
 
     def setUp(self) -> None:
         """Load the EG workflow for inspection."""
-        workflow = REPOSITORY_ROOT / ".github" / "workflows" / "eg.yml"
+        workflow = REPOSITORY_ROOT / ".github" / "workflows" / "eg-pipeline.yml"
         self.workflow_content = workflow.read_text(encoding="utf-8")
 
     def test_coverage_source_is_productive_scope(self) -> None:
@@ -87,7 +87,7 @@ class ProductiveCoverageScopeTests(unittest.TestCase):
 
     def test_template_todo_wording_updated(self) -> None:
         """CV-07: Template TODO wording names productive-code coverage."""
-        template = REPOSITORY_ROOT / "template" / ".github" / "workflows" / "eg.yml"
+        template = REPOSITORY_ROOT / "template" / ".github" / "workflows" / "eg-pipeline.yml"
         content = template.read_text(encoding="utf-8")
         self.assertIn("productive code coverage floor 80", content)
         # Should not have the old wording

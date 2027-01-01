@@ -105,11 +105,11 @@ class RepositoryContractTests(unittest.TestCase):
 
         pin_pattern = re.compile(r"uses:\s*(\S+@[0-9a-f]{40})")
         root_pins = set()
-        for name in ("eg.yml", "eg-pr-metadata.yml", "eg-issue-metadata.yaml", "eg-release-tag.yml"):
+        for name in ("eg-pipeline.yml", "eg-pr-metadata.yml", "eg-issue-metadata.yaml", "eg-release-tag.yml"):
             path = REPOSITORY_ROOT / ".github" / "workflows" / name
             if path.exists():
                 root_pins.update(pin_pattern.findall(path.read_text(encoding="utf-8")))
-        for name in ("eg.yml", "eg-pr-metadata.yml", "eg-issue-metadata.yaml"):
+        for name in ("eg-pipeline.yml", "eg-pr-metadata.yml", "eg-issue-metadata.yaml"):
             template_path = REPOSITORY_ROOT / "template" / ".github" / "workflows" / name
             template_pins = set(pin_pattern.findall(template_path.read_text(encoding="utf-8")))
             for pin in template_pins:
@@ -173,7 +173,7 @@ class RepositoryContractTests(unittest.TestCase):
         self.assertIn("cancel-in-progress: true", template_issue)
 
     def test_pr_metadata_runs_in_dedicated_workflow(self) -> None:
-        """Root and template gate PR metadata in eg-pr-metadata.yml, not in eg.yml (EG-DEV-30, EG-DEV-31, #163)."""
+        """Root and template gate PR metadata in eg-pr-metadata.yml, not in eg-pipeline.yml (EG-DEV-30, EG-DEV-31, #163)."""
         import yaml
 
         for prefix in (REPOSITORY_ROOT, REPOSITORY_ROOT / "template"):
@@ -197,8 +197,8 @@ class RepositoryContractTests(unittest.TestCase):
                 # Isolated per-pull-request concurrency without cancellation (AC-8).
                 self.assertIn("group: eg-metadata-${{ github.event.pull_request.number }}", metadata)
                 self.assertIn("cancel-in-progress: false", metadata)
-                # Metadata jobs and scripts are removed from eg.yml (AC-6).
-                full_ci = (prefix / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
+                # Metadata jobs and scripts are removed from eg-pipeline.yml (AC-6).
+                full_ci = (prefix / ".github" / "workflows" / "eg-pipeline.yml").read_text(encoding="utf-8")
                 self.assertNotIn("check_item_metadata.py", full_ci)
                 self.assertNotIn("check_pr_issue_ref.py", full_ci)
                 self.assertNotIn("  pr-metadata:", full_ci)
@@ -229,15 +229,15 @@ class RepositoryContractTests(unittest.TestCase):
 
     def test_ci_runs_branch_and_tool_checks(self) -> None:
         """Root and template CI execute the branch check; root CI runs tool tests."""
-        root_ci = (REPOSITORY_ROOT / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
-        template_ci = (REPOSITORY_ROOT / "template" / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
+        root_ci = (REPOSITORY_ROOT / ".github" / "workflows" / "eg-pipeline.yml").read_text(encoding="utf-8")
+        template_ci = (REPOSITORY_ROOT / "template" / ".github" / "workflows" / "eg-pipeline.yml").read_text(encoding="utf-8")
         self.assertIn("python3 .github/workflows/tools/check_branch_name.py", root_ci)
         self.assertIn("python3 .github/workflows/tools/check_branch_name.py", template_ci)
         self.assertIn("python3 -m unittest discover -s tests -p 'test_*.py'", root_ci)
 
     def test_template_ci_runs_generic_gates(self) -> None:
         """Template CI runs the generic gates root has (EG-SEC-21, EG-SEC-22, #129)."""
-        template_ci = (REPOSITORY_ROOT / "template" / ".github" / "workflows" / "eg.yml").read_text(encoding="utf-8")
+        template_ci = (REPOSITORY_ROOT / "template" / ".github" / "workflows" / "eg-pipeline.yml").read_text(encoding="utf-8")
         self.assertIn("python3 .github/workflows/tools/check_action_pins.py", template_ci)
         self.assertIn("python3 .github/workflows/tools/check_workflow_hygiene.py --check permissions", template_ci)
         self.assertIn("python3 .github/workflows/tools/check_spdx_headers.py", template_ci)
@@ -284,7 +284,7 @@ class RepositoryContractTests(unittest.TestCase):
         import yaml
 
         workflows = REPOSITORY_ROOT / ".github" / "workflows"
-        full_ci = yaml.safe_load((workflows / "eg.yml").read_text(encoding="utf-8"))
+        full_ci = yaml.safe_load((workflows / "eg-pipeline.yml").read_text(encoding="utf-8"))
         jobs = full_ci["jobs"]
         pull_request_only = {
             job_id for job_id, job in jobs.items() if job.get("if") == "github.event_name == 'pull_request'"

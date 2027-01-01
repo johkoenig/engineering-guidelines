@@ -38,7 +38,7 @@ The standard rule file template is:
 ---
 id: EG-XXX-NN
 title: ...
-enforcement: pipeline|review
+enforcement: repo-config|pipeline|review
 binding: MUST|SHOULD
 last-change: X.Y.Z
 ---
@@ -48,7 +48,7 @@ last-change: X.Y.Z
 ## Purpose          ← informative
 ## Rule             ← normative
 ## Definitions      ← normative, optional
-## Enforcement      ← normative (pipeline + review)
+## Enforcement      ← normative (repo-config + pipeline + review)
 ## Examples         ← informative, optional
 ## References       ← informative
 ```
@@ -61,7 +61,7 @@ last-change: X.Y.Z
 | Purpose | informative | yes | Rationale and context |
 | Rule | normative | yes | The binding rule statement |
 | Definitions | normative | optional | Term definitions needed by the rule |
-| Enforcement | normative | yes | How the rule is enforced (pipeline and/or review) |
+| Enforcement | normative | yes | How the rule is enforced (repo-config, pipeline, and/or review; listed by value, highest first) |
 | Examples | informative | optional | Good/bad examples illustrating the rule |
 | References | informative | yes | Related rules and further reading |
 
@@ -71,6 +71,7 @@ last-change: X.Y.Z
 - Rule, Definitions, Enforcement are **normative**
 - Purpose, Examples, References are **informative**
 - Review Enforcement is **normative** (manual review is still a form of enforcement)
+- `repo-config` Enforcement covers GitHub repository settings that are audited via the GitHub API outside the CI pipeline (added with EG #229)
 - Examples are **optional** but should be present where helpful
 - Definitions is an optional normative section for term definitions needed by the rule
 

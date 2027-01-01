@@ -24,7 +24,10 @@ INDEX = RULES_DIR / "index.md"
 FRONTMATTER = re.compile(r"^---\n(.*?)\n---", re.S)
 ID_PATTERN = re.compile(r"^EG-([A-Z]+)-(\d+)$")
 PREFIX_SUBJECT = {"COD": "code", "DOC": "docs", "DEV": "dev", "SEC": "sec", "LAW": "law"}
-ENFORCEMENTS = {"pipeline", "review"}
+ENFORCEMENTS = {"pipeline", "review", "repo-config"}
+# Enforcement categories are listed by value, highest first (owner decision, EG #229):
+# repo-config outranks pipeline, pipeline outranks review.
+ENFORCEMENT_RANK = {"repo-config": 0, "pipeline": 1, "review": 2}
 BINDINGS = {"MUST", "SHOULD"}
 FIELDS = {"id", "title", "enforcement", "binding", "last-change"}
 
@@ -96,7 +99,8 @@ def render(rules: list[tuple[str, str, str, str, str, str]]) -> str:
         groups: dict[str, list[tuple[str, str, str, str, str, str]]] = {}
         for rule in rules:
             groups.setdefault(rule[index], []).append(rule)
-        for name in sorted(groups):
+        names = sorted(groups) if dimension == "subject" else sorted(groups, key=ENFORCEMENT_RANK.__getitem__)
+        for name in names:
             group = sorted(groups[name])
             lines += [f"### {name} ({len(group)})", ""]
             for rule_id, title, *_ in group:
