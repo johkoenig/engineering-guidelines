@@ -64,8 +64,9 @@ class EvaluateSettingsTests(unittest.TestCase):
 
     def test_missing_ruleset_is_reported(self) -> None:
         findings = repo_config.evaluate_settings(GOOD_REPO, [])
-        self.assertEqual(1, len(findings))
+        self.assertEqual(2, len(findings))
         self.assertIn("EG-DEV-20", findings[0])
+        self.assertIn("EG-DEV-50", findings[1])
 
     def test_missing_pull_request_rule_is_reported(self) -> None:
         ruleset: dict[str, Any] = dict(GOOD_RULESET, rules=[rule for rule in GOOD_RULESET["rules"] if rule["type"] != "pull_request"])
@@ -84,6 +85,30 @@ class EvaluateSettingsTests(unittest.TestCase):
         )
         findings = repo_config.evaluate_settings(GOOD_REPO, [ruleset])
         self.assertTrue(any("EG-DEV-50" in finding for finding in findings))
+
+
+class PerRuleTests(unittest.TestCase):
+    """Each rule can be audited alone through its own step."""
+
+    def test_single_rule_scope(self) -> None:
+        findings = repo_config.evaluate_settings({"delete_branch_on_merge": False}, [], "EG-DEV-20")
+        self.assertEqual(1, len(findings))
+        self.assertIn("EG-DEV-20", findings[0])
+        self.assertNotIn("EG-DEV-22", findings[0])
+
+    def test_single_rule_reports_only_its_own_findings(self) -> None:
+        findings = repo_config.evaluate_settings({"delete_branch_on_merge": False}, [], "EG-DEV-22")
+        self.assertEqual(1, len(findings))
+        self.assertIn("EG-DEV-22", findings[0])
+
+    def test_unknown_rule_raises(self) -> None:
+        with self.assertRaises(repo_config.RepoConfigError):
+            repo_config.evaluate_rule("EG-XXX-99", GOOD_REPO, [GOOD_RULESET])
+
+    def test_dev50_without_ruleset_is_reported(self) -> None:
+        findings = repo_config.evaluate_settings(GOOD_REPO, [], "EG-DEV-50")
+        self.assertEqual(1, len(findings))
+        self.assertIn("EG-DEV-50", findings[0])
 
 
 class FetchJsonTests(unittest.TestCase):
@@ -135,6 +160,16 @@ class MainTests(unittest.TestCase):
             with patch("check_repo_config.fetch_json", side_effect=[GOOD_REPO, [GOOD_RULESET]]):
                 with redirect_stdout(io.StringIO()):
                     self.assertEqual(0, repo_config.main())
+
+    def test_unknown_rule_returns_2(self) -> None:
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(2, repo_config.main("EG-XXX-99"))
+
+    def test_single_rule_step_returns_0(self) -> None:
+        with patch.dict(os.environ, {"GH_TOKEN": "token", "GITHUB_REPOSITORY": "o/r"}):
+            with patch("check_repo_config.fetch_json", side_effect=[GOOD_REPO, [GOOD_RULESET]]):
+                with redirect_stdout(io.StringIO()):
+                    self.assertEqual(0, repo_config.main("EG-DEV-22"))
 
 
 class RepositoryTests(unittest.TestCase):
