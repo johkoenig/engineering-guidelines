@@ -33,6 +33,23 @@ Every pull request runs all pipeline rules; the gate secures main, and after the
 - Gates include: lint, format, SPDX headers, tool tests, coverage, metadata checks
 - Violations are blocking
 
+## Examples
+
+### ✅ Good: every gate runs on every pull request
+
+```text
+pull request opened → EG pipeline (lint, format, SPDX, tool tests, coverage, …) and EG PR Metadata (EG-DEV-30, EG-DEV-31) both run
+label added later → EG PR Metadata revalidates the metadata without rerunning the full pipeline
+merge → allowed only when both aggregate checks are green for the current head
+```
+
+### ❌ Bad: merging without green gates
+
+```text
+pull request with a red lint gate → merge forbidden
+metadata check stale after a label change → merge forbidden until revalidated
+```
+
 ## References
 
 - Related: EG-DEV-20 (Protected branches require pull requests and reject history rewrites)

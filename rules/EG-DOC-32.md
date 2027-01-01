@@ -3,7 +3,7 @@ id: EG-DOC-32
 title: Links in documentation are valid
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -29,6 +29,24 @@ Links in documentation are valid:
 
 - **Pipeline**: `.github/workflows/tools/check_doc_links.py` verifies links
 - Violations are blocking
+
+## Examples
+
+### ✅ Good: resolvable links
+
+```text
+relative file link to an existing document → resolves
+anchor that matches a heading in the target file → resolves
+well-formed HTTPS external URL → accepted (target is not fetched live)
+```
+
+### ❌ Bad: dead or malformed links
+
+```text
+relative file link to a non-existent document → fails
+anchor that matches no heading in the target file → fails
+external URL with plain http instead of HTTPS → fails
+```
 
 ## References
 

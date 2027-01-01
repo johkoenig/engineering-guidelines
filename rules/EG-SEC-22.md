@@ -3,7 +3,7 @@ id: EG-SEC-22
 title: Workflow permissions are least privilege
 enforcement: pipeline
 binding: MUST
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -23,6 +23,11 @@ Workflow permissions are **least privilege**:
 - Every workflow declares a top-level `permissions:` block
 - `persist-credentials: false` is the **default** for `actions/checkout`
 - Only explicitly needed permissions are granted
+
+## Enforcement
+
+- **Pipeline**: `.github/workflows/tools/check_workflow_hygiene.py` checks permissions
+- Violations are blocking
 
 ## Examples
 
@@ -45,11 +50,6 @@ permissions:
 - uses: actions/checkout@...
   # missing persist-credentials: false
 ```
-
-## Enforcement
-
-- **Pipeline**: `.github/workflows/tools/check_workflow_hygiene.py` checks permissions
-- Violations are blocking
 
 ## References
 

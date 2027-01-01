@@ -3,7 +3,7 @@ id: EG-SEC-21
 title: Workflow actions are pinned to commit SHAs
 enforcement: pipeline
 binding: MUST
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -24,6 +24,11 @@ Every `uses:` reference in workflow files is pinned to a **full commit SHA**:
 - Local actions (`./…`) are **exempt**
 - A release version in a trailing comment is allowed and encouraged
 
+## Enforcement
+
+- **Pipeline**: `.github/workflows/tools/check_action_pins.py` checks action pinning
+- Violations are blocking
+
 ## Examples
 
 ### ✅ Good
@@ -39,11 +44,6 @@ Every `uses:` reference in workflow files is pinned to a **full commit SHA**:
 - uses: actions/checkout@v4  # mutable tag
 - uses: actions/checkout@main  # mutable branch
 ```
-
-## Enforcement
-
-- **Pipeline**: `.github/workflows/tools/check_action_pins.py` checks action pinning
-- Violations are blocking
 
 ## References
 

@@ -24,6 +24,12 @@ Each test focuses on one behavior and asserts it concretely:
 - Tests do **not** merely execute code and check for absence of obvious errors
 - A test without a defined expectation is not a test
 
+## Enforcement
+
+- **Pipeline**: `.github/workflows/tools/check_test_assertions.py` requires every bare `assert` in `tests/test_*.py` to state a concrete expectation (a
+  comparison operator); truthy-only asserts and weak negative checks (`is not None`, `is not NaN`) fail
+- Violations are blocking
+
 ## Examples
 
 ### ✅ Good
@@ -42,12 +48,6 @@ def test_calculate_total():
     assert result is not None  # weak — just checks it's not NaN
     # or worse: no assertion at all
 ```
-
-## Enforcement
-
-- **Pipeline**: `.github/workflows/tools/check_test_assertions.py` requires every bare `assert` in `tests/test_*.py` to state a concrete expectation (a
-  comparison operator); truthy-only asserts and weak negative checks (`is not None`, `is not NaN`) fail
-- Violations are blocking
 
 ## References
 

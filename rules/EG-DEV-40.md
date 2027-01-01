@@ -3,7 +3,7 @@ id: EG-DEV-40
 title: Commits disclose the responsible operator
 enforcement: pipeline
 binding: MUST
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -38,6 +38,16 @@ person is the operator proof when AI performed the work. The attribution format 
 | Human as author + AI co-author | Human | AI tool | (optional) | ✅ OK |
 | Minimal attribution | Human | — | `Assisted-by: <model>` | ✅ OK |
 | Human only | Human | — | (none) | ✅ OK |
+
+## Enforcement
+
+- **Pipeline**: `.github/workflows/tools/check_ai_attribution.py` checks AI-attribution in commits
+- **Errors** (blocking):
+  - AI as author without human co-author
+- **Warnings** (soft fail, pipeline continues):
+  - AI as author with human co-author
+- **Known AI tool as Co-Authored-By** = sufficient attribution
+- Exit code 0 = success (warnings allowed), exit code 1 = errors (blocking)
 
 ## Examples
 
@@ -83,16 +93,6 @@ Co-Authored-By: John Doe <john@example.com>
 Author: Mistral Vibe <vibe@mistral.ai>
 # Error: no human operator identified
 ```
-
-## Enforcement
-
-- **Pipeline**: `.github/workflows/tools/check_ai_attribution.py` checks AI-attribution in commits
-- **Errors** (blocking):
-  - AI as author without human co-author
-- **Warnings** (soft fail, pipeline continues):
-  - AI as author with human co-author
-- **Known AI tool as Co-Authored-By** = sufficient attribution
-- Exit code 0 = success (warnings allowed), exit code 1 = errors (blocking)
 
 ## References
 

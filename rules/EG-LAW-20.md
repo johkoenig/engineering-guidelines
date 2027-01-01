@@ -3,7 +3,7 @@ id: EG-LAW-20
 title: AUTHORS.md names every contributor
 enforcement: pipeline
 binding: MUST
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -43,6 +43,24 @@ resolution is used. Any uncertainty fails closed.
 
 - **Pipeline**: `.github/workflows/tools/check_authors.py` (full history via `fetch-depth: 0`)
 - Violations are blocking
+
+## Examples
+
+### ✅ Good: every human contributor named
+
+```text
+- Jane Doe ([@janedoe](https://github.com/janedoe))
+- Max Mustermann
+```
+
+Both entry forms are valid; bot accounts and AI tool authors are filtered out as tools, not persons.
+
+### ❌ Bad: unresolved identity
+
+```text
+git author without a matching AUTHORS.md entry and with an ambiguous name match
+→ the check fails closed with an actionable error naming the stage, author, and candidates
+```
 
 ## References
 

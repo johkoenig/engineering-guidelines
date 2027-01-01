@@ -3,7 +3,7 @@ id: EG-SEC-12
 title: Authorship appears only in allowed places
 enforcement: pipeline
 binding: MUST
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -32,6 +32,24 @@ outside these allowed places.
 
 - **Pipeline**: Pipeline check scans project files for contributor names/emails
 - Violations are blocking
+
+## Examples
+
+### ✅ Good: authorship only in allowed places
+
+```text
+SPDX-FileCopyrightText header in a source file → allowed
+AUTHORS.md entry → allowed
+Deciders attribution line in an architecture decision record under docs/adr/ → allowed
+commit metadata and trailers → exempt
+```
+
+### ❌ Bad: authorship outside the allowed places
+
+```text
+contributor name in a README acknowledgement section → authorship scan fails
+contributor email address in a source file comment → authorship scan fails
+```
 
 ## References
 

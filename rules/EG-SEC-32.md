@@ -3,7 +3,7 @@ id: EG-SEC-32
 title: Known dependency vulnerabilities are handled by state
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -18,12 +18,8 @@ Two states instead of a permanent blockade: fixable vulnerabilities go through t
 
 ## Rule
 
-Dependency audits run in the pipeline with the dependency-management system of the language in use:
-
-- **Java**: Maven or Gradle
-- **Python**: pip
-- **PHP**: Composer
-- The most common ecosystems are covered first; the concrete gate implementation happens consumer-side
+Dependency audits run in the pipeline with the dependency-management system of the language in use. The most common ecosystems are covered first; the concrete
+gate implementation happens consumer-side.
 
 **State handling**:
 
@@ -41,6 +37,30 @@ Dependency audits run in the pipeline with the dependency-management system of t
 
 - **Pipeline**: Dependency audit gate with state tracking via `known-unfixed.json`
 - Violations are blocking
+
+## Examples
+
+### Audit tooling per ecosystem
+
+- **Java**: Maven or Gradle
+- **Python**: pip
+- **PHP**: Composer
+
+### ✅ Good: state-based handling
+
+```text
+vulnerability with available update    → handled by the dependency updater (pull request)
+vulnerability without available update → security-labeled issue + entry in known-unfixed.json
+gate re-evaluates fix availability on every run
+fix ships                              → lock bumped, list entry removed, issue closed
+```
+
+### ❌ Bad: permanent blockade or silent allowlist
+
+```text
+any known vulnerability fails the gate forever, even when no fix exists
+an allowlisted vulnerability with an available fix stays allowlisted → gate fails
+```
 
 ## References
 

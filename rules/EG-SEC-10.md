@@ -3,7 +3,7 @@ id: EG-SEC-10
 title: Secrets are provided only via secured channels
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -32,6 +32,22 @@ Secrets are stored as secrets on the code development platform and are only prov
 
 - **Pipeline**: `.github/workflows/tools/check_secrets.py` scans every tracked text file
 - Violations are blocking
+
+## Examples
+
+### ✅ Good: secret stays outside the repository
+
+```text
+workflow injects the secret from the platform secret store at runtime only
+test fixture uses a synthetic placeholder value, exempted via the documented pragma
+```
+
+### ❌ Bad: secret material in the repository
+
+```text
+credential assignment committed in a source file → secrets scan fails, match reported without echoing the text
+private key block committed in a configuration file → secrets scan fails
+```
 
 ## References
 

@@ -43,6 +43,15 @@ use its native version format:
 EG-internal version markers — the `.eg.yaml` `guidelines_version` pin and rule `last-change` markers — remain SemVer-only; their parsing, stamping, index
 generation, and rollover comparison are unchanged.
 
+## Enforcement
+
+- **Pipeline**: Release tagging checked in CI
+- `.github/workflows/tools/release_tag.py` validates both syntax families and the strict suffix-less final-release contract
+- `.github/workflows/tools/stamp_release_markers.py` stamps release markers
+- `.github/workflows/tools/check_rule_last_change.py` enforces the post-release rollover in pull requests: when the base carries a stable version, the head must
+  carry a semver-newer prerelease version
+- Violations are blocking
+
 ## Examples
 
 ### ✅ Good
@@ -69,15 +78,6 @@ v1.0           # missing patch component; versions carry no v prefix
 01.2.3         # leading zero; components are canonical numbers
 2024.01.15     # date-based versioning; leading zeroes
 ```
-
-## Enforcement
-
-- **Pipeline**: Release tagging checked in CI
-- `.github/workflows/tools/release_tag.py` validates both syntax families and the strict suffix-less final-release contract
-- `.github/workflows/tools/stamp_release_markers.py` stamps release markers
-- `.github/workflows/tools/check_rule_last_change.py` enforces the post-release rollover in pull requests: when the base carries a stable version, the head must
-  carry a semver-newer prerelease version
-- Violations are blocking
 
 ## References
 

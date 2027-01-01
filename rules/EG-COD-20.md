@@ -3,7 +3,7 @@ id: EG-COD-20
 title: Strict typing is enforced
 enforcement: pipeline
 binding: MUST
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -25,6 +25,13 @@ All code is strictly typed, as strict as the language and tooling allow:
 - **Explicit type annotations** — variables carry explicit types wherever inference is not unambiguous
 - **Packages ship type information** — for example `py.typed` for Python
 - **Strictest settings** — static checks run with the strictest available settings in IDE and CI
+
+## Enforcement
+
+- **Pipeline**: `.github/workflows/tools/check_strict_typing.py` runs `mypy --strict` (pinned in `requirements-ci.txt`)
+- For Python: checks `.github/workflows/tools/` and `tests/` directories
+- For other languages: language-appropriate static type checker (e.g., `tsc --strict` for TypeScript)
+- Violations are blocking
 
 ## Examples
 
@@ -57,13 +64,6 @@ public Object calculateTotal(List prices, Object taxRate) {  // raw types, Objec
     // ...
 }
 ```
-
-## Enforcement
-
-- **Pipeline**: `.github/workflows/tools/check_strict_typing.py` runs `mypy --strict` (pinned in `requirements-ci.txt`)
-- For Python: checks `.github/workflows/tools/` and `tests/` directories
-- For other languages: language-appropriate static type checker (e.g., `tsc --strict` for TypeScript)
-- Violations are blocking
 
 ## References
 

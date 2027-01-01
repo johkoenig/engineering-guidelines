@@ -3,7 +3,7 @@ id: EG-DEV-10
 title: Commit messages follow Conventional Commits
 enforcement: pipeline
 binding: MUST
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -36,6 +36,11 @@ Commit messages follow [Conventional Commits 1.0.0](https://www.conventionalcomm
 
 Repository-specific details — mandatory scope, allowed types, subject and body form — are pinned in the commit-lint config.
 
+## Enforcement
+
+- **Pipeline**: Commit-lint check in CI (configuration pinned in repository)
+- Violations are blocking
+
 ## Examples
 
 ### ✅ Good
@@ -55,11 +60,6 @@ added new stuff
 fix bug
 WIP
 ```
-
-## Enforcement
-
-- **Pipeline**: Commit-lint check in CI (configuration pinned in repository)
-- Violations are blocking
 
 ## References
 
