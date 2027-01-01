@@ -48,13 +48,17 @@ class ProductiveCoverageScopeTests(unittest.TestCase):
         self.assertIn("# Productive code coverage is at least 80 percent", content)
 
     def test_rule_defines_productive_and_accompanying(self) -> None:
-        """CV-01: EG-COD-51 defines productive and accompanying code categories."""
+        """CV-01: EG-COD-51 references the glossary definitions of productive and accompanying code."""
         rule_file = REPOSITORY_ROOT / "rules" / "EG-COD-51.md"
         content = rule_file.read_text(encoding="utf-8")
         self.assertIn("## Definitions", content)
         self.assertIn("**Productive source code**", content)
-        self.assertIn("**Accompanying code**", content)
+        self.assertIn("**accompanying code**", content)
+        self.assertIn("../docs/glossary.md", content)
         self.assertIn("80 percent", content)
+        glossary = (REPOSITORY_ROOT / "docs" / "glossary.md").read_text(encoding="utf-8")
+        self.assertIn("**Productive source code**", glossary)
+        self.assertIn("**Accompanying code**", glossary)
 
     def test_rule_last_change_marker_updated(self) -> None:
         """CV-06: EG-COD-51 last-change marker matches the current version (ADR-0002)."""
