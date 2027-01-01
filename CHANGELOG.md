@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
+- EG-DEV-31: split issue metadata checks into independent type and label validations with triage labels `needs-type`/`needs-label` ([#242](https://github.com/johkoenig/engineering-guidelines/issues/242))
 - EG 3.0: third-party code exemptions (EG-DOC-30, EG-LAW-11, EG-COD-60, EG-SEC-10) ([#236](https://github.com/johkoenig/engineering-guidelines/issues/236))
 - EG 3.0: consumer-deviation rule refinements (EG-DEV-11, EG-COD-40, EG-SEC-21, EG-DEV-50) ([#235](https://github.com/johkoenig/engineering-guidelines/issues/235))
 - EG-DEV-11: reduce to format-only validation; history checks move to EG-DEV-12 ([#224](https://github.com/johkoenig/engineering-guidelines/issues/224))
@@ -60,7 +61,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - EG-DEV-30: require traceability and limit exemptions to bot or labels ([#178](https://github.com/johkoenig/engineering-guidelines/issues/178), [#163](https://github.com/johkoenig/engineering-guidelines/issues/163))
 - EG-DEV-21: separate branch-name checks from delete-on-merge repository settings ([#179](https://github.com/johkoenig/engineering-guidelines/issues/179))
 - Reduce EG triggers and retain metadata revalidation on label events ([#160](https://github.com/johkoenig/engineering-guidelines/issues/160))
-- Label criteria softened for issues and pull requests: every label except `needs-triage` counts ([#160](https://github.com/johkoenig/engineering-guidelines/issues/160), [#161](https://github.com/johkoenig/engineering-guidelines/issues/161))
+- Label criteria softened for issues and pull requests: every content label counts ([#160](https://github.com/johkoenig/engineering-guidelines/issues/160), [#161](https://github.com/johkoenig/engineering-guidelines/issues/161))
 - Rename item metadata checks and add action-specific issue workflow delays ([#161](https://github.com/johkoenig/engineering-guidelines/issues/161))
 - Mark new triage comments and preserve historical comments ([#166](https://github.com/johkoenig/engineering-guidelines/issues/166))
 - EG-LAW-20: resolve GitHub identities with fail-closed name matching ([#195](https://github.com/johkoenig/engineering-guidelines/issues/195))
