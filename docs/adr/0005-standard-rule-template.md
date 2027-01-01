@@ -71,7 +71,8 @@ last-change: X.Y.Z
 - Rule, Definitions, Enforcement are **normative**
 - Purpose, Examples, References are **informative**
 - Review Enforcement is **normative** (manual review is still a form of enforcement)
-- `repo-config` Enforcement covers GitHub repository settings that are audited via the GitHub API outside the CI pipeline (added with EG #229)
+- `repo-config` Enforcement covers GitHub repository settings that are verified once as one-time setup outside the CI pipeline (one-time checks, not per pull
+  request)
 - Examples are **optional** but should be present where helpful
 - Definitions is an optional normative section for term definitions needed by the rule
 
