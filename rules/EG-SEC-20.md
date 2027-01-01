@@ -25,7 +25,9 @@ State-of-the-art static security scanning runs in the pipeline:
 
 ## Enforcement
 
-- **Pipeline**: Security scanning tools (Semgrep, CodeQL, etc.) run in CI
+- **Pipeline**: State-of-the-art static security scanning runs in CI
+  - The concrete scanning implementation (tools, gate scripts, test wiring) is consumer-side
+  - Synthetic test fixtures with fake secrets may carry allow-pragmas so scanners do not flag them
 - Violations are blocking
 
 ## Examples
@@ -34,6 +36,12 @@ State-of-the-art static security scanning runs in the pipeline:
 
 ```text
 pull request opened → static security analysis runs → any finding fails the pipeline → merge blocked until green
+```
+
+### ✅ Good: synthetic test fixture with fake secret carries an allow-pragma
+
+```text
+test fixture contains a fake secret "EXAMPLE-NOT-A-REAL-KEY" + scanner allow-pragma → scanning passes
 ```
 
 ### ❌ Bad: too late or non-blocking
