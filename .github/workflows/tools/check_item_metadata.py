@@ -5,10 +5,17 @@
 
 An item is either an issue or a pull request. Issues carry a native type
 (Bug, Feature, or Task — GitHub-defined and not customizable) and at least one
-label other than `needs-triage`. Pull requests have no native type and carry at
-least one label other than `needs-triage`. Labels are arbitrary and
-repo-defined: every label counts except `needs-triage`, which itself marks an
-item as untriaged. Labels are never inferred from the native type.
+label other than the triage markers. Pull requests have no native type and
+carry at least one label other than the triage markers. Labels are arbitrary
+and repo-defined: every label counts except the triage markers `needs-type`
+and `needs-label`, which mark the respective metadata aspect as incomplete.
+Labels are never inferred from the native type.
+
+The native type check and the label check are independent validations: the
+main function dispatches on the event action — `typed` and `untyped` events
+validate only the native type, `labeled` and `unlabeled` events validate only
+the labels, and `opened` and `edited` events validate both. Pull request
+events validate only the labels because pull requests have no native type.
 
 Pull request `opened` and `unlabeled` events are settled for
 ITEM_SETTLE_DELAY_SECONDS and re-fetched through the GitHub API before
@@ -26,7 +33,11 @@ from typing import Any
 import item_event
 
 NATIVE_TYPES = frozenset({"Bug", "Feature", "Task"})
-TRIAGE_LABEL = "needs-triage"
+TYPE_TRIAGE_LABEL = "needs-type"
+LABEL_TRIAGE_LABEL = "needs-label"
+TRIAGE_LABELS = frozenset({TYPE_TRIAGE_LABEL, LABEL_TRIAGE_LABEL})
+TYPE_ONLY_ACTIONS = frozenset({"typed", "untyped"})
+LABEL_ONLY_ACTIONS = frozenset({"labeled", "unlabeled"})
 
 
 def label_names(item: dict[str, Any]) -> set[str]:
@@ -50,8 +61,24 @@ def label_names(item: dict[str, Any]) -> set[str]:
     return names
 
 
+def validate_type(issue: dict[str, Any]) -> list[str]:
+    """Check the native type of an issue without inferring it.
+
+    Args:
+        issue (dict[str, Any]): GitHub issue payload.
+
+    Returns:
+        list[str]: One error when the native type is missing or unknown, else empty.
+    """
+    issue_type = issue.get("type")
+    type_name = issue_type.get("name") if isinstance(issue_type, dict) else None
+    if type_name not in NATIVE_TYPES:
+        return ["native issue type must be one of: Bug, Feature, Task"]
+    return []
+
+
 def validate_labels(item: dict[str, Any]) -> list[str]:
-    """Check that at least one label other than `needs-triage` is attached.
+    """Check that at least one label other than the triage markers is attached.
 
     Args:
         item (dict[str, Any]): GitHub issue or pull request payload.
@@ -59,31 +86,18 @@ def validate_labels(item: dict[str, Any]) -> list[str]:
     Returns:
         list[str]: One error when no such label is present, else empty.
     """
-    if not label_names(item) - {TRIAGE_LABEL}:
-        return [f"at least one label other than '{TRIAGE_LABEL}' is required (EG-DEV-31)"]
+    if not label_names(item) - TRIAGE_LABELS:
+        return [f"at least one label other than the triage markers {sorted(TRIAGE_LABELS)} is required (EG-DEV-31)"]
     return []
-
-
-def validate_issue(issue: dict[str, Any]) -> list[str]:
-    """Check native type and labels of an issue without inferring either.
-
-    Args:
-        issue (dict[str, Any]): GitHub issue payload.
-
-    Returns:
-        list[str]: Errors for a missing or unknown native type and for a missing label.
-    """
-    errors = []
-    issue_type = issue.get("type")
-    type_name = issue_type.get("name") if isinstance(issue_type, dict) else None
-    if type_name not in NATIVE_TYPES:
-        errors.append("native issue type must be one of: Bug, Feature, Task")
-    errors.extend(validate_labels(issue))
-    return errors
 
 
 def main() -> int:
     """Validate the issue or pull request contained in the event payload.
+
+    The event action selects the independent checks: `typed` and `untyped`
+    validate only the native type, `labeled` and `unlabeled` validate only the
+    labels, and every other issue action validates both. Pull request events
+    validate only the labels.
 
     Returns:
         int: 0 when the metadata is valid, 1 on validation errors, 2 when the
@@ -98,9 +112,16 @@ def main() -> int:
     except RuntimeError as error:
         print(f"Unable to read metadata event: {error}")
         return 2
+    action = event.get("action")
     if isinstance(event.get("issue"), dict):
         subject = "Issue"
-        errors = validate_issue(event["issue"])
+        issue = event["issue"]
+        if action in TYPE_ONLY_ACTIONS:
+            errors = validate_type(issue)
+        elif action in LABEL_ONLY_ACTIONS:
+            errors = validate_labels(issue)
+        else:
+            errors = validate_type(issue) + validate_labels(issue)
     elif isinstance(event.get("pull_request"), dict):
         subject = "Pull request"
         try:
