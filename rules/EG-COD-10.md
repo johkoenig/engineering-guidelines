@@ -24,6 +24,8 @@ Code is organized in clear layers:
 - Layers above aggregate the layers below them
 - Each layer has a single, well-defined responsibility
 - Dependencies flow only downward (upper layers depend on lower layers, never vice versa)
+- **Accompanying code** (as defined in EG-COD-51: CI and workflow definitions, repository-local automation, maintainer helpers) is **exempt** from the layer
+  requirement — the exemption is based on the code category, not on a programming language
 
 ## Enforcement
 
@@ -52,3 +54,4 @@ Layers that depend on each other bidirectionally.
 ## References
 
 - Related: EG-COD-50 (Tests are scoped to their own unit's responsibility)
+- Related: EG-COD-51 (Productive code coverage is at least 80 percent — defines accompanying code)
