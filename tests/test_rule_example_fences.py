@@ -79,7 +79,7 @@ def markdown_files() -> list[Path]:
     return [
         REPOSITORY_ROOT / name
         for name in result.stdout.split()
-        if not name.startswith((".github/", "template/.github/"))
+        if not name.startswith(".github/")
     ]
 
 

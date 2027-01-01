@@ -3,7 +3,7 @@ id: EG-DEV-40
 title: Commits disclose the responsible operator
 enforcement: pipeline
 binding: MUST
-last-change: 2.2.0-dev.0
+last-change: 3.0.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

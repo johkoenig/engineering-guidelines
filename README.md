@@ -11,7 +11,7 @@ work with them. This repository applies its own rules to itself (dogfooding), pi
 
 - **New here?** Start with the [rule index](rules/index.md): every rule is one short file with a stable ID, a one-line rationale, and its enforcement.
 - **Curious about the why?** Design decisions live as ADRs in [docs/adr/](docs/adr/): [ADR-0001](docs/adr/0001-rule-catalog-v2.md) extends the catalog, and
-  [ADR-0004](docs/adr/0004-reference-implementation.md) defines the reference implementation and template deprecation.
+  [ADR-0004](docs/adr/0004-reference-implementation.md) defines the reference implementation.
 - **Want to join in?** See [CONTRIBUTING.md](CONTRIBUTING.md): how we work is identical for humans and AI agents; agent-specific working rules live in
   [AGENTS.md](AGENTS.md).
 
@@ -39,7 +39,7 @@ All rules with their titles and enforcement: [rules/index.md](rules/index.md).
    [EG-DEV-11](rules/EG-DEV-11.md) in SemVer or PEP 440.
 2. Choose how to apply the EG gates. The existing root workflows and tools are the single self-applying reference implementation
    ([ADR-0004](docs/adr/0004-reference-implementation.md)). Consumers choose their own implementation and may use the root only as an informative reference;
-   copying files does not prove conformance. The `template/` directory is deprecated and scheduled for removal in 3.0.0.
+   copying files does not prove conformance. Upgrading from 2.x? See the [template removal migration guide](docs/eg-template-removal.md).
 3. Check your repository against the rules, in value order: repo-config rules are audited via the GitHub API, pipeline rules are enforced by the EG pipeline,
    review rules by the reviewer. When adopting the dedicated `EG PR Metadata` workflow, follow the [rollout and migration guide](docs/eg-metadata-rollout.md)
    (required labels, required checks, cutover order).
