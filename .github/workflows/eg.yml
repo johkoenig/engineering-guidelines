@@ -63,7 +63,7 @@ jobs:
   eg:
     name: "DEV-50: all checks are green before merge"
     if: always()
-    needs: [tool-tests, markdownlint, mdformat, spdx-headers, branch-name, ai-attribution, commit-messages, workflow-permissions, changelog, coverage, action-pins, rule-index, rule-last-change, doc-links, pinned-installs, third-party-licenses, dependency-audit, secrets-scan, authors, authorship-scan, strict-typing, docstrings, eg-config, return-types, exception-handling, layer-structure]
+    needs: [tool-tests, test-assertions, markdownlint, doc-language, mdformat, spdx-headers, branch-name, ai-attribution, commit-messages, workflow-permissions, changelog, coverage, action-pins, rule-index, rule-last-change, doc-links, pinned-installs, third-party-licenses, dependency-audit, secrets-scan, pii-scan, authors, authorship-scan, strict-typing, docstrings, eg-config, return-types, exception-handling, layer-structure]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
@@ -93,6 +93,20 @@ jobs:
       - name: Tool contract tests
         run: python3 -m unittest discover -s tests -p 'test_*.py'
 
+  test-assertions:
+    name: "COD-52: tests assert defined expectations"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Test assertion check (COD-52)
+        run: python3 .github/workflows/tools/check_test_assertions.py
+
   markdownlint:
     name: "DOC-30: markdown files are lint-clean"
     runs-on: ubuntu-latest
@@ -106,6 +120,20 @@ jobs:
           node-version: "22"
       - name: markdownlint
         run: npx --yes markdownlint-cli2@0.25.0 --config .markdownlint.yaml "**/*.md"
+
+  doc-language:
+    name: "DOC-11: developer documentation defaults to English"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Documentation language check (DOC-11)
+        run: python3 .github/workflows/tools/check_doc_language.py
 
   mdformat:
     name: "DOC-30: markdown formatting is canonical"
@@ -255,6 +283,20 @@ jobs:
           python-version: "3.13"
       - name: Secrets scan (SEC-10)
         run: python3 .github/workflows/tools/check_secrets.py
+
+  pii-scan:
+    name: "SEC-11: only synthetic data is used"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Personal data scan (SEC-11)
+        run: python3 .github/workflows/tools/check_pii.py
 
   authors:
     name: "LAW-20: AUTHORS.md names every contributor"

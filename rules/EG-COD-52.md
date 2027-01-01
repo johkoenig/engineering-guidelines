@@ -1,7 +1,7 @@
 ---
 id: EG-COD-52
 title: Every test asserts a defined expectation
-enforcement: review
+enforcement: pipeline
 binding: MUST
 last-change: 2.2.0-dev.0
 ---
@@ -45,10 +45,10 @@ def test_calculate_total():
 
 ## Enforcement
 
-- **Review**: The reviewer checks that tests assert concrete expectations
-- No automated pipeline check (semantic, context-dependent)
+- **Pipeline**: `.github/workflows/tools/check_test_assertions.py` requires every bare `assert` in `tests/test_*.py` to state a concrete expectation (a
+  comparison operator); truthy-only asserts and weak negative checks (`is not None`, `is not NaN`) fail
+- Violations are blocking
 
 ## References
 
-- Related: EG-COD-50 (Tests are scoped to their own unit's responsibility)
 - Related: EG-COD-51 (Productive code coverage is at least 80 percent)
