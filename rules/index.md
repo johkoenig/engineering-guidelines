@@ -68,6 +68,11 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 
 ## By enforcement
 
+### repo-config (2)
+
+- [EG-DEV-20 — Protected branches preserve history and require pull requests](EG-DEV-20.md)
+- [EG-DEV-22 — Delete-on-merge is enabled for pull requests](EG-DEV-22.md)
+
 ### pipeline (37)
 
 - [EG-COD-10 — Code is organized in clear layers](EG-COD-10.md)
@@ -107,11 +112,6 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - [EG-SEC-30 — Vulnerabilities have a confidential reporting channel](EG-SEC-30.md)
 - [EG-SEC-31 — Dependency updates are automated](EG-SEC-31.md)
 - [EG-SEC-32 — Known dependency vulnerabilities are handled by state](EG-SEC-32.md)
-
-### repo-config (2)
-
-- [EG-DEV-20 — Protected branches preserve history and require pull requests](EG-DEV-20.md)
-- [EG-DEV-22 — Delete-on-merge is enabled for pull requests](EG-DEV-22.md)
 
 ### review (2)
 

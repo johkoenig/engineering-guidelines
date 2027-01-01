@@ -152,6 +152,13 @@ class RenderTests(unittest.TestCase):
         self.assertIn("## By last change", out)
         self.assertIn("[EG-COD-10 — Doc](EG-COD-10.md)", out)
 
+    def test_enforcement_view_orders_by_value(self) -> None:
+        """Enforcement groups are listed by value: repo-config, pipeline, review."""
+        rules = self.rules() + [("EG-DEV-20", "Branches", "dev", "repo-config", "MUST", "2.0.0-dev.0")]
+        view = gen.render(rules).split("## By enforcement")[1].split("## By last change")[0]
+        self.assertLess(view.index("### repo-config"), view.index("### pipeline"))
+        self.assertLess(view.index("### pipeline"), view.index("### review"))
+
     def test_last_change_ordering_newest_first(self) -> None:
         out = gen.render(self.rules())
         view = out.split("## By last change")[1]
