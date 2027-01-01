@@ -17,8 +17,9 @@ work with them. This repository applies its own rules to itself (dogfooding), pi
 
 ## 📚 The catalog
 
-Every rule carries a stable ID (`EG-<SUBJECT>-<NN>`) and belongs to exactly one subject. Each rule states its enforcement (`pipeline` or `review`) and its
-binding (`MUST` or `SHOULD`). IDs are stable from the first release; during the development phase rules may be renumbered to close gaps.
+Every rule carries a stable ID (`EG-<SUBJECT>-<NN>`) and belongs to exactly one subject. Each rule states its enforcement (`pipeline`, `review`, or
+`repo-config` — GitHub repository settings audited via the GitHub API outside the CI pipeline) and its binding (`MUST` or `SHOULD`). IDs are stable from the
+first release; during the development phase rules may be renumbered to close gaps.
 
 | Subject | Prefix | Covers |
 |---|---|---|

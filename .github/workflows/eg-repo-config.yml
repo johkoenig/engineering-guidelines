@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: MIT
+# SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
+
+name: EG Repo Config
+
+# Repository settings cannot be verified by the CI pipeline; repo-config rules
+# are audited via the GitHub API outside the pipeline (EG-DEV-20, EG-DEV-22).
+# Scheduled weekly on the default branch and manually triggerable. The audit
+# reports settings only; it never changes repository configuration.
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: repo-config-${{ github.repository }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  administration: read
+
+jobs:
+  audit:
+    name: "DEV-20/DEV-22: repository settings match the guidelines"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Audit repository settings via GitHub API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python3 .github/workflows/tools/check_repo_config.py

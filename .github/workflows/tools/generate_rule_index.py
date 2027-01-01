@@ -24,7 +24,7 @@ INDEX = RULES_DIR / "index.md"
 FRONTMATTER = re.compile(r"^---\n(.*?)\n---", re.S)
 ID_PATTERN = re.compile(r"^EG-([A-Z]+)-(\d+)$")
 PREFIX_SUBJECT = {"COD": "code", "DOC": "docs", "DEV": "dev", "SEC": "sec", "LAW": "law"}
-ENFORCEMENTS = {"pipeline", "review"}
+ENFORCEMENTS = {"pipeline", "review", "repo-config"}
 BINDINGS = {"MUST", "SHOULD"}
 FIELDS = {"id", "title", "enforcement", "binding", "last-change"}
 

@@ -88,6 +88,10 @@ class ParseRuleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             gen.parse_rule(path, "2.0.0-dev.0")
 
+    def test_repo_config_enforcement_is_accepted(self) -> None:
+        path = write_rule(self.dir, "EG-DEV-22", "T", enforcement="repo-config")
+        self.assertEqual("repo-config", gen.parse_rule(path, "2.0.0-dev.0")[3])
+
     def test_invalid_binding(self) -> None:
         path = write_rule(self.dir, "EG-COD-10", "T", binding="SHALL")
         with self.assertRaises(ValueError):
