@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Tests for the issue triage bot (EG-DEV-31, #161, #166)."""
+"""Tests for the issue triage bot (EG-DEV-31, #161, #166, #242)."""
 
 import io
 import json
@@ -47,47 +47,55 @@ def make_comment(comment_id: int, login: str, body: str) -> dict[str, Any]:
     return {"id": comment_id, "user": {"login": login}, "body": body}
 
 
-class PlanTests(unittest.TestCase):
-    """Exercise the triage decision logic with synthetic issue payloads."""
+class AspectTests(unittest.TestCase):
+    """Cover the independent aspect checks and the event-action routing (#242)."""
 
-    def test_complete_issue_without_triage_label_is_noop(self) -> None:
-        """Complete metadata needs no action."""
-        issue = make_issue(["bug"], "Bug")
-        self.assertEqual(("none", False), issue_triage_bot.plan(issue))
+    def test_type_complete_requires_native_type(self) -> None:
+        """Only a native type from the contract completes the type aspect."""
+        self.assertTrue(issue_triage_bot.type_complete(make_issue([], "Bug")))
+        self.assertFalse(issue_triage_bot.type_complete(make_issue(["bug"])))
+        self.assertFalse(issue_triage_bot.type_complete(make_issue([], "Other")))
 
-    def test_incomplete_issue_gets_label_and_comment(self) -> None:
-        """An untriaged issue is labeled and commented exactly once."""
+    def test_labels_complete_requires_content_label(self) -> None:
+        """Only a label other than the triage markers completes the label aspect."""
+        self.assertTrue(issue_triage_bot.labels_complete(make_issue(["bug"])))
+        self.assertFalse(issue_triage_bot.labels_complete(make_issue([])))
+        for marker in ("needs-type", "needs-label"):
+            with self.subTest(marker=marker):
+                self.assertFalse(issue_triage_bot.labels_complete(make_issue([marker])))
+
+    def test_aspects_for_action_routes_independently(self) -> None:
+        """The event action selects exactly the aspects to handle."""
+        for action in ("typed", "untyped"):
+            with self.subTest(action=action):
+                self.assertEqual(("type",), issue_triage_bot.aspects_for_action(action))
+        for action in ("labeled", "unlabeled"):
+            with self.subTest(action=action):
+                self.assertEqual(("labels",), issue_triage_bot.aspects_for_action(action))
+        both_actions: tuple[str | None, ...] = ("opened", "edited", None)
+        for both_action in both_actions:
+            with self.subTest(action=both_action):
+                self.assertEqual(("type", "labels"), issue_triage_bot.aspects_for_action(both_action))
+
+    def test_plan_adds_each_incomplete_aspect_independently(self) -> None:
+        """An issue missing both aspects gets both labels planned."""
         issue = make_issue([])
-        self.assertEqual(("add", True), issue_triage_bot.plan(issue))
+        self.assertEqual({"type": "add", "labels": "add"}, issue_triage_bot.plan(issue, ("type", "labels")))
 
-    def test_complete_issue_removes_triage_label(self) -> None:
-        """Once metadata is complete, the triage label is removed."""
-        issue = make_issue(["needs-triage", "enhancement"], "Feature")
-        self.assertEqual(("remove", False), issue_triage_bot.plan(issue))
+    def test_plan_handles_each_aspect_independently(self) -> None:
+        """A complete type aspect is not touched while the label aspect is planned."""
+        issue = make_issue([], "Bug")
+        self.assertEqual({"type": "none", "labels": "add"}, issue_triage_bot.plan(issue, ("type", "labels")))
 
-    def test_incomplete_but_marked_issue_is_noop(self) -> None:
-        """Repeated events do not spam comments or duplicate labels."""
-        issue = make_issue(["needs-triage"])
-        self.assertEqual(("none", False), issue_triage_bot.plan(issue))
+    def test_plan_removes_marked_complete_aspect(self) -> None:
+        """A complete and marked aspect is planned for removal."""
+        issue = make_issue(["needs-type", "bug"], "Bug")
+        self.assertEqual("remove", issue_triage_bot.plan_aspect(issue, "type"))
 
-    def test_label_without_native_type_is_incomplete(self) -> None:
-        """A label alone does not satisfy EG-DEV-31."""
-        issue = make_issue(["bug"])
-        self.assertEqual(("add", True), issue_triage_bot.plan(issue))
-
-    def test_native_type_without_other_label_is_incomplete(self) -> None:
-        """A native type with only the triage marker does not satisfy EG-DEV-31."""
-        issue = make_issue(["needs-triage"], "Task")
-        self.assertFalse(issue_triage_bot.metadata_complete(issue))
-        self.assertEqual(("none", False), issue_triage_bot.plan(issue))
-
-    def test_arbitrary_labels_count_as_complete(self) -> None:
-        """Any label except needs-triage counts, including repo-specific ones."""
-        for labels, native_type in ((["area/api"], "Task"), (["feature"], "Feature"), (["dependencies"], "Task")):
-            with self.subTest(labels=labels, native_type=native_type):
-                issue = make_issue(labels, native_type)
-                self.assertTrue(issue_triage_bot.metadata_complete(issue))
-                self.assertEqual(("none", False), issue_triage_bot.plan(issue))
+    def test_plan_keeps_marked_incomplete_aspect_unchanged(self) -> None:
+        """Repeated events do not duplicate labels or comments."""
+        issue = make_issue(["needs-type"])
+        self.assertEqual("none", issue_triage_bot.plan_aspect(issue, "type"))
 
 
 class MainTests(unittest.TestCase):
@@ -206,64 +214,77 @@ class MainTests(unittest.TestCase):
                 self.assertEqual([], sleeps)
                 self.assertEqual(["GET"], [call[0] for call in calls])
 
-    def test_add_flow_labels_and_comments(self) -> None:
-        """An untriaged issue triggers label creation, label add, and comment."""
+    def test_event_action_env_overrides_payload(self) -> None:
+        """The EVENT_ACTION environment variable selects the aspects (#242)."""
+        status, _, calls, _ = self.run_main(
+            make_issue([]), action="opened", env_extra={"EVENT_ACTION": "typed"}
+        )
+        self.assertEqual(0, status)
+        added = [call[2]["labels"][0] for call in calls if call[1] == "/issues/42/labels"]
+        self.assertEqual(["needs-type"], added)
+
+    def test_add_flow_labels_both_aspects_and_comments(self) -> None:
+        """An untriaged issue gets both triage labels and one comment per aspect."""
         status, output, calls, _ = self.run_main(make_issue([]))
         self.assertEqual(0, status)
-        self.assertEqual(["GET", "POST", "POST", "POST"], [call[0] for call in calls])
-        self.assertEqual("/labels", calls[1][1])
-        self.assertEqual("/issues/42/labels", calls[2][1])
-        self.assertEqual("/issues/42/comments", calls[3][1])
-        self.assertIn("needs-triage", output)
+        added = [call[2]["labels"][0] for call in calls if call[1] == "/issues/42/labels"]
+        self.assertEqual(["needs-type", "needs-label"], added)
+        comment_bodies = [call[2]["body"] for call in calls if call[1] == "/issues/42/comments"]
+        self.assertEqual(2, len(comment_bodies))
+        self.assertIn(issue_triage_bot.TYPE_MARKER, comment_bodies[0])
+        self.assertIn(issue_triage_bot.LABEL_MARKER, comment_bodies[1])
+        self.assertIn("needs-type", output)
+        self.assertIn("needs-label", output)
 
-    def test_add_flow_comment_contains_marker(self) -> None:
-        """A new guidance comment carries the invisible triage marker (#166)."""
-        _, _, calls, _ = self.run_main(make_issue([]))
-        comment_call = next(call for call in calls if call[1] == "/issues/42/comments")
-        body = comment_call[2]["body"]
-        self.assertIn(issue_triage_bot.MARKER, body)
-
-    def test_remove_flow_deletes_label_without_comment(self) -> None:
-        """A completed issue only loses the triage label when no marked comment exists."""
-        status, _, calls, _ = self.run_main(make_issue(["needs-triage", "bug"], "Bug"))
+    def test_add_flow_only_missing_aspect(self) -> None:
+        """A complete type aspect suppresses the needs-type label."""
+        status, _, calls, _ = self.run_main(make_issue([], "Bug"))
         self.assertEqual(0, status)
-        self.assertEqual(
-            [
-                ("GET", "/issues/42", None),
-                ("GET", "/issues/42/comments?per_page=100", None),
-                ("DELETE", "/issues/42/labels/needs-triage", None),
-            ],
-            calls,
-        )
+        added = [call[2]["labels"][0] for call in calls if call[1] == "/issues/42/labels"]
+        self.assertEqual(["needs-label"], added)
 
-    def test_remove_flow_rewrites_marked_comment_before_label_deletion(self) -> None:
-        """A marked guidance comment is rewritten to the completion notice first (#166)."""
+    def test_typed_event_handles_only_the_type_aspect(self) -> None:
+        """A typed event adds needs-type but never touches the label aspect (#242)."""
+        status, _, calls, _ = self.run_main(make_issue([]), action="typed")
+        self.assertEqual(0, status)
+        added = [call[2]["labels"][0] for call in calls if call[1] == "/issues/42/labels"]
+        self.assertEqual(["needs-type"], added)
+
+    def test_labeled_event_handles_only_the_label_aspect(self) -> None:
+        """A labeled event adds needs-label but never touches the type aspect (#242)."""
+        status, _, calls, _ = self.run_main(make_issue([]), action="labeled")
+        self.assertEqual(0, status)
+        added = [call[2]["labels"][0] for call in calls if call[1] == "/issues/42/labels"]
+        self.assertEqual(["needs-label"], added)
+
+    def test_remove_flow_deletes_label_and_rewrites_marked_comment(self) -> None:
+        """A complete and marked aspect rewrites its comment before deleting the label (#166)."""
         comments = [
-            make_comment(1, "github-actions[bot]", "guidance text\n" + issue_triage_bot.MARKER),
+            make_comment(1, "github-actions[bot]", "guidance text\n" + issue_triage_bot.TYPE_MARKER),
             make_comment(2, "johkoenig", "a human comment"),
             make_comment(3, "github-actions[bot]", "historical guidance without marker"),
         ]
-        status, _, calls, _ = self.run_main(make_issue(["needs-triage", "bug"], "Bug"), comments=comments)
+        status, _, calls, _ = self.run_main(make_issue(["needs-type", "bug"], "Bug"), comments=comments)
         self.assertEqual(0, status)
         methods = [call[0] for call in calls]
         self.assertEqual(["GET", "GET", "PATCH", "DELETE"], methods)
         patch_call = next(call for call in calls if call[0] == "PATCH")
         self.assertEqual("/issues/comments/1", patch_call[1])
-        self.assertEqual(issue_triage_bot.COMPLETION_COMMENT, patch_call[2]["body"])
-        self.assertNotIn(issue_triage_bot.MARKER, patch_call[2]["body"])
-        self.assertEqual("DELETE", calls[-1][0])
+        self.assertEqual(issue_triage_bot.ASPECT_CONFIG["type"]["completion"], patch_call[2]["body"])
+        self.assertNotIn(issue_triage_bot.TYPE_MARKER, patch_call[2]["body"])
+        self.assertEqual(("DELETE", "/issues/42/labels/needs-type", None), calls[-1])
 
-    def test_remove_flow_ignores_historical_comments(self) -> None:
-        """Comments without marker stay untouched (no migration, #166)."""
-        comments = [make_comment(1, "github-actions[bot]", "historical guidance without marker")]
-        status, _, calls, _ = self.run_main(make_issue(["needs-triage", "bug"], "Bug"), comments=comments)
+    def test_remove_flow_ignores_comments_of_other_aspects(self) -> None:
+        """A label-aspect removal never rewrites type-aspect comments (#242)."""
+        comments = [make_comment(1, "github-actions[bot]", "type guidance\n" + issue_triage_bot.TYPE_MARKER)]
+        status, _, calls, _ = self.run_main(make_issue(["needs-label", "bug"], "Bug"), comments=comments)
         self.assertEqual(0, status)
         self.assertNotIn("PATCH", [call[0] for call in calls])
-        self.assertEqual("DELETE", calls[-1][0])
+        self.assertEqual(("DELETE", "/issues/42/labels/needs-label", None), calls[-1])
 
-    def test_retry_after_partial_run_only_deletes_label(self) -> None:
+    def test_remove_flow_without_marked_comment_only_deletes_label(self) -> None:
         """A retry after a partial run finds no marked comment and only deletes the label (#166)."""
-        status, _, calls, _ = self.run_main(make_issue(["needs-triage", "bug"], "Bug"), comments=[])
+        status, _, calls, _ = self.run_main(make_issue(["needs-type", "bug"], "Bug"), comments=[])
         self.assertEqual(0, status)
         self.assertNotIn("PATCH", [call[0] for call in calls])
         self.assertEqual("DELETE", calls[-1][0])
@@ -292,7 +313,8 @@ class MainTests(unittest.TestCase):
             payload_issue=make_issue(["bug"], "Bug"),
         )
         self.assertEqual(0, status)
-        self.assertEqual(["GET", "POST", "POST", "POST"], [call[0] for call in calls])
+        added = [call[2]["labels"][0] for call in calls if call[1] == "/issues/42/labels"]
+        self.assertEqual(["needs-type", "needs-label"], added)
 
     def test_api_error_never_fails_the_run(self) -> None:
         """API errors produce a warning but exit code 0 (no failure emails)."""

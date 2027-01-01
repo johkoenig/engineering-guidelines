@@ -23,6 +23,8 @@ Exceptions are never swallowed:
 - **Blind catches are forbidden** — catching `Exception` or `Throwable` without handling
 - **Broad catches must not hide unexpected errors** — they must report or re-raise
 - **Catch narrowly** at the relevant trust boundary
+- **Documented trust-boundary catches are allowed** — a broad catch at a documented trust boundary may carry a per-line `# noqa: BLE001` (Python) with a
+  one-line justification
 - Every caught exception is either handled appropriately or re-thrown
 
 ## Enforcement
@@ -30,6 +32,8 @@ Exceptions are never swallowed:
 - **Pipeline**: Language-specific pattern linting in CI
   - Java: SonarQube rules
   - Python: pinned ruff rules `BLE001`, `S110`, `S112`
+- **Trust-boundary exemptions**: catches carrying a documented `# noqa: BLE001` produce a **warning only for new code**; existing (grandfathered) code is not
+  re-flagged
 - Violations are blocking
 
 ## Examples

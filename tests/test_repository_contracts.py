@@ -212,6 +212,18 @@ class RepositoryContractTests(unittest.TestCase):
         leftovers = sorted((REPOSITORY_ROOT / ".github").rglob("test_*.py"))
         self.assertEqual([], leftovers)
 
+    def test_pipeline_jobs_carry_rule_identifiers(self) -> None:
+        """Every pipeline job name carries a rule identifier prefix (EG-DEV-50 traceability, #244)."""
+        import re
+
+        import yaml
+
+        document = yaml.safe_load((REPOSITORY_ROOT / ".github" / "workflows" / "eg-pipeline.yml").read_text(encoding="utf-8"))
+        pattern = re.compile(r"^[A-Z]{3}-\d{2}: ")
+        for job_id, job in document["jobs"].items():
+            with self.subTest(job=job_id):
+                self.assertRegex(job.get("name", ""), pattern, f"job {job_id} must carry a rule identifier in its name")
+
     def test_aggregate_gates_are_event_aware(self) -> None:
         """Aggregates evaluate needs event-aware; the push allowlist matches the actual pull-request-only jobs (EG-DEV-50, #185)."""
         import yaml
