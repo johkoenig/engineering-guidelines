@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Tests for item metadata validation (EG-DEV-31, #160, #161)."""
+"""Tests for item metadata validation (EG-DEV-31, #160, #161, #242)."""
 
 import io
 import json
@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 import support  # noqa: F401  # puts .github/workflows/tools on sys.path for tool imports
 import item_event
-from check_item_metadata import main, validate_issue, validate_labels
+from check_item_metadata import main, validate_labels, validate_type
 
 
 def make_issue(issue_type: str | None, labels: tuple[str, ...]) -> dict[str, object]:
@@ -47,38 +47,72 @@ def make_pr(labels: tuple[str, ...], body: str = "Closes #1") -> dict[str, objec
     return {"labels": [{"name": label} for label in labels], "body": body, "user": {"login": "johkoenig"}}
 
 
-class IssueMetadataTests(unittest.TestCase):
-    """Cover independent native types and arbitrary labels plus malformed metadata."""
+def run_main_event(payload: dict[str, object], env_extra: dict[str, str] | None = None) -> tuple[int, str]:
+    """Run main() on a synthetic event payload.
 
-    def test_valid_metadata_variants(self) -> None:
-        """Any label except needs-triage satisfies the label requirement."""
-        variants = (
-            ("Bug", ("bug", "ci")),
-            ("Feature", ("feature",)),
-            ("Task", ("area/api",)),
-            ("Task", ("dependencies",)),
-            ("Task", ("documentation",)),
-        )
-        for issue_type, labels in variants:
-            with self.subTest(issue_type=issue_type, labels=labels):
-                self.assertEqual([], validate_issue(make_issue(issue_type, labels)))
+    Args:
+        payload (dict[str, object]): Event payload written to a temporary event file.
+        env_extra (dict[str, str] | None): Extra environment variables for the run.
+
+    Returns:
+        tuple[int, str]: Exit code of main() and its printed output.
+    """
+    with TemporaryDirectory() as directory:
+        event_path = Path(directory) / "event.json"
+        event_path.write_text(json.dumps(payload), encoding="utf-8")
+        env = {"GITHUB_EVENT_PATH": str(event_path)}
+        if env_extra:
+            env.update(env_extra)
+        output = io.StringIO()
+        with patch.dict(os.environ, env, clear=True), redirect_stdout(output):
+            code = main()
+        return code, output.getvalue()
+
+
+class TypeValidationTests(unittest.TestCase):
+    """Cover the independent native type validation."""
+
+    def test_valid_native_types_pass(self) -> None:
+        """Every native type from the contract passes."""
+        for issue_type in ("Bug", "Feature", "Task"):
+            with self.subTest(issue_type=issue_type):
+                self.assertEqual([], validate_type(make_issue(issue_type, ())))
 
     def test_missing_or_unknown_native_type_fails(self) -> None:
         """A missing type and a type outside the contract both fail."""
         for issue_type in (None, "Other"):
             with self.subTest(issue_type=issue_type):
-                errors = validate_issue(make_issue(issue_type, ("bug",)))
+                errors = validate_type(make_issue(issue_type, ("bug",)))
                 self.assertTrue(any("native issue type" in error for error in errors))
+
+
+class LabelValidationTests(unittest.TestCase):
+    """Cover the independent label validation with the split triage markers."""
+
+    def test_any_content_label_satisfies_the_requirement(self) -> None:
+        """Any label except the triage markers satisfies the label requirement."""
+        variants = (
+            ("bug", "ci"),
+            ("feature",),
+            ("area/api",),
+            ("dependencies",),
+            ("documentation",),
+        )
+        for labels in variants:
+            with self.subTest(labels=labels):
+                self.assertEqual([], validate_labels(make_issue("Task", labels)))
 
     def test_label_is_required_independently(self) -> None:
         """A native type alone does not satisfy the label requirement."""
-        errors = validate_issue(make_issue("Task", ()))
+        errors = validate_labels(make_issue("Task", ()))
         self.assertTrue(any("label" in error for error in errors))
 
-    def test_needs_triage_label_does_not_count(self) -> None:
-        """Only the triage marker does not satisfy the label requirement."""
-        errors = validate_issue(make_issue("Task", ("needs-triage",)))
-        self.assertTrue(any("label" in error for error in errors))
+    def test_triage_markers_do_not_count(self) -> None:
+        """Only triage markers do not satisfy the label requirement."""
+        for marker in ("needs-type", "needs-label"):
+            with self.subTest(marker=marker):
+                errors = validate_labels(make_issue("Task", (marker,)))
+                self.assertTrue(any("label" in error for error in errors))
 
     def test_pull_request_requires_labels_but_no_native_type(self) -> None:
         """Pull requests require a label and do not require a native type."""
@@ -86,39 +120,77 @@ class IssueMetadataTests(unittest.TestCase):
         errors = validate_labels(make_pr(()))
         self.assertTrue(any("label" in error for error in errors))
 
-    def test_needs_triage_pull_request_label_does_not_count(self) -> None:
-        """A pull request carrying only needs-triage fails the label requirement."""
-        errors = validate_labels(make_pr(("needs-triage",)))
+    def test_triage_marker_pull_request_label_does_not_count(self) -> None:
+        """A pull request carrying only a triage marker fails the label requirement."""
+        errors = validate_labels(make_pr(("needs-label",)))
         self.assertTrue(any("label" in error for error in errors))
 
     def test_dependabot_pull_request_labels_pass(self) -> None:
         """Automated dependency updates carry the dependencies label (EG-DEV-31)."""
         self.assertEqual([], validate_labels(make_pr(("dependencies", "github_actions"))))
 
+
+class DispatchTests(unittest.TestCase):
+    """Cover the event-action dispatch of the independent checks (#242)."""
+
+    def test_typed_event_validates_only_the_type(self) -> None:
+        """A typed event passes with a valid type even when all labels are missing."""
+        code, _ = run_main_event({"action": "typed", "issue": make_issue("Bug", ())})
+        self.assertEqual(0, code)
+
+    def test_typed_event_fails_on_missing_type(self) -> None:
+        """A typed event fails when the native type is missing."""
+        code, output = run_main_event({"action": "typed", "issue": make_issue(None, ("bug",))})
+        self.assertEqual(1, code)
+        self.assertIn("native issue type", output)
+
+    def test_untyped_event_validates_only_the_type(self) -> None:
+        """An untyped event ignores missing labels and validates only the type."""
+        code, _ = run_main_event({"action": "untyped", "issue": make_issue("Task", ())})
+        self.assertEqual(0, code)
+
+    def test_labeled_event_validates_only_the_labels(self) -> None:
+        """A labeled event passes with a content label even when the type is missing."""
+        code, _ = run_main_event({"action": "labeled", "issue": make_issue(None, ("enhancement",))})
+        self.assertEqual(0, code)
+
+    def test_labeled_event_fails_on_missing_labels(self) -> None:
+        """A labeled event fails when no content label is attached."""
+        code, output = run_main_event({"action": "labeled", "issue": make_issue("Bug", ())})
+        self.assertEqual(1, code)
+        self.assertIn("label", output)
+
+    def test_unlabeled_event_validates_only_the_labels(self) -> None:
+        """An unlabeled event ignores a missing type and validates only the labels."""
+        code, _ = run_main_event({"action": "unlabeled", "issue": make_issue(None, ("bug",))})
+        self.assertEqual(0, code)
+
+    def test_opened_event_validates_both_aspects(self) -> None:
+        """An opened event validates type and labels together."""
+        code, output = run_main_event({"action": "opened", "issue": make_issue(None, ())})
+        self.assertEqual(1, code)
+        self.assertIn("native issue type", output)
+        self.assertIn("label", output)
+
+    def test_opened_event_passes_with_complete_metadata(self) -> None:
+        """An opened event passes when type and a content label are set."""
+        code, _ = run_main_event({"action": "opened", "issue": make_issue("Feature", ("enhancement",))})
+        self.assertEqual(0, code)
+
+    def test_edited_event_validates_both_aspects(self) -> None:
+        """An edited event validates both aspects like an opened event."""
+        code, _ = run_main_event({"action": "edited", "issue": make_issue("Task", ("documentation",))})
+        self.assertEqual(0, code)
+
     def test_main_accepts_a_dependabot_pull_request_event(self) -> None:
         """The workflow entry point accepts dependabot pull request labels."""
-        with TemporaryDirectory() as directory:
-            event_path = Path(directory) / "event.json"
-            payload = {"pull_request": make_pr(("dependencies", "github_actions"))}
-            event_path.write_text(json.dumps(payload), encoding="utf-8")
-            with patch.dict(os.environ, {"GITHUB_EVENT_PATH": str(event_path)}, clear=True), redirect_stdout(io.StringIO()):
-                self.assertEqual(0, main())
-
-    def test_main_validates_the_event_issue(self) -> None:
-        """The workflow entry point reads and validates the event issue."""
-        with TemporaryDirectory() as directory:
-            event_path = Path(directory) / "event.json"
-            event_path.write_text(json.dumps({"issue": make_issue("Feature", ("enhancement",))}), encoding="utf-8")
-            with patch.dict(os.environ, {"GITHUB_EVENT_PATH": str(event_path)}, clear=True), redirect_stdout(io.StringIO()):
-                self.assertEqual(0, main())
+        code, _ = run_main_event({"pull_request": make_pr(("dependencies", "github_actions"))})
+        self.assertEqual(0, code)
 
     def test_main_validates_a_pull_request_event(self) -> None:
         """The workflow entry point also validates pull request labels."""
-        with TemporaryDirectory() as directory:
-            event_path = Path(directory) / "event.json"
-            event_path.write_text(json.dumps({"pull_request": make_pr(("enhancement",))}), encoding="utf-8")
-            with patch.dict(os.environ, {"GITHUB_EVENT_PATH": str(event_path)}, clear=True), redirect_stdout(io.StringIO()):
-                self.assertEqual(0, main())
+        code, _ = run_main_event({"pull_request": make_pr(("enhancement",))})
+        self.assertEqual(0, code)
 
     def test_main_requires_event_path(self) -> None:
         """The metadata CLI reports a missing event path as not executed."""
@@ -135,21 +207,14 @@ class IssueMetadataTests(unittest.TestCase):
 
     def test_main_rejects_event_without_subject(self) -> None:
         """An event without an issue or pull request is rejected."""
-        with TemporaryDirectory() as directory:
-            event_path = Path(directory) / "event.json"
-            event_path.write_text("{}", encoding="utf-8")
-            with patch.dict(os.environ, {"GITHUB_EVENT_PATH": str(event_path)}, clear=True), redirect_stdout(io.StringIO()):
-                self.assertEqual(2, main())
+        code, _ = run_main_event({})
+        self.assertEqual(2, code)
 
     def test_main_reports_invalid_metadata(self) -> None:
         """Invalid issue metadata is printed as a structured validation error."""
-        with TemporaryDirectory() as directory:
-            event_path = Path(directory) / "event.json"
-            event_path.write_text(json.dumps({"issue": make_issue("Task", ())}), encoding="utf-8")
-            output = io.StringIO()
-            with patch.dict(os.environ, {"GITHUB_EVENT_PATH": str(event_path)}, clear=True), redirect_stdout(output):
-                self.assertEqual(1, main())
-            self.assertIn("label", output.getvalue())
+        code, output = run_main_event({"action": "opened", "issue": make_issue("Task", ())})
+        self.assertEqual(1, code)
+        self.assertIn("label", output)
 
 
 class SettlingTests(unittest.TestCase):
