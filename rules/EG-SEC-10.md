@@ -26,6 +26,8 @@ Secrets are stored as secrets on the code development platform and are only prov
   - Platform token forms
   - Credential assignments
 - A documented pragma exempts synthetic test fixtures
+- **Immutable vendored third-party code is exempt** from the secrets-scan pragma requirements, because vendored code cannot carry allow pragmas and must remain
+  byte-identical to the external source
 - Matches are reported **without echoing the matched text**
 
 ## Enforcement

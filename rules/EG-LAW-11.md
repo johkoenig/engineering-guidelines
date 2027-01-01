@@ -43,6 +43,9 @@ single blank line.
 
 Formats without comment syntax (for example `.json`, `.txt`) and the `LICENSE` file itself are exempt.
 
+Third-party code is exempt as well: vendored third-party code is exempt from the SPDX header requirements and **keeps its original SPDX headers** from the
+external source.
+
 ## Enforcement
 
 - **Pipeline**: `.github/workflows/tools/check_spdx_headers.py` in CI

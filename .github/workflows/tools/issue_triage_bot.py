@@ -1,25 +1,28 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 
-"""Triage assistant for issue metadata (EG-DEV-31, #161, #166).
+"""Triage assistant for issue metadata (EG-DEV-31, #161, #166, #242).
 
 GitHub cannot require native types or labels at issue creation, so a failing
 metadata check only produces confusing failure emails. Instead this bot labels
-untriaged issues with `needs-triage` and posts an explanatory comment, and
-removes the label again once the metadata is complete. An issue is complete
-when it carries a native type (Bug, Feature, or Task — GitHub-defined and not
-customizable) and at least one label other than `needs-triage`; labels are
-arbitrary and every label counts except the triage marker itself. Triage never
-fails on content or API errors (warnings only, no failure emails); a missing
-GitHub token is a configuration error and fails fast with the required
-permission.
+untriaged issues with `needs-type` and `needs-label` and posts an explanatory
+comment per aspect, and removes each label again once its aspect is complete.
+The native type check (Bug, Feature, or Task — GitHub-defined and not
+customizable) and the label check (at least one label other than the triage
+markers) are independent validations: the bot manages `needs-type` and
+`needs-label` independently and only for the aspects selected by the event
+action — `typed` and `untyped` events handle the type aspect, `labeled` and
+`unlabeled` events handle the label aspect, and every other event handles
+both. Labels are arbitrary and every label counts except the triage markers.
+Triage never fails on content or API errors (warnings only, no failure
+emails); a missing GitHub token is a configuration error and fails fast with
+the required permission.
 
-When the triage label is removed (#166), the bot rewrites its own guidance
-comment into a completion notice instead of leaving it unchanged. New guidance
-comments carry an invisible marker; only marked comments are rewritten, so
-historical comments stay untouched (no migration). The marker is removed from
-the rewritten body, and the comment is rewritten before the label is deleted,
-which makes a cancelled run safe to retry.
+Each aspect carries its own invisible marker in the guidance comment; only
+marked comments are rewritten into the aspect's completion notice when the
+label is removed, so historical comments stay untouched (no migration). The
+marker is removed from the rewritten body, and the comment is rewritten before
+the label is deleted, which makes a cancelled run safe to retry.
 
 Usage (GitHub Actions, issues events):
     GITHUB_TOKEN=... python3 .github/workflows/tools/issue_triage_bot.py
@@ -29,6 +32,8 @@ Environment:
                           state (default 0); applies only to `opened`,
                           `unlabeled`, and `untyped` events, which can be
                           followed by an immediate metadata change.
+    EVENT_ACTION          Optional event action override; defaults to the
+                          action in the event payload.
 """
 
 import json
@@ -37,25 +42,50 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from typing import Any
+from typing import Any, Callable
 
 NATIVE_TYPES = frozenset({"Bug", "Feature", "Task"})
-TRIAGE_LABEL = "needs-triage"
+TYPE_LABEL = "needs-type"
+LABEL_LABEL = "needs-label"
 DELAY_ACTIONS = frozenset({"opened", "unlabeled", "untyped"})
+TYPE_ONLY_ACTIONS = frozenset({"typed", "untyped"})
+LABEL_ONLY_ACTIONS = frozenset({"labeled", "unlabeled"})
 API_TIMEOUT_SECONDS = 30
 BOT_LOGIN = "github-actions[bot]"
-MARKER = "<!-- eg-dev-31-triage -->"
+TYPE_MARKER = "<!-- eg-dev-31-type -->"
+LABEL_MARKER = "<!-- eg-dev-31-label -->"
 
-COMMENT = (
+TYPE_COMMENT = (
     "Thanks for opening this issue! Per EG-DEV-31 every issue carries a native type "
-    "(Bug, Feature, or Task) and at least one label other than `needs-triage`. Until a "
-    "maintainer sets them, this issue carries the `needs-triage` label; it is removed "
-    "automatically once the metadata is complete.\n\n" + MARKER
+    "(Bug, Feature, or Task). Until a maintainer sets it, this issue carries the `needs-type` "
+    "label; it is removed automatically once the native type is set.\n\n" + TYPE_MARKER
 )
-COMPLETION_COMMENT = (
-    "Metadata complete: native type and at least one label are set - `needs-triage` "
-    "has been removed automatically. (EG-DEV-31)"
+LABEL_COMMENT = (
+    "Thanks for opening this issue! Per EG-DEV-31 every issue carries at least one label other "
+    "than the triage markers. Until a maintainer sets one, this issue carries the `needs-label` "
+    "label; it is removed automatically once a label is set.\n\n" + LABEL_MARKER
 )
+TYPE_COMPLETION_COMMENT = "Native type set - `needs-type` has been removed automatically. (EG-DEV-31)"
+LABEL_COMPLETION_COMMENT = "Label set - `needs-label` has been removed automatically. (EG-DEV-31)"
+
+ASPECT_CONFIG: dict[str, dict[str, Any]] = {
+    "type": {
+        "label": TYPE_LABEL,
+        "marker": TYPE_MARKER,
+        "comment": TYPE_COMMENT,
+        "completion": TYPE_COMPLETION_COMMENT,
+        "description": "Native issue type (Bug, Feature, or Task) not set yet, EG-DEV-31",
+        "complete": None,  # bound below after the function definitions
+    },
+    "labels": {
+        "label": LABEL_LABEL,
+        "marker": LABEL_MARKER,
+        "comment": LABEL_COMMENT,
+        "completion": LABEL_COMPLETION_COMMENT,
+        "description": "At least one content label not set yet, EG-DEV-31",
+        "complete": None,  # bound below after the function definitions
+    },
+}
 
 
 def label_names(issue: dict[str, Any]) -> set[str]:
@@ -79,42 +109,84 @@ def label_names(issue: dict[str, Any]) -> set[str]:
     return names
 
 
-def metadata_complete(issue: dict[str, Any]) -> bool:
-    """Check native type and at least one label other than the triage marker.
+def type_complete(issue: dict[str, Any]) -> bool:
+    """Check that the issue carries a native type from NATIVE_TYPES.
 
     Args:
         issue (dict[str, Any]): GitHub issue payload as parsed from JSON.
 
     Returns:
-        bool: True when the issue carries a native type from NATIVE_TYPES and
-            at least one label other than `needs-triage`.
+        bool: True when the issue carries a native type (Bug, Feature, or Task).
     """
     issue_type = issue.get("type")
     type_name = issue_type.get("name") if isinstance(issue_type, dict) else None
-    return type_name in NATIVE_TYPES and bool(label_names(issue) - {TRIAGE_LABEL})
+    return type_name in NATIVE_TYPES
 
 
-def plan(issue: dict[str, Any]) -> tuple[str, bool]:
-    """Return (label_action, post_comment) for an issue payload.
-
-    label_action is "add", "remove", or "none"; post_comment is only true when
-    the triage label is freshly added, so repeated events do not spam comments.
+def labels_complete(issue: dict[str, Any]) -> bool:
+    """Check that the issue carries at least one label other than the triage markers.
 
     Args:
         issue (dict[str, Any]): GitHub issue payload as parsed from JSON.
 
     Returns:
-        tuple[str, bool]: (label_action, post_comment) where label_action is
-            "add", "remove", or "none" and post_comment tells whether to post
-            the triage guidance comment.
+        bool: True when at least one label other than `needs-type` and `needs-label` is attached.
     """
-    complete = metadata_complete(issue)
-    marked = TRIAGE_LABEL in label_names(issue)
-    if complete and marked:
-        return ("remove", False)
-    if not complete and not marked:
-        return ("add", True)
-    return ("none", False)
+    triage_labels = {TYPE_LABEL, LABEL_LABEL}
+    return bool(label_names(issue) - triage_labels)
+
+
+ASPECT_CONFIG["type"]["complete"] = type_complete
+ASPECT_CONFIG["labels"]["complete"] = labels_complete
+
+
+def aspects_for_action(action: str | None) -> tuple[str, ...]:
+    """Return the metadata aspects selected by the event action.
+
+    Args:
+        action (str | None): GitHub event action, or None when unknown.
+
+    Returns:
+        tuple[str, ...]: ("type",) for `typed` and `untyped`, ("labels",) for `labeled`
+            and `unlabeled`, and ("type", "labels") for every other action.
+    """
+    if action in TYPE_ONLY_ACTIONS:
+        return ("type",)
+    if action in LABEL_ONLY_ACTIONS:
+        return ("labels",)
+    return ("type", "labels")
+
+
+def plan_aspect(issue: dict[str, Any], aspect: str) -> str:
+    """Return the label action for one metadata aspect of an issue payload.
+
+    Args:
+        issue (dict[str, Any]): GitHub issue payload as parsed from JSON.
+        aspect (str): Metadata aspect, "type" or "labels".
+
+    Returns:
+        str: "add" when the aspect is incomplete and unmarked, "remove" when the
+            aspect is complete and marked, else "none".
+    """
+    config = ASPECT_CONFIG[aspect]
+    complete: Callable[[dict[str, Any]], bool] = config["complete"]
+    triage_label: str = config["label"]
+    if complete(issue):
+        return "remove" if triage_label in label_names(issue) else "none"
+    return "add" if triage_label not in label_names(issue) else "none"
+
+
+def plan(issue: dict[str, Any], aspects: tuple[str, ...]) -> dict[str, str]:
+    """Return the label actions for the selected metadata aspects.
+
+    Args:
+        issue (dict[str, Any]): GitHub issue payload as parsed from JSON.
+        aspects (tuple[str, ...]): Aspects to plan, from aspects_for_action.
+
+    Returns:
+        dict[str, str]: Maps each aspect to its label action ("add", "remove", or "none").
+    """
+    return {aspect: plan_aspect(issue, aspect) for aspect in aspects}
 
 
 def api(method: str, path: str, token: str, repo: str, payload: dict[str, Any] | None = None) -> object | None:
@@ -148,20 +220,24 @@ def api(method: str, path: str, token: str, repo: str, payload: dict[str, Any] |
     return json.loads(body) if body else None
 
 
-def rewrite_completion_comments(number: int, token: str, repo: str) -> None:
-    """Rewrite marked guidance comments into a completion notice.
+def rewrite_completion_comments(number: int, token: str, repo: str, aspect: str) -> None:
+    """Rewrite marked guidance comments of one aspect into its completion notice.
 
     Lists the issue comments and updates each comment written by this bot that
-    still carries the triage marker. The marker is removed from the rewritten
-    body so a comment is never rewritten twice. Comments without the marker
-    (including all historical posts) stay untouched. Failures are warnings
-    only, following the never-fail design of the triage bot.
+    still carries the aspect's triage marker. The marker is removed from the
+    rewritten body so a comment is never rewritten twice. Comments without the
+    marker (including all historical posts) stay untouched. Failures are
+    warnings only, following the never-fail design of the triage bot.
 
     Args:
         number (int): Issue number whose comments are rewritten.
         token (str): GitHub token used as the bearer credential.
         repo (str): Repository in "owner/name" form.
+        aspect (str): Metadata aspect, "type" or "labels".
     """
+    config = ASPECT_CONFIG[aspect]
+    marker: str = config["marker"]
+    completion: str = config["completion"]
     try:
         comments = api("GET", f"/issues/{number}/comments?per_page=100", token, repo)
         if not isinstance(comments, list):
@@ -173,11 +249,31 @@ def rewrite_completion_comments(number: int, token: str, repo: str) -> None:
             login = user.get("login") if isinstance(user, dict) else None
             body = entry.get("body")
             comment_id = entry.get("id")
-            if login == BOT_LOGIN and isinstance(body, str) and MARKER in body and isinstance(comment_id, int):
-                api("PATCH", f"/issues/comments/{comment_id}", token, repo, {"body": COMPLETION_COMMENT})
-                print(f"Rewrote guidance comment {comment_id} on issue #{number}: metadata complete.")
+            if login == BOT_LOGIN and isinstance(body, str) and marker in body and isinstance(comment_id, int):
+                api("PATCH", f"/issues/comments/{comment_id}", token, repo, {"body": completion})
+                print(f"Rewrote guidance comment {comment_id} on issue #{number}: {aspect} aspect complete.")
     except Exception as error:  # noqa: BLE001 - trust boundary: report and never fail the workflow
         print(f"WARNING: could not rewrite guidance comment on issue #{number}: {type(error).__name__}: {error}")
+
+
+def ensure_label(token: str, repo: str, label: str, description: str) -> None:
+    """Create a triage label when it does not exist yet.
+
+    Args:
+        token (str): GitHub token used as the bearer credential.
+        repo (str): Repository in "owner/name" form.
+        label (str): Label name to create.
+        description (str): Label description.
+
+    Raises:
+        urllib.error.HTTPError: Re-raised when creation fails with a status other
+            than 422 (label already exists).
+    """
+    try:
+        api("POST", "/labels", token, repo, {"name": label, "color": "fbca04", "description": description})
+    except urllib.error.HTTPError as error:
+        if error.code != 422:  # 422: label already exists
+            raise
 
 
 def main() -> int:
@@ -188,11 +284,6 @@ def main() -> int:
 
     Returns:
         int: 0 for triage outcomes and warnings, 2 on configuration errors.
-
-    Raises:
-        urllib.error.HTTPError: Re-raised when creating the triage label fails
-            with a status other than 422 (label already exists); the outer
-            exception handler downgrades it to a warning and exit code 0.
     """
     token = os.environ.get("GITHUB_TOKEN", "")
     repo = os.environ.get("GITHUB_REPOSITORY", "")
@@ -226,46 +317,38 @@ def main() -> int:
         # The settling delay covers only events that can be followed by an
         # immediate metadata change; label/type additions are already current
         # when their event fires and need no wait.
-        if delay > 0 and event.get("action") in DELAY_ACTIONS:
+        action = os.environ.get("EVENT_ACTION") or event.get("action")
+        if delay > 0 and action in DELAY_ACTIONS:
             time.sleep(delay)
         # Decide on the current issue state, not on the event snapshot: the
         # payload reflects the moment the event fired, and delayed runs could
-        # otherwise stamp needs-triage on issues whose metadata was set meanwhile.
+        # otherwise stamp triage labels on issues whose metadata was set meanwhile.
         issue = api("GET", f"/issues/{number}", token, repo)
         if not isinstance(issue, dict):
             print(f"WARNING: could not re-fetch issue #{number}; skipping triage.")
             return 0
-        action, comment = plan(issue)
-        if action == "none":
+        aspects = aspects_for_action(action)
+        plans = plan(issue, aspects)
+        if not any(label_action != "none" for label_action in plans.values()):
             print("Issue metadata triage: nothing to do.")
             return 0
-        if action == "add":
-            try:
-                api(
-                    "POST",
-                    "/labels",
-                    token,
-                    repo,
-                    {
-                        "name": TRIAGE_LABEL,
-                        "color": "fbca04",
-                        "description": "Issue metadata (native type and label) not set yet, EG-DEV-31",
-                    },
-                )
-            except urllib.error.HTTPError as error:
-                if error.code != 422:  # 422: label already exists
-                    raise
-            api("POST", f"/issues/{number}/labels", token, repo, {"labels": [TRIAGE_LABEL]})
-            print(f"Added '{TRIAGE_LABEL}' to issue #{number}.")
-        else:
-            # Idempotent order (#166): rewrite the marked comment first, then
-            # delete the label, so a cancelled run can be retried safely.
-            rewrite_completion_comments(number, token, repo)
-            api("DELETE", f"/issues/{number}/labels/{TRIAGE_LABEL}", token, repo)
-            print(f"Removed '{TRIAGE_LABEL}' from issue #{number}: metadata complete.")
-        if comment:
-            api("POST", f"/issues/{number}/comments", token, repo, {"body": COMMENT})
-            print(f"Posted triage guidance comment on issue #{number}.")
+        for aspect, label_action in plans.items():
+            if label_action == "none":
+                continue
+            config = ASPECT_CONFIG[aspect]
+            triage_label: str = config["label"]
+            if label_action == "add":
+                ensure_label(token, repo, triage_label, config["description"])
+                api("POST", f"/issues/{number}/labels", token, repo, {"labels": [triage_label]})
+                print(f"Added '{triage_label}' to issue #{number}.")
+                api("POST", f"/issues/{number}/comments", token, repo, {"body": config["comment"]})
+                print(f"Posted {aspect} triage guidance comment on issue #{number}.")
+            else:
+                # Idempotent order (#166): rewrite the marked comment first, then
+                # delete the label, so a cancelled run can be retried safely.
+                rewrite_completion_comments(number, token, repo, aspect)
+                api("DELETE", f"/issues/{number}/labels/{triage_label}", token, repo)
+                print(f"Removed '{triage_label}' from issue #{number}: {aspect} aspect complete.")
         return 0
     except Exception as error:  # noqa: BLE001 - trust boundary: report and never fail the workflow
         print(f"WARNING: triage bot could not complete: {type(error).__name__}: {error}")

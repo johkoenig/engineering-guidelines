@@ -30,6 +30,8 @@ use its native version format:
 - **Terminology**: numeric prerelease identifiers are not build metadata — SemVer build metadata appears only after `+` (for example `2.0.0-dev.0+build.5`),
   while the numeric components of a pre-release suffix (for example the `0` in `2.0.0-dev.0`) are prerelease identifiers
 - **PEP 440 development serial**: the trailing number of a development release segment (for example the `0` in `2.0.0.dev0`) is its development serial number
+- **Development state**: PEP 440 development versions (`X.Y.(Z+1).dev0`, for example `2.0.0.dev0`) and SemVer pre-releases (for example `2.0.0-dev.0`) are valid
+  version markers for the development state on main between releases; the release process stamps the final `X.Y.Z` version
 - Only a suffix-less `X.Y.Z` version is a **final release** and eligible for a release tag; a tag may add the leading `v`, but no version suffix is allowed —
   `v1.2.3` is tag-eligible, while `v1.2.3-rc.1`, `v1.2.3.dev0`, and `v1.2.3+build.5` are not
 - Each release has **exactly one commit** that carries the final release version

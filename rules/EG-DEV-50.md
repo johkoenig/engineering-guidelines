@@ -20,6 +20,8 @@ Every pull request runs all pipeline rules; the gate secures main, and after the
 
 - Every rule with enforcement `pipeline` is checked by a pipeline that runs on **every pull request**
 - Merging before a green run is **forbidden**
+- **Hermetic tests are the merge gate** — the pipeline proves correctness hermetically in CI; operational dry runs against a deployed revision happen after
+  deployment as an accepted pattern. A **live round trip against a deployed revision is not required before merging**
 - After merging to main, only the build must pass — the full test suite does not re-run on main
 - Pull request metadata gates (EG-DEV-30, EG-DEV-31) run in a dedicated `EG PR Metadata` workflow so that late label changes revalidate the metadata without
   rerunning the full EG pipeline; both workflows have their own required aggregate check

@@ -15,11 +15,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
+- EG-DEV-24: new rule — .eg.yaml configuration validation with explicit deviations; eg-config job carries the rule ID ([#244](https://github.com/johkoenig/engineering-guidelines/issues/244))
 - EG-DEV-12: new rule — versions never decrease and releases are unique and strictly ascending ([#224](https://github.com/johkoenig/engineering-guidelines/issues/224))
 - Define standard rule file template with fixed section order and normative/informative classification via ADR-0005 ([#216](https://github.com/johkoenig/engineering-guidelines/issues/216))
 
 ### Changed
 
+- EG-DEV-31: split issue metadata checks into independent type and label validations with triage labels `needs-type`/`needs-label` ([#242](https://github.com/johkoenig/engineering-guidelines/issues/242))
+- EG 3.0: third-party code exemptions (EG-DOC-30, EG-LAW-11, EG-COD-60, EG-SEC-10) ([#236](https://github.com/johkoenig/engineering-guidelines/issues/236))
+- EG 3.0: consumer-deviation rule refinements (EG-DEV-11, EG-COD-40, EG-SEC-21, EG-DEV-50) ([#235](https://github.com/johkoenig/engineering-guidelines/issues/235))
 - EG-DEV-11: reduce to format-only validation; history checks move to EG-DEV-12 ([#224](https://github.com/johkoenig/engineering-guidelines/issues/224))
 - Introduce repo-config enforcement: reclassify EG-DEV-20, split EG-DEV-21, add EG-DEV-22 with API audit workflow ([#229](https://github.com/johkoenig/engineering-guidelines/issues/229))
 - Migrate all rule files to the ADR-0005 template, add missing Examples sections, and enforce Rule-section purity ([#217](https://github.com/johkoenig/engineering-guidelines/issues/217))
@@ -32,6 +36,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Removed
 
+- Remove repo-config audit pipeline (`eg-repo-config.yml`, `check_repo_config.py`); type `repo-config` stays for one-time checks ([#229](https://github.com/johkoenig/engineering-guidelines/issues/229))
 - **Breaking for 3.0.0:** Remove the deprecated `template/` directory; see the [migration guide](docs/eg-template-removal.md) ([#184](https://github.com/johkoenig/engineering-guidelines/issues/184))
 - Remove rules EG-COD-12, EG-COD-13, EG-COD-30, EG-COD-50, EG-DOC-40; move guidance to PR template and CONTRIBUTING.md ([#227](https://github.com/johkoenig/engineering-guidelines/issues/227))
 - Remove the agent-only details block and checklist entry from the pull request template ([#202](https://github.com/johkoenig/engineering-guidelines/issues/202))
@@ -58,7 +63,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - EG-DEV-30: require traceability and limit exemptions to bot or labels ([#178](https://github.com/johkoenig/engineering-guidelines/issues/178), [#163](https://github.com/johkoenig/engineering-guidelines/issues/163))
 - EG-DEV-21: separate branch-name checks from delete-on-merge repository settings ([#179](https://github.com/johkoenig/engineering-guidelines/issues/179))
 - Reduce EG triggers and retain metadata revalidation on label events ([#160](https://github.com/johkoenig/engineering-guidelines/issues/160))
-- Label criteria softened for issues and pull requests: every label except `needs-triage` counts ([#160](https://github.com/johkoenig/engineering-guidelines/issues/160), [#161](https://github.com/johkoenig/engineering-guidelines/issues/161))
+- Label criteria softened for issues and pull requests: every content label counts ([#160](https://github.com/johkoenig/engineering-guidelines/issues/160), [#161](https://github.com/johkoenig/engineering-guidelines/issues/161))
 - Rename item metadata checks and add action-specific issue workflow delays ([#161](https://github.com/johkoenig/engineering-guidelines/issues/161))
 - Mark new triage comments and preserve historical comments ([#166](https://github.com/johkoenig/engineering-guidelines/issues/166))
 - EG-LAW-20: resolve GitHub identities with fail-closed name matching ([#195](https://github.com/johkoenig/engineering-guidelines/issues/195))
