@@ -538,7 +538,7 @@ jobs:
         run: python3 .github/workflows/tools/check_version_history.py "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
 
   eg-config:
-    name: ".eg.yaml configuration and deviations are valid"
+    name: "DEV-24: .eg.yaml configuration and deviations are valid"
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
