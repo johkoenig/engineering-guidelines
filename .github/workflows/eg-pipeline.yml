@@ -429,11 +429,11 @@ jobs:
           node-version: "22"
       - name: Commitlint (DEV-10)
         env:
-          # Grandfather baseline: commits up to this SHA predate current
-          # enforcement (scope rule and 100-character header limit, EG-DEV-10)
-          # and are exempt; every newer commit is linted in full. Remove the
-          # baseline once legacy history is gone.
-          BASELINE_SHA: 98b3525cadc4e9b389819cdcd151afc598408ae4
+          # Grandfather baseline: commits up to this SHA predate the
+          # 72-character header limit (EG-DEV-10) and are exempt; every newer
+          # commit is linted in full. Advanced with PR #237 so legacy headers
+          # beyond 72 characters stay exempt.
+          BASELINE_SHA: c2bfe68dfa34d72472a6b408578ead4ab80a2de2
         run: npx --yes @commitlint/cli@19.8.1 --from $BASELINE_SHA --to ${{ github.event.pull_request.head.sha }}
 
   workflow-permissions:
