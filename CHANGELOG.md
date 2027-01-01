@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
+- EG-DEV-24: new rule — .eg.yaml configuration validation with explicit deviations; eg-config job carries the rule ID ([#244](https://github.com/johkoenig/engineering-guidelines/issues/244))
 - EG-DEV-12: new rule — versions never decrease and releases are unique and strictly ascending ([#224](https://github.com/johkoenig/engineering-guidelines/issues/224))
 - Define standard rule file template with fixed section order and normative/informative classification via ADR-0005 ([#216](https://github.com/johkoenig/engineering-guidelines/issues/216))
 
