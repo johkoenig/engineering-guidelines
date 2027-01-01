@@ -30,7 +30,7 @@ Commit messages follow [Conventional Commits 1.0.0](https://www.conventionalcomm
 
 - **Type**: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, etc.
 - **Scope**: Optional, describes the affected area (mandatory in this repository)
-- **Description**: Short summary in imperative mood
+- **Description**: Short summary in imperative mood; the commit header (type, scope, description combined) is limited to 72 characters
 - **Body**: Optional, longer explanation
 - **Footer**: Breaking changes, issue references, etc.
 
