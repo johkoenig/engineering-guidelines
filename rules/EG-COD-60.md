@@ -29,7 +29,7 @@ Every package, class, method, and field carries a documentation block, and the b
 - Information is useful to a developer, not filler
 - **No author or AI attribution** in documentation blocks (see EG-SEC-12, EG-LAW-11)
 - **No TODOs** allowed in code
-- **Third-party code is exempt** — vendored trees and adopted scripts that are byte-identical to external sources are exempt from the documentation and ruff
+- **Third-party code is exempt** — vendored code that is byte-identical to the external source and adopted scripts are exempt from the documentation and ruff
   rules; the quality of adopted EG scripts is enforced by the EG tool-quality gates instead
 
 ## Enforcement
@@ -133,3 +133,4 @@ public class TotalCalculator {
 - Related: EG-SEC-12 (Authorship appears only in allowed places)
 - Related: EG-LAW-11 (Commentable files carry SPDX headers)
 - Tool: `.github/workflows/tools/check_docstrings.py`
+- Glossary: [Third-party code (vendored and adopted)](../docs/glossary.md)

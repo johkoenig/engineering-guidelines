@@ -29,21 +29,8 @@ CI enforces a minimum code coverage of **80 percent** on productive source code:
 
 ## Definitions
 
-**Productive source code** implements or delivers runtime behavior. This includes:
-
-- Shipped CLI and service entry points
-- Modules distributed as a reference implementation (e.g., `.github/workflows/tools/*.py` under ADR-0004 in this repository)
-
-**Accompanying code** comprises:
-
-- Test code
-- CI and workflow definitions
-- Repository-local automation
-- Maintainer helpers
-- Documentation and examples
-- Configuration
-- Generated code
-- Vendored or third-party code
+**Productive source code** and **accompanying code** are defined centrally in the [glossary](../docs/glossary.md); the glossary is the single source of truth
+for both terms.
 
 ## Enforcement
 
@@ -73,3 +60,4 @@ coverage gained by re-running the same test repeatedly → no new behavior cover
 
 - Related: EG-COD-50 (Tests are scoped to their own unit's responsibility)
 - Related: EG-COD-52 (Every test asserts a defined expectation)
+- Glossary: [Accompanying code and productive code](../docs/glossary.md)

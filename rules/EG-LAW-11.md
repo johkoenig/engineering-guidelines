@@ -116,3 +116,4 @@ x = 1
 - Tool: `.github/workflows/tools/check_spdx_headers.py`
 - Related: EG-LAW-10 (Every repository carries a LICENSE file)
 - Related: EG-SEC-12 (Authorship appears only in allowed places)
+- Glossary: [Third-party code (vendored and adopted)](../docs/glossary.md)
