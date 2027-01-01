@@ -3,7 +3,7 @@ id: EG-DOC-41
 title: Changelog entries are one line and end with a link
 enforcement: pipeline
 binding: MUST
-last-change: 3.0.0-dev.0
+last-change: 3.0.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

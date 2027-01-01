@@ -3,7 +3,7 @@ id: EG-COD-20
 title: Strict typing is enforced
 enforcement: pipeline
 binding: MUST
-last-change: 3.0.0-dev.0
+last-change: 3.0.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

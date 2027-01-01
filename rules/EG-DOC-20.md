@@ -3,7 +3,7 @@ id: EG-DOC-20
 title: Each audience has its authoritative document
 enforcement: pipeline
 binding: MUST
-last-change: 3.0.0-dev.0
+last-change: 3.0.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

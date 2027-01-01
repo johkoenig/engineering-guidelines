@@ -3,7 +3,7 @@ id: EG-SEC-11
 title: Only synthetic data is used
 enforcement: pipeline
 binding: SHOULD
-last-change: 3.0.0-dev.0
+last-change: 3.0.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->

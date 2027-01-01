@@ -3,7 +3,7 @@ id: EG-DEV-20
 title: Protected branches preserve history and require pull requests
 enforcement: repo-config
 binding: MUST
-last-change: 3.0.0-dev.0
+last-change: 3.0.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
