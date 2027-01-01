@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Removed
 
+- Remove rules EG-COD-12, EG-COD-13, EG-COD-30, EG-COD-50, EG-DOC-40; move guidance to PR template and CONTRIBUTING.md ([#227](https://github.com/johkoenig/engineering-guidelines/issues/227))
 - Remove the agent-only details block and checklist entry from the pull request template ([#202](https://github.com/johkoenig/engineering-guidelines/issues/202))
 
 ### Fixed

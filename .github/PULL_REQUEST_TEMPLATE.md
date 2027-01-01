@@ -46,7 +46,10 @@ resolves, EG-DEV-30)
 
 ## Checklist
 
-- [ ] Tests added or updated where applicable (EG-COD-50)
+- [ ] Names are descriptive and used consistently across the change
+- [ ] Existing code is reused before writing new code (internal, framework/library, standard library)
+- [ ] Input parameters accept broad types (interfaces or supertypes) where the use case allows
+- [ ] Tests added or updated where applicable
 - [ ] Documentation and changelog updated where applicable (EG-COD-60, EG-DOC-41)
 - [ ] No secrets, tokens, or personal data included (EG-SEC-10, EG-SEC-11)
 - [ ] Diagnostics use structured field selection and synthetic data (EG-SEC-11)
