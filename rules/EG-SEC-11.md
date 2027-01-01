@@ -1,9 +1,9 @@
 ---
 id: EG-SEC-11
 title: Only synthetic data is used
-enforcement: review
+enforcement: pipeline
 binding: SHOULD
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -38,13 +38,15 @@ user = {"name": "Test User", "email": "test@example.com"}
 
 ```python
 # Real personal data
-user = {"name": "John Doe", "email": "john.doe@company.com"}
+user = {"name": "John Doe", "email": "john.doe@company.com"}  # pii-scan: allow (synthetic example)
 ```
 
 ## Enforcement
 
-- **Review**: The reviewer checks for real data
-- No automated pipeline check (semantic, context-dependent)
+- **Pipeline**: `.github/workflows/tools/check_pii.py` scans git-tracked text files for personal email addresses and phone numbers; synthetic domains (example
+  domains, GitHub noreply) and AI-attribution lines (EG-DEV-40) are exempt, and lines can carry the `pii-scan: allow` pragma for synthetic fixtures
+- Authorship information remains exempt (EG-SEC-12)
+- Violations are blocking
 
 ## References
 

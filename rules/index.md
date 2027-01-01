@@ -67,7 +67,7 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 
 ## By enforcement
 
-### pipeline (35)
+### pipeline (38)
 
 - [EG-COD-10 — Code is organized in clear layers](EG-COD-10.md)
 - [EG-COD-11 — Projects follow the standard layout of their framework or language](EG-COD-11.md)
@@ -76,6 +76,7 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - [EG-COD-31 — Return values use distinct types](EG-COD-31.md)
 - [EG-COD-40 — Exceptions are never swallowed](EG-COD-40.md)
 - [EG-COD-51 — Productive code coverage is at least 80 percent](EG-COD-51.md)
+- [EG-COD-52 — Every test asserts a defined expectation](EG-COD-52.md)
 - [EG-COD-60 — Code is fully documented at every level](EG-COD-60.md)
 - [EG-DEV-10 — Commit messages follow Conventional Commits](EG-DEV-10.md)
 - [EG-DEV-11 — Versions follow SemVer or PEP 440 with a strict final-release contract](EG-DEV-11.md)
@@ -87,6 +88,7 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - [EG-DEV-40 — Commits disclose the responsible operator](EG-DEV-40.md)
 - [EG-DEV-50 — Every pull request runs the pipeline gates](EG-DEV-50.md)
 - [EG-DEV-51 — Issue and pull request templates are provided](EG-DEV-51.md)
+- [EG-DOC-11 — Developer documentation defaults to English](EG-DOC-11.md)
 - [EG-DOC-20 — Each audience has its authoritative document](EG-DOC-20.md)
 - [EG-DOC-30 — Markdown documents are formatted and uniform](EG-DOC-30.md)
 - [EG-DOC-31 — Tables are compact](EG-DOC-31.md)
@@ -97,6 +99,7 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - [EG-LAW-20 — AUTHORS.md names every contributor](EG-LAW-20.md)
 - [EG-LAW-21 — THIRD-PARTY-LICENSES.md lists all third-party licenses](EG-LAW-21.md)
 - [EG-SEC-10 — Secrets are provided only via secured channels](EG-SEC-10.md)
+- [EG-SEC-11 — Only synthetic data is used](EG-SEC-11.md)
 - [EG-SEC-12 — Authorship appears only in allowed places](EG-SEC-12.md)
 - [EG-SEC-20 — State-of-the-art security scanning runs in the pipeline](EG-SEC-20.md)
 - [EG-SEC-21 — Workflow actions are pinned to commit SHAs](EG-SEC-21.md)
@@ -105,21 +108,20 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - [EG-SEC-31 — Dependency updates are automated](EG-SEC-31.md)
 - [EG-SEC-32 — Known dependency vulnerabilities are handled by state](EG-SEC-32.md)
 
-### review (5)
+### review (2)
 
-- [EG-COD-52 — Every test asserts a defined expectation](EG-COD-52.md)
 - [EG-DOC-10 — Documentation has exactly one authoritative location](EG-DOC-10.md)
-- [EG-DOC-11 — Developer documentation defaults to English](EG-DOC-11.md)
 - [EG-LAW-22 — Third-party licenses are compatible with the repository license](EG-LAW-22.md)
-- [EG-SEC-11 — Only synthetic data is used](EG-SEC-11.md)
 
 ## By last change
 
 - 2.2.0-dev.0 · [EG-COD-51 — Productive code coverage is at least 80 percent](EG-COD-51.md)
 - 2.2.0-dev.0 · [EG-COD-52 — Every test asserts a defined expectation](EG-COD-52.md)
 - 2.2.0-dev.0 · [EG-DEV-11 — Versions follow SemVer or PEP 440 with a strict final-release contract](EG-DEV-11.md)
+- 2.2.0-dev.0 · [EG-DOC-11 — Developer documentation defaults to English](EG-DOC-11.md)
 - 2.2.0-dev.0 · [EG-DOC-20 — Each audience has its authoritative document](EG-DOC-20.md)
 - 2.2.0-dev.0 · [EG-DOC-41 — Changelog entries are one line and end with a link](EG-DOC-41.md)
+- 2.2.0-dev.0 · [EG-SEC-11 — Only synthetic data is used](EG-SEC-11.md)
 - 2.1.0 · [EG-COD-20 — Strict typing is enforced](EG-COD-20.md)
 - 2.1.0 · [EG-COD-31 — Return values use distinct types](EG-COD-31.md)
 - 2.1.0 · [EG-COD-40 — Exceptions are never swallowed](EG-COD-40.md)
@@ -134,13 +136,11 @@ Consumers re-check the rules whose marker is newer than their pinned version (se
 - 2.1.0 · [EG-DEV-50 — Every pull request runs the pipeline gates](EG-DEV-50.md)
 - 2.1.0 · [EG-DEV-51 — Issue and pull request templates are provided](EG-DEV-51.md)
 - 2.1.0 · [EG-DOC-10 — Documentation has exactly one authoritative location](EG-DOC-10.md)
-- 2.1.0 · [EG-DOC-11 — Developer documentation defaults to English](EG-DOC-11.md)
 - 2.1.0 · [EG-DOC-30 — Markdown documents are formatted and uniform](EG-DOC-30.md)
 - 2.1.0 · [EG-DOC-31 — Tables are compact](EG-DOC-31.md)
 - 2.1.0 · [EG-LAW-11 — Commentable files carry SPDX headers](EG-LAW-11.md)
 - 2.1.0 · [EG-LAW-20 — AUTHORS.md names every contributor](EG-LAW-20.md)
 - 2.1.0 · [EG-LAW-22 — Third-party licenses are compatible with the repository license](EG-LAW-22.md)
-- 2.1.0 · [EG-SEC-11 — Only synthetic data is used](EG-SEC-11.md)
 - 2.1.0 · [EG-SEC-12 — Authorship appears only in allowed places](EG-SEC-12.md)
 - 2.1.0 · [EG-SEC-21 — Workflow actions are pinned to commit SHAs](EG-SEC-21.md)
 - 2.1.0 · [EG-SEC-22 — Workflow permissions are least privilege](EG-SEC-22.md)

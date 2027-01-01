@@ -1,9 +1,9 @@
 ---
 id: EG-DOC-11
 title: Developer documentation defaults to English
-enforcement: review
+enforcement: pipeline
 binding: MUST
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -42,8 +42,10 @@ README.de.md       # German only, no English version
 
 ## Enforcement
 
-- **Review**: The reviewer checks documentation language
-- No automated pipeline check
+- **Pipeline**: `.github/workflows/tools/check_doc_language.py` verifies that authoritative Markdown documentation (root documents and `docs/`) is English;
+  clearly non-English documents fail
+- Supplementary translations (for example `README.de.md`) remain allowed
+- Violations are blocking
 
 ## References
 
