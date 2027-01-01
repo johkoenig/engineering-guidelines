@@ -3,7 +3,7 @@ id: EG-COD-31
 title: Return values use distinct types
 enforcement: pipeline
 binding: MUST
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -24,6 +24,12 @@ Output sides use distinct, defined types rather than generic ones:
 - Generic types like `Object` (Java), `Any` (Python) are never return values (unless truly unavoidable)
 - Return values are as specific as possible
 - Exceptions are return values and must be distinct, specific exception classes
+
+## Enforcement
+
+- **Pipeline**: Language-specific check runs in CI in the opposite direction of EG-COD-30
+- Looks for a more precise or narrowed type that fulfills the rule
+- Violations are blocking
 
 ## Examples
 
@@ -60,12 +66,6 @@ def get_user(user_id: int) -> User | None:
 def get_user(user_id: int) -> Any:  # too generic
     # ...
 ```
-
-## Enforcement
-
-- **Pipeline**: Language-specific check runs in CI in the opposite direction of EG-COD-30
-- Looks for a more precise or narrowed type that fulfills the rule
-- Violations are blocking
 
 ## References
 

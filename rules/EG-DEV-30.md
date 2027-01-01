@@ -3,7 +3,7 @@ id: EG-DEV-30
 title: Pull requests reference issues unless explicitly exempt
 enforcement: pipeline
 binding: MUST
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -36,6 +36,13 @@ The exemption labels are declarations for the gate; the reviewer checks that the
 - `documentation` covers documentation-only changes.
 - Misuse is corrected in review by adding an issue reference or removing the label.
 
+## Enforcement
+
+- **Pipeline**: `.github/workflows/tools/check_pr_issue_ref.py` checks the pull request body in the `EG PR Metadata` workflow
+  (`.github/workflows/eg-pr-metadata.yml`, job `pr-issue-ref`)
+- The body must contain an issue reference unless the actor is `dependabot[bot]` or an exempt label is present
+- Violations are blocking
+
 ## Examples
 
 ### ✅ Good
@@ -67,13 +74,6 @@ Title: fix: correct typo in README
 Body: Trivial fix — typo correction. No issue needed.
 (no issue reference, no exempt label: a body note does not exempt)
 ```
-
-## Enforcement
-
-- **Pipeline**: `.github/workflows/tools/check_pr_issue_ref.py` checks the pull request body in the `EG PR Metadata` workflow
-  (`.github/workflows/eg-pr-metadata.yml`, job `pr-issue-ref`)
-- The body must contain an issue reference unless the actor is `dependabot[bot]` or an exempt label is present
-- Violations are blocking
 
 ## References
 

@@ -3,7 +3,7 @@ id: EG-LAW-22
 title: Third-party licenses are compatible with the repository license
 enforcement: review
 binding: MUST
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -27,6 +27,21 @@ All third-party licenses listed in `THIRD-PARTY-LICENSES.md` are **compatible** 
 
 - **Review**: The reviewer checks license compatibility
 - No automated pipeline check (legal judgment required)
+
+## Examples
+
+### ✅ Good: verifiably compatible content
+
+```text
+vendored fixture with recorded provenance (source URL, upstream file, license)
+license is verifiably compatible with the repository license → review approves
+```
+
+### ❌ Bad: incompatible or unprovenanced content
+
+```text
+vendored fixture under a copyleft license with no provenance record → review rejects the change
+```
 
 ## References
 

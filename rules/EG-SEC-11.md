@@ -25,6 +25,13 @@ Only **synthetic data** is used:
 - This applies in particular to **AI-generated content**
 - **Exempt**: Authorship information and AI-attribution trailers (EG-SEC-12, EG-DEV-40)
 
+## Enforcement
+
+- **Pipeline**: `.github/workflows/tools/check_pii.py` scans git-tracked text files for personal email addresses and phone numbers; synthetic domains (example
+  domains, GitHub noreply) and AI-attribution lines (EG-DEV-40) are exempt, and lines can carry the `pii-scan: allow` pragma for synthetic fixtures
+- Authorship information remains exempt (EG-SEC-12)
+- Violations are blocking
+
 ## Examples
 
 ### ✅ Good
@@ -40,13 +47,6 @@ user = {"name": "Test User", "email": "test@example.com"}
 # Real personal data
 user = {"name": "John Doe", "email": "john.doe@company.com"}  # pii-scan: allow (synthetic example)
 ```
-
-## Enforcement
-
-- **Pipeline**: `.github/workflows/tools/check_pii.py` scans git-tracked text files for personal email addresses and phone numbers; synthetic domains (example
-  domains, GitHub noreply) and AI-attribution lines (EG-DEV-40) are exempt, and lines can carry the `pii-scan: allow` pragma for synthetic fixtures
-- Authorship information remains exempt (EG-SEC-12)
-- Violations are blocking
 
 ## References
 

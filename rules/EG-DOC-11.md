@@ -25,6 +25,13 @@ English is always the standard and the default for developer-facing documentatio
 - The **authoritative version is English**
 - Translations are supplementary, never authoritative
 
+## Enforcement
+
+- **Pipeline**: `.github/workflows/tools/check_doc_language.py` verifies that authoritative Markdown documentation (root documents and `docs/`) is English;
+  clearly non-English documents fail
+- Supplementary translations (for example `README.de.md`) remain allowed
+- Violations are blocking
+
 ## Examples
 
 ### ✅ Good
@@ -39,13 +46,6 @@ README.de.md       # German (supplementary)
 ```text
 README.de.md       # German only, no English version
 ```
-
-## Enforcement
-
-- **Pipeline**: `.github/workflows/tools/check_doc_language.py` verifies that authoritative Markdown documentation (root documents and `docs/`) is English;
-  clearly non-English documents fail
-- Supplementary translations (for example `README.de.md`) remain allowed
-- Violations are blocking
 
 ## References
 

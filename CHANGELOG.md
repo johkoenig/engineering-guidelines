@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Changed
 
 - Introduce repo-config enforcement: reclassify EG-DEV-20, split EG-DEV-21, add EG-DEV-22 with API audit workflow ([#229](https://github.com/johkoenig/engineering-guidelines/issues/229))
+- Migrate all rule files to the ADR-0005 template, add missing Examples sections, and enforce Rule-section purity ([#217](https://github.com/johkoenig/engineering-guidelines/issues/217))
 - EG-DOC-41: require top Unreleased in dev, forbid it in final releases, roll to 2.2.0-dev.0 ([#212](https://github.com/johkoenig/engineering-guidelines/issues/212))
 - EG-DOC-41: require one-line entries, a 140-code-point limit, and final ticket links ([#200](https://github.com/johkoenig/engineering-guidelines/issues/200))
 - EG-DEV-11: allow SemVer and PEP 440 consumer versions with a strict suffix-less final-release contract ([#204](https://github.com/johkoenig/engineering-guidelines/issues/204))

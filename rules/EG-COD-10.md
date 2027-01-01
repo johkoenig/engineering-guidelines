@@ -3,7 +3,7 @@ id: EG-COD-10
 title: Code is organized in clear layers
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -25,6 +25,12 @@ Code is organized in clear layers:
 - Each layer has a single, well-defined responsibility
 - Dependencies flow only downward (upper layers depend on lower layers, never vice versa)
 
+## Enforcement
+
+- **Pipeline**: Language-specific architecture tests in CI (for Java: ArchUnit tests)
+- The concrete test framework follows the language or framework in use
+- Violations are blocking
+
 ## Examples
 
 ### ✅ Good
@@ -42,12 +48,6 @@ Layer A ↔ Layer B  (circular dependency)
 ```
 
 Layers that depend on each other bidirectionally.
-
-## Enforcement
-
-- **Pipeline**: Language-specific architecture tests in CI (for Java: ArchUnit tests)
-- The concrete test framework follows the language or framework in use
-- Violations are blocking
 
 ## References
 

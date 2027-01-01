@@ -3,7 +3,7 @@ id: EG-SEC-30
 title: Vulnerabilities have a confidential reporting channel
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -27,6 +27,21 @@ Every repository has a `SECURITY.md` that describes a **confidential channel** f
 
 - **Pipeline**: Repository-contract check (`tests/test_repository_contracts.py`) verifies existence
 - Violations are blocking
+
+## Examples
+
+### ✅ Good: confidential channel documented
+
+```text
+SECURITY.md at the repository root describes the platform's private vulnerability reporting channel
+```
+
+### ❌ Bad: no confidential channel
+
+```text
+no SECURITY.md at the repository root → repository-contract check fails
+SECURITY.md points only to the public issue tracker → no confidential channel, rejected in review
+```
 
 ## References
 

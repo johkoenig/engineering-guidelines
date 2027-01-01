@@ -24,6 +24,11 @@ Branch names are lowercase and carry a prefix:
 - **Forbidden**: `feat` (must be `feature`), `bugfix` (must be `fix`)
 - **Dependabot branches** keep their native generated names (e.g., `dependabot/github_actions/actions/checkout-7.0.1`)
 
+## Enforcement
+
+- **Pipeline**: `.github/workflows/tools/check_branch_name.py` validates branch names
+- Violations are blocking
+
 ## Examples
 
 ### ✅ Good
@@ -42,11 +47,6 @@ feat/new-feature        # should be "feature/"
 bugfix/login-issue      # should be "fix/"
 Feature/uppercase       # must be lowercase
 ```
-
-## Enforcement
-
-- **Pipeline**: `.github/workflows/tools/check_branch_name.py` validates branch names
-- Violations are blocking
 
 ## References
 

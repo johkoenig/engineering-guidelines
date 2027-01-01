@@ -3,7 +3,7 @@ id: EG-COD-40
 title: Exceptions are never swallowed
 enforcement: pipeline
 binding: MUST
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -24,6 +24,13 @@ Exceptions are never swallowed:
 - **Broad catches must not hide unexpected errors** — they must report or re-raise
 - **Catch narrowly** at the relevant trust boundary
 - Every caught exception is either handled appropriately or re-thrown
+
+## Enforcement
+
+- **Pipeline**: Language-specific pattern linting in CI
+  - Java: SonarQube rules
+  - Python: pinned ruff rules `BLE001`, `S110`, `S112`
+- Violations are blocking
 
 ## Examples
 
@@ -66,13 +73,6 @@ try {
     // empty catch block — swallowed!
 }
 ```
-
-## Enforcement
-
-- **Pipeline**: Language-specific pattern linting in CI
-  - Java: SonarQube rules
-  - Python: pinned ruff rules `BLE001`, `S110`, `S112`
-- Violations are blocking
 
 ## References
 

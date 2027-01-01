@@ -30,6 +30,23 @@ main is the gate; nothing unchecked reaches main. This ensures main is never bro
   (`.github/workflows/eg-repo-config.yml`)
 - Violations are blocking
 
+## Examples
+
+### ✅ Good: pull request with green CI
+
+```text
+feature/user-auth → pull request → all gates green → merge into main
+main rejects direct pushes, force pushes, and other history rewrites
+```
+
+### ❌ Bad: bypassing the gate
+
+```text
+direct push to main → rejected
+merge while CI is red → forbidden
+force push to main → rejected (history rewrite)
+```
+
 ## References
 
 - Related: EG-DEV-23 (Pull request branches run on the latest main)

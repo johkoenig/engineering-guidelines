@@ -3,7 +3,7 @@ id: EG-DOC-10
 title: Documentation has exactly one authoritative location
 enforcement: review
 binding: MUST
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -27,6 +27,11 @@ Every fact has exactly one authoritative location per language:
 - Where documentation and implementation disagree: the **implementation is authoritative for behavior**; documentation is authoritative for decisions and
   processes
 
+## Enforcement
+
+- **Review**: The reviewer checks for duplicated documentation
+- No automated pipeline check (semantic, context-dependent)
+
 ## Examples
 
 ### ✅ Good
@@ -42,11 +47,6 @@ docs/installation.md → authoritative source for installation steps
 README.md → "Install with: pip install myproject"
 docs/installation.md → "Install with: pip install myproject"  # duplicated!
 ```
-
-## Enforcement
-
-- **Review**: The reviewer checks for duplicated documentation
-- No automated pipeline check (semantic, context-dependent)
 
 ## References
 

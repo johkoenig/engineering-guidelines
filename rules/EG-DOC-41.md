@@ -36,7 +36,26 @@ The changelog is mandatory and follows [Keep a Changelog](https://keepachangelog
 - Entry checks apply to Unreleased and every release section; no history is grandfathered
 - Release sections are newest first
 
-## Project-version source declaration
+## Definitions
+
+### Visible-source measurement
+
+Visible-source length removes code-span backticks and paired emphasis markers outside code spans, removes every link destination URL while retaining link labels
+and all square brackets and parentheses, normalizes whitespace, and counts Unicode code points. Literal or unpaired marker characters remain visible and count
+as punctuation. The bullet marker, whitespace, punctuation, code-span content including underscores, link labels, and retained brackets and parentheses count.
+Invisible URL targets, raw Markdown source length, and UTF-8 bytes do not determine the budget.
+
+## Enforcement
+
+- **Pipeline**: `.github/workflows/tools/check_changelog.py` reads the `project_version_source` from `.eg.yaml`, resolves the project version from the declared
+  file and selector, validates the top-section state matrix, and checks structure, one-line layout, visible-source length, and the final ticket or pull request
+  link in every section
+- **Formatting**: `CHANGELOG.md` is formatted with `mdformat --wrap keep`; other Markdown files retain their configured wrapping
+- Violations are blocking
+
+## Examples
+
+### Project-version source declaration
 
 Every repository that runs the EG-DOC-41 gate declares its project-version source in `.eg.yaml`:
 
@@ -66,15 +85,6 @@ unsupported formats, unresolved placeholders, ambiguous values, and malformed ve
 | Java Gradle Kotlin | `build.gradle.kts` | `version` | `version = "1.2.3"` |
 | Java Gradle properties | `gradle.properties` | `version` | `version=1.2.3` |
 | Nextcloud app | `appinfo/info.xml` | `/info/version` | `<info>` with `<version>1.2.3</version>` |
-
-## Visible-source measurement
-
-Visible-source length removes code-span backticks and paired emphasis markers outside code spans, removes every link destination URL while retaining link labels
-and all square brackets and parentheses, normalizes whitespace, and counts Unicode code points. Literal or unpaired marker characters remain visible and count
-as punctuation. The bullet marker, whitespace, punctuation, code-span content including underscores, link labels, and retained brackets and parentheses count.
-Invisible URL targets, raw Markdown source length, and UTF-8 bytes do not determine the budget.
-
-## Examples
 
 ### ✅ Good: dev state
 
@@ -141,14 +151,6 @@ Invisible URL targets, raw Markdown source length, and UTF-8 bytes do not determ
 ### Added
 - User registration endpoint ([#42](https://github.com/owner/repo/issues/42)) with trailing text
 ```
-
-## Enforcement
-
-- **Pipeline**: `.github/workflows/tools/check_changelog.py` reads the `project_version_source` from `.eg.yaml`, resolves the project version from the declared
-  file and selector, validates the top-section state matrix, and checks structure, one-line layout, visible-source length, and the final ticket or pull request
-  link in every section
-- **Formatting**: `CHANGELOG.md` is formatted with `mdformat --wrap keep`; other Markdown files retain their configured wrapping
-- Violations are blocking
 
 ## References
 

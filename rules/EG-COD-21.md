@@ -3,7 +3,7 @@ id: EG-COD-21
 title: Builds are deterministic
 enforcement: pipeline
 binding: MUST
-last-change: 2.0.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -21,11 +21,18 @@ problems.
 
 Wherever possible and technically sensible, pinned versions are used:
 
-- **Tools, runtimes, build dependencies** are hard-pinned in the project manifest (POM, `pyproject.toml`, requirements file, etc.)
+- **Tools, runtimes, build dependencies** are hard-pinned in the project manifest
 - **Lockfiles** are committed and used
 - **CI images** are pinned to specific versions/digests
 - **Workflow actions** are pinned per EG-SEC-21
 - **Libraries** declare version ranges for what they ship (wide ranges for libraries, exact pins for applications)
+
+## Enforcement
+
+- **Pipeline**: `.github/workflows/tools/check_pinned_installs.py` verifies pinning of build tooling
+- Workflow install commands must carry hard pins
+- Requirements files must pin every dependency with `==`
+- Violations are blocking
 
 ## Examples
 
@@ -45,6 +52,17 @@ dependencies = [
 ]
 ```
 
+### ✅ Good (Java/Maven)
+
+```text
+<!-- pom.xml — exact pin for an application -->
+<dependency>
+  <groupId>com.example</groupId>
+  <artifactId>example-lib</artifactId>
+  <version>1.4.2</version>
+</dependency>
+```
+
 ### ❌ Bad
 
 ```text
@@ -52,13 +70,6 @@ dependencies = [
 requests
 flask
 ```
-
-## Enforcement
-
-- **Pipeline**: `.github/workflows/tools/check_pinned_installs.py` verifies pinning of build tooling
-- Workflow install commands must carry hard pins
-- Requirements files must pin every dependency with `==`
-- Violations are blocking
 
 ## References
 

@@ -3,7 +3,7 @@ id: EG-DOC-30
 title: Markdown documents are formatted and uniform
 enforcement: pipeline
 binding: MUST
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -36,6 +36,30 @@ Markdown documents in the repository are formatted and uniform:
   missing languages, tilde or indented code blocks, and swallowed example headings
 - Configuration: `.mdformat.toml` and `.markdownlint.yaml`
 - Violations are blocking
+
+## Examples
+
+### ✅ Good: uniform markdown
+
+```text
+1. First step
+2. Second step
+3. Third step
+```
+
+Ordered lists are numbered sequentially, and every code example sits in its own fenced block whose opening fence carries a language identifier and whose closing
+fence is bare.
+
+### ❌ Bad: non-uniform markdown
+
+```text
+1. First step
+1. Second step
+1. Third step
+```
+
+All-1 numbering, indented code blocks, tilde fences, an opening fence without a language identifier, or one outer fence wrapping several examples violate the
+rule.
 
 ## References
 

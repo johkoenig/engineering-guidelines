@@ -3,7 +3,7 @@ id: EG-COD-60
 title: Code is fully documented at every level
 enforcement: pipeline
 binding: MUST
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -28,6 +28,16 @@ Every package, class, method, and field carries a documentation block, and the b
 - Information is useful to a developer, not filler
 - **No author or AI attribution** in documentation blocks (see EG-SEC-12, EG-LAW-11)
 - **No TODOs** allowed in code
+
+## Enforcement
+
+- **Pipeline**: `.github/workflows/tools/check_docstrings.py` enforces this with two pinned scanners:
+  - `ruff` with `pydocstyle` rules — checks presence and format
+  - `pydoclint` in Google style — checks completeness against the function signature, including docstring type hints
+- The good Python example above is extracted from this file and checked with the same pydoclint configuration in `tests/test_check_docstrings.py`, so the
+  example cannot drift from the gate
+- Test methods are exempt from presence rule (descriptive names carry the information)
+- Violations are blocking
 
 ## Examples
 
@@ -114,16 +124,6 @@ public class TotalCalculator {
     }
 }
 ```
-
-## Enforcement
-
-- **Pipeline**: `.github/workflows/tools/check_docstrings.py` enforces this with two pinned scanners:
-  - `ruff` with `pydocstyle` rules — checks presence and format
-  - `pydoclint` in Google style — checks completeness against the function signature, including docstring type hints
-- The good Python example above is extracted from this file and checked with the same pydoclint configuration in `tests/test_check_docstrings.py`, so the
-  example cannot drift from the gate
-- Test methods are exempt from presence rule (descriptive names carry the information)
-- Violations are blocking
 
 ## References
 

@@ -3,7 +3,7 @@ id: EG-DEV-51
 title: Issue and pull request templates are provided
 enforcement: pipeline
 binding: MUST
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -28,6 +28,22 @@ Issue and pull request templates are provided:
 
 - **Pipeline**: Repository-contract check (`tests/test_repository_contracts.py`) verifies existence
 - Violations are blocking
+
+## Examples
+
+### ✅ Good: templates present and guiding
+
+```text
+.github/ISSUE_TEMPLATE/ contains a bug report template that asks for steps to reproduce
+.github/PULL_REQUEST_TEMPLATE.md asks for summary, verification evidence, and checklist
+```
+
+### ❌ Bad: missing templates
+
+```text
+.github/ISSUE_TEMPLATE/ absent → repository-contract check fails
+pull request without the template structure → summary and verification evidence missing
+```
 
 ## References
 

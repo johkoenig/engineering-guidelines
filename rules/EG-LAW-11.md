@@ -3,7 +3,7 @@ id: EG-LAW-11
 title: Commentable files carry SPDX headers
 enforcement: pipeline
 binding: SHOULD
-last-change: 2.1.0
+last-change: 2.2.0-dev.0
 ---
 
 <!-- SPDX-License-Identifier: MIT -->
@@ -42,6 +42,11 @@ single blank line.
 | `.txt` | Exempt — plain text has no comment syntax | Not applicable |
 
 Formats without comment syntax (for example `.json`, `.txt`) and the `LICENSE` file itself are exempt.
+
+## Enforcement
+
+- **Pipeline**: `.github/workflows/tools/check_spdx_headers.py` in CI
+- Violations are blocking
 
 ## Examples
 
@@ -102,11 +107,6 @@ x = 1
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: 2026 The engineering-guidelines contributors
 ```
-
-## Enforcement
-
-- **Pipeline**: `.github/workflows/tools/check_spdx_headers.py` in CI
-- Violations are blocking
 
 ## References
 
