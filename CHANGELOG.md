@@ -36,6 +36,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Removed
 
+- Remove repo-config audit pipeline (`eg-repo-config.yml`, `check_repo_config.py`); type `repo-config` stays for one-time checks ([#229](https://github.com/johkoenig/engineering-guidelines/issues/229))
 - **Breaking for 3.0.0:** Remove the deprecated `template/` directory; see the [migration guide](docs/eg-template-removal.md) ([#184](https://github.com/johkoenig/engineering-guidelines/issues/184))
 - Remove rules EG-COD-12, EG-COD-13, EG-COD-30, EG-COD-50, EG-DOC-40; move guidance to PR template and CONTRIBUTING.md ([#227](https://github.com/johkoenig/engineering-guidelines/issues/227))
 - Remove the agent-only details block and checklist entry from the pull request template ([#202](https://github.com/johkoenig/engineering-guidelines/issues/202))

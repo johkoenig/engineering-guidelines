@@ -22,7 +22,8 @@ Delete-on-merge is enabled as a repository setting: merging a pull request delet
 
 ## Enforcement
 
-- **Repo-config**: Audited via GitHub API outside the CI pipeline (`.github/workflows/eg-repo-config.yml`); the pipeline does not verify this setting
+- **Repo-config**: Delete-on-merge is a repository setting verified once against the repository settings (one-time setup — the CI pipeline cannot verify
+  repository settings)
 - Violations are blocking
 
 ## References

@@ -26,8 +26,8 @@ main is the gate; nothing unchecked reaches main. This ensures main is never bro
 
 ## Enforcement
 
-- **Repo-config**: Branch-protection rulesets on the protected branches enforce the prohibitions; audited via GitHub API outside the CI pipeline
-  (`.github/workflows/eg-repo-config.yml`)
+- **Repo-config**: Branch-protection rulesets on the protected branches enforce the prohibitions; verified once against the repository settings (one-time setup
+  — the CI pipeline cannot verify repository settings)
 - Violations are blocking
 
 ## Examples
