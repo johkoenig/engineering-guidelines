@@ -26,7 +26,7 @@ Secrets are stored as secrets on the code development platform and are only prov
   - Platform token forms
   - Credential assignments
 - A documented pragma exempts synthetic test fixtures
-- **Immutable vendored third-party code is exempt** from the secrets-scan pragma requirements, because vendored code cannot carry allow pragmas and must remain
+- **Vendored third-party code is exempt** from the secrets-scan pragma requirements, because vendored code cannot carry allow pragmas and must remain
   byte-identical to the external source
 - Matches are reported **without echoing the matched text**
 
@@ -55,3 +55,4 @@ private key block committed in a configuration file → secrets scan fails
 
 - Tool: `.github/workflows/tools/check_secrets.py`
 - Related: EG-SEC-11 (Only synthetic data is used)
+- Glossary: [Third-party code (vendored and adopted)](../docs/glossary.md)

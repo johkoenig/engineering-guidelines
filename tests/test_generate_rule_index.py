@@ -191,6 +191,10 @@ class RenderTests(unittest.TestCase):
         self.assertIn("do not edit by hand", out)
         self.assertIn("single source of truth", out)
 
+    def test_header_links_glossary(self) -> None:
+        out = gen.render(self.rules())
+        self.assertIn("[glossary](../docs/glossary.md)", out)
+
 
 class MainTests(unittest.TestCase):
     """main writes the index, --check verifies freshness."""

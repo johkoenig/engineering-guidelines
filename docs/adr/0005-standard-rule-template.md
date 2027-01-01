@@ -75,6 +75,7 @@ last-change: X.Y.Z
   request)
 - Examples are **optional** but should be present where helpful
 - Definitions is an optional normative section for term definitions needed by the rule
+- Cross-cutting term definitions live in the central [glossary](../glossary.md); rule-local Definitions sections remain for rule-specific terms
 
 ### Consequences
 
@@ -88,5 +89,6 @@ last-change: X.Y.Z
 - Issue: [#216](https://github.com/johkoenig/engineering-guidelines/issues/216)
 - Migration of existing rules: [#217](https://github.com/johkoenig/engineering-guidelines/issues/217)
 - Rule catalog: [rules/index.md](../../rules/index.md)
+- Glossary of cross-cutting terms: [docs/glossary.md](../glossary.md)
 - ADR-0001: [Engineering Guidelines V2 rule catalog](0001-rule-catalog-v2.md)
 - ADR-0002: [Rule metadata last-change](0002-rule-metadata-last-change.md)

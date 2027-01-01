@@ -28,8 +28,8 @@ Markdown documents in the repository are formatted and uniform:
 - **Each example occupies its own fence** — an outer fence with four or more backticks that wraps several examples is forbidden, because CommonMark swallows the
   inner separators and headings into one rendered code block
 - **Fenced content is literal** — formatters and compactors never rewrite it; tables inside fences keep their authored form (EG-DOC-31)
-- **Third-party code is exempt** — vendored or adopted third-party code that is byte-identical to external templates is exempt from the markdown formatting
-  requirements; the consumer repository defines the third-party code locations via configuration
+- **Third-party code is exempt** — vendored code that is byte-identical to the external source and adopted third-party code are exempt from the markdown
+  formatting requirements; the consumer repository defines the third-party code locations via configuration
 
 ## Enforcement
 
@@ -67,3 +67,4 @@ rule.
 
 - Related: EG-DOC-31 (Tables are compact)
 - Config: `.mdformat.toml`, `.markdownlint.yaml`
+- Glossary: [Third-party code (vendored and adopted)](../docs/glossary.md)

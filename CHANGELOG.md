@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
+- Central glossary for cross-cutting terms (accompanying code, third-party code, consumer); rules reference it ([#251](https://github.com/johkoenig/engineering-guidelines/issues/251))
 - EG-COD-10/EG-COD-60: accompanying-code exemption from the layer requirement and idiomatic documentation placement clarified ([#249](https://github.com/johkoenig/engineering-guidelines/issues/249))
 - EG-LAW-21/EG-SEC-20: generalize rule texts for consumer-side implementations (manifest set, scanning tools) ([#247](https://github.com/johkoenig/engineering-guidelines/issues/247))
 - EG-DEV-31: split issue metadata checks into independent type and label validations with triage labels `needs-type`/`needs-label` ([#242](https://github.com/johkoenig/engineering-guidelines/issues/242))
