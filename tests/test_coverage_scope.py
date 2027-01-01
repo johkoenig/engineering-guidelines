@@ -63,8 +63,8 @@ class ProductiveCoverageScopeTests(unittest.TestCase):
         self.assertIn("last-change: 2.2.0-dev.0", content)
 
     def test_rule_references_updated(self) -> None:
-        """CV-06: EG-COD-50 and EG-COD-52 reference the new EG-COD-51 title."""
-        for rule_id in ["EG-COD-50", "EG-COD-52"]:
+        """CV-06: EG-COD-52 references the new EG-COD-51 title (EG-COD-50 removed, #227)."""
+        for rule_id in ["EG-COD-52"]:
             rule_file = REPOSITORY_ROOT / "rules" / f"{rule_id}.md"
             content = rule_file.read_text(encoding="utf-8")
             self.assertIn(

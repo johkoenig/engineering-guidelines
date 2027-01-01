@@ -34,7 +34,8 @@ AI-assisted coding is welcome, but the guidelines apply without exception. In pa
 ## What to contribute
 
 - Issue metadata follows EG-DEV-31.
-- Architecture decisions are recorded as ADRs in [docs/adr/](docs/adr/) (EG-DOC-40); new rules follow the extension guide in ADR-0001.
+- Architecture decisions are recorded as ADRs in [docs/adr/](docs/adr/). ADRs follow the [MADR](https://adr.github.io/madr/) template standard; the template
+  variant is pinned per repository. Each ADR has a sequential number (for example `0001-rule-catalog-v2.md`). New rules follow the extension guide in ADR-0001.
 - Guideline improvements: open an issue first describing the problem the rule solves. Rules should state their rationale and how they are enforced.
 - New guidelines: propose the motivation and the enforcement path in the issue before writing the document.
 
