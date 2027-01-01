@@ -53,4 +53,3 @@ change.
 - Issue: [#183](https://github.com/johkoenig/engineering-guidelines/issues/183)
 - Follow-up removal: [#184](https://github.com/johkoenig/engineering-guidelines/issues/184)
 - Root usage documentation: [README.md](../../README.md#-use-it-in-your-repository)
-- Deprecated template entry point: [template/README.md](../../template/README.md)

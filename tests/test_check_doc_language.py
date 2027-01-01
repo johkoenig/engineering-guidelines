@@ -61,7 +61,6 @@ class NameClassificationTests(unittest.TestCase):
         self.assertTrue(language.in_authoritative_scope("README.md"))
         self.assertTrue(language.in_authoritative_scope("docs/adr/0001-rule-catalog-v2.md"))
         self.assertFalse(language.in_authoritative_scope("rules/EG-DOC-11.md"))
-        self.assertFalse(language.in_authoritative_scope("template/README.md"))
 
 
 class MainTests(unittest.TestCase):

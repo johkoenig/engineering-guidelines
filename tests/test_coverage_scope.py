@@ -57,10 +57,13 @@ class ProductiveCoverageScopeTests(unittest.TestCase):
         self.assertIn("80 percent", content)
 
     def test_rule_last_change_marker_updated(self) -> None:
-        """CV-06: EG-COD-51 last-change marker is bumped to 2.2.0-dev.0."""
+        """CV-06: EG-COD-51 last-change marker matches the current version (ADR-0002)."""
+        import yaml
+
+        current = yaml.safe_load((REPOSITORY_ROOT / ".eg.yaml").read_text(encoding="utf-8"))["guidelines_version"]
         rule_file = REPOSITORY_ROOT / "rules" / "EG-COD-51.md"
         content = rule_file.read_text(encoding="utf-8")
-        self.assertIn("last-change: 2.2.0-dev.0", content)
+        self.assertIn(f"last-change: {current}", content)
 
     def test_rule_references_updated(self) -> None:
         """CV-06: EG-COD-52 references the new EG-COD-51 title (EG-COD-50 removed, #227)."""
@@ -84,14 +87,6 @@ class ProductiveCoverageScopeTests(unittest.TestCase):
         content = changelog.read_text(encoding="utf-8")
         self.assertIn("#208", content)
         self.assertIn("EG-COD-51: limit coverage measurement to productive code", content)
-
-    def test_template_todo_wording_updated(self) -> None:
-        """CV-07: Template TODO wording names productive-code coverage."""
-        template = REPOSITORY_ROOT / "template" / ".github" / "workflows" / "eg-pipeline.yml"
-        content = template.read_text(encoding="utf-8")
-        self.assertIn("productive code coverage floor 80", content)
-        # Should not have the old wording
-        self.assertNotIn("pytest with coverage floor 80 (blocking, EG-COD-51)", content)
 
     def test_rule_index_regenerated(self) -> None:
         """CV-06: rules/index.md contains the new EG-COD-51 title."""

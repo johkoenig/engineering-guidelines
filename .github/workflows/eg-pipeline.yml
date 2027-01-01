@@ -343,8 +343,6 @@ jobs:
         run: pip install -r requirements-ci.txt
       - name: Strict typing over root tools (COD-20)
         run: python3 .github/workflows/tools/check_strict_typing.py
-      - name: Strict typing over template tools (COD-20)
-        run: python3 template/.github/workflows/tools/check_strict_typing.py
 
   docstrings:
     name: "COD-60: code is fully documented at every level"
@@ -361,8 +359,6 @@ jobs:
         run: pip install -r requirements-ci.txt
       - name: Code documentation over root tools (COD-60)
         run: python3 .github/workflows/tools/check_docstrings.py
-      - name: Code documentation over template tools (COD-60)
-        run: python3 template/.github/workflows/tools/check_docstrings.py
 
   return-types:
     name: "COD-31: return values use distinct types"
@@ -377,8 +373,6 @@ jobs:
           python-version: "3.13"
       - name: Return type distinctness over root tools (COD-31)
         run: python3 .github/workflows/tools/check_return_types.py
-      - name: Return type distinctness over template tools (COD-31)
-        run: python3 template/.github/workflows/tools/check_return_types.py
 
   exception-handling:
     name: "COD-40: exceptions are never swallowed"
@@ -395,8 +389,6 @@ jobs:
         run: pip install -r requirements-ci.txt
       - name: Exception safety over root tools (COD-40)
         run: python3 .github/workflows/tools/check_exception_handling.py
-      - name: Exception safety over template tools (COD-40)
-        run: python3 template/.github/workflows/tools/check_exception_handling.py
 
   layer-structure:
     name: "COD-10: code is organized in clear layers"
@@ -411,8 +403,6 @@ jobs:
           python-version: "3.13"
       - name: Layer structure over root tools (COD-10)
         run: python3 .github/workflows/tools/check_layer_structure.py
-      - name: Layer structure over template tools (COD-10)
-        run: python3 template/.github/workflows/tools/check_layer_structure.py
 
   commit-messages:
     name: "DEV-10: commit messages are conventional"

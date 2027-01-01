@@ -5,7 +5,6 @@
 # are excluded from linting.
 ignores:
   - ".github/**"
-  - "template/.github/**"
 default: false
 # Heading levels must increment by one, never skip a level
 MD001: true
