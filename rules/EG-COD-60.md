@@ -25,6 +25,7 @@ Every package, class, method, and field carries a documentation block, and the b
   `Returns`)
 - Documentation describes **what** the code does (behavior, signatures, constraints)
 - Uses the **idiomatic form** of the language (Javadoc, docstrings, etc.)
+- Documentation at the **idiomatic location** of the language is sufficient; duplicate or artificial docblocks are not required
 - Information is useful to a developer, not filler
 - **No author or AI attribution** in documentation blocks (see EG-SEC-12, EG-LAW-11)
 - **No TODOs** allowed in code
