@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
+- EG 3.0: third-party code exemptions (EG-DOC-30, EG-LAW-11, EG-COD-60, EG-SEC-10) ([#236](https://github.com/johkoenig/engineering-guidelines/issues/236))
 - EG 3.0: consumer-deviation rule refinements (EG-DEV-11, EG-COD-40, EG-SEC-21, EG-DEV-50) ([#235](https://github.com/johkoenig/engineering-guidelines/issues/235))
 - EG-DEV-11: reduce to format-only validation; history checks move to EG-DEV-12 ([#224](https://github.com/johkoenig/engineering-guidelines/issues/224))
 - Introduce repo-config enforcement: reclassify EG-DEV-20, split EG-DEV-21, add EG-DEV-22 with API audit workflow ([#229](https://github.com/johkoenig/engineering-guidelines/issues/229))

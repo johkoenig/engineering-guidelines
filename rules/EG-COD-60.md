@@ -28,6 +28,8 @@ Every package, class, method, and field carries a documentation block, and the b
 - Information is useful to a developer, not filler
 - **No author or AI attribution** in documentation blocks (see EG-SEC-12, EG-LAW-11)
 - **No TODOs** allowed in code
+- **Third-party code is exempt** — vendored trees and adopted scripts that are byte-identical to external sources are exempt from the documentation and ruff
+  rules; the quality of adopted EG scripts is enforced by the EG tool-quality gates instead
 
 ## Enforcement
 
